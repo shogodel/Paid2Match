@@ -31,7 +31,9 @@
             <div class="post-header-main">
                 <div>
                     <a href="{{ url_for('profile.public_profile', user_id=post.author.handle or post.author.id) }}" class="post-author-name">{{ author_name }}</a>
-                    {% if author_levels and author_levels.get(post.author_id) %}
+                    {% if post.author.is_creator %}
+                    <span class="post-trust-badge" title="{{ _('Creator of Paid2Match') }}">{{ icon('badge-check', 16) }}{{ _('Creator') }}</span>
+                    {% elif author_levels and author_levels.get(post.author_id) %}
                     <span class="post-trust-badge" title="{{ _('Trust level') }}">{{ icon('badge-check', 16) }}{{ author_levels.get(post.author_id)|level_label }}</span>
                     {% endif %}
                 </div>

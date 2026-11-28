@@ -109,6 +109,16 @@ class User(db.Model, UserMixin):
             cache[self.id] = result
         return result
 
+    @property
+    def is_creator(self):
+        """True for the platform creator. Paid2Match has a single
+        admin account and that account is the founder, so the admin
+        role is the creator marker — no separate flag. Profiles and
+        post cards show 'Creator' instead of a trust level for this
+        account (the founder is not a 'Newcomer' to his own platform).
+        """
+        return self.role == 'admin'
+
     def soft_delete(self):
         self.is_deleted = True
         self.deleted_at = utc_now()

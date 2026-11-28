@@ -319,6 +319,25 @@ class TestI18n:
         assert r.status_code == 302
         assert r.headers['Location'] == '/'
 
+    def test_language_switcher_visible_when_logged_out(self, client):
+        """2026-11-28: the mobile menu's language dropdown lived inside
+        the logged-in block, so a logged-out visitor on a phone had no
+        way to change the language. The switcher must render for
+        anonymous users too — once in the desktop cluster and once in
+        the collapsed mobile menu."""
+        r = client.get('/')
+        assert r.status_code == 200
+        assert r.data.decode().count('/set-language/fr') == 2
+
+    def test_language_switcher_not_duplicated_when_logged_in(
+            self, client, sample_user, login_as):
+        """The mobile switcher is one copy for everyone — a logged-in
+        user must not see it twice."""
+        login_as(client, sample_user.email)
+        r = client.get('/')
+        assert r.status_code == 200
+        assert r.data.decode().count('/set-language/fr') == 2
+
     def test_switcher_persists_to_profile_when_logged_in(
             self, app, client, logged_in_user, sample_user):
         client.get('/set-language/fr')

@@ -23,6 +23,7 @@
                        "Verified" chip. #}
                     {% set tier_info = verification_tier %}
                     {% include 'partials/verification_badge.html' %}
+                    {% if current_user.is_creator %}<span class="post-trust-badge" title="{{ _('Creator of Paid2Match') }}">{{ icon('badge-check', 20) }}{{ _('Creator') }}</span>{% endif %}
                     {% if pledge and pledge.status == 'active' %}<span class="post-trust-badge" title="{{ _('Pledged human-reviewed hiring — no AI screening, human response within 5 business days') }}">{{ icon('shield-check', 20) }}{{ _('Pledged') }}</span>{% endif %}
                     {% if current_user.has_approved_pledge %}<span class="post-trust-badge" title="{{ _('We pledge that no AI screens our applicants: a human reads every application.') }}">{{ icon('shield-check', 20) }}{{ _('Human-Reviewed') }}</span>{% endif %}
                 </h1>
@@ -68,7 +69,7 @@
         </div>
 
         <div class="profile-trust-row">
-            <span class="profile-trust-item">{{ icon('badge-check', 16) }} {{ _('Trust:') }} {{ trust_level|level_label }} ({{ trust_score }}/100)</span>
+            {% if current_user.is_creator %}<span class="profile-trust-item">{{ icon('badge-check', 16) }} {{ _('Creator of Paid2Match') }}</span>{% else %}<span class="profile-trust-item">{{ icon('badge-check', 16) }} {{ _('Trust:') }} {{ trust_level|level_label }} ({{ trust_score }}/100)</span>{% endif %}
             {% if profile.verified %}
             <span class="profile-trust-item">{{ icon('shield-check', 16) }} {{ _('Identity verified') }}</span>
             {% endif %}

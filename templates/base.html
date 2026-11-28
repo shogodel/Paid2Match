@@ -162,6 +162,11 @@
                             {{ icon('log-out', 18) }} {{ _('Logout') }}
                         </a>
                     </li>
+                    {% endif %}
+                    {# Language switcher — outside the login gate: a
+                       logged-out visitor on a phone has no other way
+                       to change the language (the desktop globe is
+                       hidden below lg). One copy only, for everyone. #}
                     <li class="nav-item dropdown d-lg-none">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
                             {{ icon('globe', 18) }} {{ _('Language') }}
@@ -172,7 +177,6 @@
                             <li><a class="dropdown-item {{ 'active' if current_locale == 'es' }}" href="{{ url_for('set_language', lang='es') }}">Español{% if current_locale == 'es' %} {{ icon('check', 16) }}{% endif %}</a></li>
                         </ul>
                     </li>
-                    {% endif %}
                 </ul>
 
                 {# Phase 3: nav-centre search (desktop) — one box for
