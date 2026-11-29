@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 17:00-0500\n"
+"POT-Creation-Date: 2026-11-29 03:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -574,7 +574,7 @@ msgstr ""
 msgid "Poll options (one per line)"
 msgstr ""
 
-#: blueprints/social/forms.py:44 templates/base.html:194
+#: blueprints/social/forms.py:44 templates/base.html:193
 #: templates/base.html:409 templates/base.html:410
 #: templates/social/_composer.html:91 templates/social/_post_card.html:182
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
@@ -872,12 +872,12 @@ msgstr ""
 msgid "Video removed."
 msgstr ""
 
-#: models/bounty.py:29 templates/base.html:104 templates/base.html:368
+#: models/bounty.py:29 templates/base.html:103 templates/base.html:368
 #: templates/bounties/board.html:30
 msgid "Recruitment"
 msgstr ""
 
-#: models/bounty.py:30 templates/base.html:105 templates/base.html:371
+#: models/bounty.py:30 templates/base.html:104 templates/base.html:371
 #: templates/bounties/board.html:31
 msgid "Services"
 msgstr ""
@@ -1051,45 +1051,45 @@ msgstr ""
 msgid "Hired candidate"
 msgstr ""
 
-#: templates/base.html:70 templates/base.html:260
+#: templates/base.html:69 templates/base.html:259
 msgid "Toggle dark mode"
 msgstr ""
 
-#: templates/base.html:84 templates/base.html:404 templates/social/feed.html:3
-#: templates/social/feed.html:36 tests/test_phase2.py:169
+#: templates/base.html:83 templates/base.html:404 templates/social/feed.html:3
+#: templates/social/feed.html:36 tests/test_phase2.py:166
 msgid "Feed"
 msgstr ""
 
-#: templates/base.html:89 templates/social/people.html:2
+#: templates/base.html:88 templates/social/people.html:2
 #: templates/social/people.html:5 templates/social/search.html:32
-#: tests/test_phase2.py:170 tests/test_phase2.py:174
+#: tests/test_phase2.py:167 tests/test_phase2.py:171
 msgid "People"
 msgstr ""
 
-#: templates/base.html:94 templates/base.html:140
+#: templates/base.html:93 templates/base.html:139
 #: templates/social/spaces.html:3 templates/social/spaces.html:6
 msgid "Spaces"
 msgstr ""
 
-#: templates/base.html:100 templates/social/search.html:82
+#: templates/base.html:99 templates/social/search.html:82
 msgid "Opportunities"
 msgstr ""
 
-#: templates/base.html:103 templates/bounties/board.html:4
+#: templates/base.html:102 templates/bounties/board.html:4
 #: templates/bounties/board.html:10
 msgid "All Opportunities"
 msgstr ""
 
-#: templates/base.html:106 templates/base.html:374
+#: templates/base.html:105 templates/base.html:374
 #: templates/social/pledges.html:2 templates/social/pledges.html:5
 msgid "Human-reviewed hiring pledge"
 msgstr ""
 
-#: templates/base.html:107 templates/base.html:377
+#: templates/base.html:106 templates/base.html:377
 msgid "Employer pledge register"
 msgstr ""
 
-#: templates/base.html:113 templates/base.html:187
+#: templates/base.html:112 templates/base.html:186
 #: templates/bounties/board.html:43
 #: templates/bounties/recruitment_board.html:21
 #: templates/bounties/services_board.html:21 templates/messages/inbox.html:20
@@ -1099,106 +1099,106 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: templates/base.html:118 templates/base.html:208 templates/base.html:217
+#: templates/base.html:117 templates/base.html:207 templates/base.html:216
 #: templates/social/notifications.html:3 templates/social/notifications.html:10
 msgid "Notifications"
 msgstr ""
 
-#: templates/base.html:124 templates/base.html:247 templates/base.html:417
+#: templates/base.html:123 templates/base.html:246 templates/base.html:417
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
 #: templates/messages/index.html:7
 msgid "Messages"
 msgstr ""
 
-#: templates/base.html:130 templates/base.html:287 templates/base.html:421
+#: templates/base.html:129 templates/base.html:286 templates/base.html:421
 #: templates/profile/public.html:3 templates/profile/view.html:91
 msgid "Profile"
 msgstr ""
 
-#: templates/base.html:135 templates/base.html:288
+#: templates/base.html:134 templates/base.html:287
 #: templates/social/saved.html:3
 msgid "Saved"
 msgstr ""
 
-#: templates/base.html:145 templates/base.html:289
+#: templates/base.html:144 templates/base.html:288
 msgid "My Referrals"
 msgstr ""
 
-#: templates/base.html:150 templates/base.html:290
+#: templates/base.html:149 templates/base.html:289
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
 msgid "My Stakes"
 msgstr ""
 
-#: templates/base.html:156 templates/base.html:295
+#: templates/base.html:155 templates/base.html:294
 msgid "Admin"
 msgstr ""
 
-#: templates/base.html:162 templates/base.html:303
+#: templates/base.html:161 templates/base.html:302
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:172 templates/base.html:266
+#: templates/base.html:171 templates/base.html:265
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:187
+#: templates/base.html:186
 msgid "Search people, posts, opportunities…"
 msgstr ""
 
-#: templates/base.html:218 templates/social/notifications.html:14
+#: templates/base.html:217 templates/social/notifications.html:14
 msgid "Mark all read"
 msgstr ""
 
-#: templates/base.html:224 templates/social/notifications.html:48
+#: templates/base.html:223 templates/social/notifications.html:48
 msgid "New"
 msgstr ""
 
-#: templates/base.html:232 templates/social/notifications.html:55
+#: templates/base.html:231 templates/social/notifications.html:55
 msgid "Earlier"
 msgstr ""
 
-#: templates/base.html:240
+#: templates/base.html:239
 msgid "No notifications yet."
 msgstr ""
 
-#: templates/base.html:243
+#: templates/base.html:242
 msgid "View all notifications"
 msgstr ""
 
-#: templates/auth/login.html:3 templates/base.html:254
+#: templates/auth/login.html:3 templates/base.html:253
 msgid "Login"
 msgstr ""
 
-#: templates/base.html:278
+#: templates/base.html:277
 msgid "Account menu"
 msgstr ""
 
-#: templates/base.html:291 templates/social/notifications.html:29
+#: templates/base.html:290 templates/social/notifications.html:29
 msgid "Payouts"
 msgstr ""
 
-#: templates/base.html:292
+#: templates/base.html:291
 msgid "Analytics"
 msgstr ""
 
-#: templates/base.html:293 templates/social/analytics.html:105
+#: templates/base.html:292 templates/social/analytics.html:105
 #: templates/social/analytics.html:243
 msgid "Pro"
 msgstr ""
 
-#: templates/base.html:298
+#: templates/base.html:297
 msgid "Appearance"
 msgstr ""
 
-#: templates/base.html:299
+#: templates/base.html:298
 msgid "Light"
 msgstr ""
 
-#: templates/base.html:300
+#: templates/base.html:299
 msgid "Dark"
 msgstr ""
 
-#: templates/base.html:301
+#: templates/base.html:300
 msgid "System"
 msgstr ""
 
@@ -1236,10 +1236,6 @@ msgstr ""
 
 #: templates/base.html:394
 msgid "All rights reserved."
-msgstr ""
-
-#: templates/base.html:395
-msgid "Made in Canada"
 msgstr ""
 
 #: templates/base.html:402
@@ -1304,7 +1300,7 @@ msgid "Home"
 msgstr ""
 
 #: templates/index.html:13
-msgid "The referral network for hiring"
+msgid "Get social, refer and get paid. Only on paid2match.work!"
 msgstr ""
 
 #: templates/index.html:14
@@ -1312,12 +1308,10 @@ msgid "Hiring is human. Keep it that way."
 msgstr ""
 
 #: templates/index.html:15
-msgid ""
-"Real people vouching for real people — no algorithms deciding your "
-"future. The referral network where humans hire humans, everywhere."
+msgid "Real people vouching for real people — no algorithms deciding your future."
 msgstr ""
 
-#: templates/index.html:17 tests/test_phase2.py:168 tests/test_phase2.py:173
+#: templates/index.html:17 tests/test_phase2.py:165 tests/test_phase2.py:170
 msgid "Join the network"
 msgstr ""
 
@@ -1507,8 +1501,8 @@ msgid "Try again"
 msgstr ""
 
 #: templates/auth/delete_account.html:3 templates/auth/delete_account.html:11
-#: templates/auth/settings.html:49 tests/test_phase2.py:246
-#: tests/test_phase2.py:254
+#: templates/auth/settings.html:49 tests/test_phase2.py:243
+#: tests/test_phase2.py:251
 msgid "Delete Account"
 msgstr ""
 
@@ -2922,7 +2916,7 @@ msgid "Go Home"
 msgstr ""
 
 #: templates/errors/404.html:3 templates/errors/404.html:10
-#: tests/test_phase2.py:248 tests/test_phase2.py:255
+#: tests/test_phase2.py:245 tests/test_phase2.py:252
 msgid "Page Not Found"
 msgstr ""
 
@@ -3167,7 +3161,7 @@ msgid "No matches found."
 msgstr ""
 
 #: templates/messages/inbox.html:10 templates/messages/sent.html:11
-#: tests/test_phase2.py:245 tests/test_phase2.py:253
+#: tests/test_phase2.py:242 tests/test_phase2.py:250
 msgid "Inbox"
 msgstr ""
 
@@ -3499,7 +3493,7 @@ msgid "Endorsing needs 250 karma. Trusted+ endorsements weigh more."
 msgstr ""
 
 #: templates/payments/bumps.html:2 templates/payments/bumps.html:5
-#: tests/test_phase2.py:247
+#: tests/test_phase2.py:244
 msgid "Bump packs"
 msgstr ""
 
@@ -3525,8 +3519,8 @@ msgstr ""
 msgid "Payments are currently unavailable — packs cannot be purchased right now."
 msgstr ""
 
-#: templates/payments/bumps.html:15 tests/test_phase2.py:251
-#: tests/test_phase2.py:257
+#: templates/payments/bumps.html:15 tests/test_phase2.py:248
+#: tests/test_phase2.py:254
 #, python-format
 msgid "%(num)s bump"
 msgid_plural "%(num)s bumps"
@@ -3661,7 +3655,7 @@ msgid "I finished — check my status"
 msgstr ""
 
 #: templates/payments/payouts.html:3 templates/payments/payouts.html:7
-#: tests/test_phase2.py:249
+#: tests/test_phase2.py:246
 msgid "My payouts"
 msgstr ""
 
@@ -4913,7 +4907,7 @@ msgid_plural "%(num)s likes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/social/_post_card.html:140 tests/test_phase2.py:177
+#: templates/social/_post_card.html:140 tests/test_phase2.py:174
 #, python-format
 msgid "%(num)s comment"
 msgid_plural "%(num)s comments"
@@ -4932,8 +4926,8 @@ msgid "Like"
 msgstr ""
 
 #: templates/social/_post_card.html:154 templates/social/_post_card.html:155
-#: templates/social/space_detail.html:47 tests/test_phase2.py:171
-#: tests/test_phase2.py:175
+#: templates/social/space_detail.html:47 tests/test_phase2.py:168
+#: tests/test_phase2.py:172
 msgid "Save"
 msgstr ""
 

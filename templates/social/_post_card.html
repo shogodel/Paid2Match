@@ -9,7 +9,8 @@
 {% set poll_votes = poll_votes | default({}) %}
 {% set author_profile = author_profiles.get(post.author_id) if author_profiles else None %}
 {% set author_name = author_profile.display_name if author_profile and author_profile.display_name else post.author.full_name %}
-<article class="post-card" data-post-id="{{ post.id }}">
+{% set _accent = 'need' if (post.is_need or post.bounty) else ('win' if post.flair == 'win' else '') %}
+<article class="post-card{% if _accent %} post-accent-{{ _accent }}{% endif %}" data-post-id="{{ post.id }}">
     <div class="post-card-body">
         {% if share %}
         <div class="post-reshare">
@@ -112,7 +113,7 @@
             {% set compact = true %}
             {% include 'partials/stage_rewards.html' %}
             <div class="d-flex gap-2 mt-2 flex-wrap">
-                <a href="{{ url_for('bounties.detail', slug_code=post.bounty.url_slug, share_id=share.id) if share else url_for('bounties.detail', slug_code=post.bounty.url_slug) }}" class="btn btn-sm btn-outline-primary">{{ _('View opportunity') }}</a>
+                <a href="{{ url_for('bounties.detail', slug_code=post.bounty.url_slug, share_id=share.id) if share else url_for('bounties.detail', slug_code=post.bounty.url_slug) }}" class="btn btn-sm btn-outline-olive">{{ _('View opportunity') }}</a>
                 {% if post.bounty.status == 'open' and post.bounty.is_publicly_visible and current_user.is_authenticated and current_user.id != post.bounty.poster_id %}
                 <a href="{{ url_for('referrals.new_referral', bounty_id=post.bounty.id, share_id=share.id) if share else url_for('referrals.new_referral', bounty_id=post.bounty.id) }}" class="btn btn-sm btn-primary">{{ _('Refer someone') }}</a>
                 {% endif %}

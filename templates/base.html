@@ -350,7 +350,6 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="footer-strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="container">
             <div class="row">
                 <div class="col-lg-4 mb-4 mb-lg-0">
@@ -362,30 +361,30 @@
                 </div>
 
                 <div class="col-lg-4 mb-4 mb-lg-0">
-                    <div class="footer-title">{{ _('Our Opportunities') }}</div>
+                    <div class="footer-title footer-title-gold">{{ _('Our Opportunities') }}</div>
                     <ul class="footer-links">
                         <li><a href="{{ url_for('bounties.board') }}?bounty_type=recruitment">
-                            <i class="fas fa-users me-2"></i>{{ _('Recruitment') }}
+                            <i class="fas fa-users me-2 ic-terracotta"></i>{{ _('Recruitment') }}
                         </a></li>
                         <li><a href="{{ url_for('bounties.board') }}?bounty_type=services">
-                            <i class="fas fa-concierge-bell me-2"></i>{{ _('Services') }}
+                            <i class="fas fa-concierge-bell me-2 ic-gold"></i>{{ _('Services') }}
                         </a></li>
                         <li><a href="{{ url_for('social.pledges') }}">
-                            <i class="fas fa-handshake me-2"></i>{{ _('Human-reviewed hiring pledge') }}
+                            <i class="fas fa-handshake me-2 ic-red"></i>{{ _('Human-reviewed hiring pledge') }}
                         </a></li>
                         <li><a href="{{ url_for('pledge.register') }}">
-                            <i class="fas fa-shield-alt me-2"></i>{{ _('Employer pledge register') }}
+                            <i class="fas fa-shield-alt me-2 ic-olive"></i>{{ _('Employer pledge register') }}
                         </a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-4">
-                    <div class="footer-title">{{ _('Legal') }}</div>
+                    <div class="footer-title footer-title-red">{{ _('Legal') }}</div>
                     <ul class="footer-links">
-                        <li><a href="{{ url_for('help_page') }}">{{ _('Help') }}</a></li>
-                        <li><a href="{{ url_for('privacy') }}">{{ _('Privacy Policy') }}</a></li>
-                        <li><a href="{{ url_for('terms') }}">{{ _('Terms of Service') }}</a></li>
-                        <li><a href="{{ url_for('cookie_policy') }}">{{ _('Cookie Policy') }}</a></li>
+                        <li><a href="{{ url_for('help_page') }}"><i class="fas fa-question-circle me-2 ic-gold"></i>{{ _('Help') }}</a></li>
+                        <li><a href="{{ url_for('privacy') }}"><i class="fas fa-user-shield me-2 ic-red"></i>{{ _('Privacy Policy') }}</a></li>
+                        <li><a href="{{ url_for('terms') }}"><i class="fas fa-file-contract me-2 ic-olive"></i>{{ _('Terms of Service') }}</a></li>
+                        <li><a href="{{ url_for('cookie_policy') }}"><i class="fas fa-cookie-bite me-2 ic-terracotta"></i>{{ _('Cookie Policy') }}</a></li>
                     </ul>
                 </div>
             </div>

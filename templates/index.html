@@ -15,7 +15,7 @@
         <p class="lead hero-sub mx-auto">{{ _('Real people vouching for real people — no algorithms deciding your future.') }}</p>
         <div class="d-flex gap-3 justify-content-center flex-wrap">
             <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">{{ _('Join the network') }}</a>
-            <a href="{{ url_for('social.feed') }}" class="btn btn-outline-secondary btn-lg">{{ _('Explore the Feed') }}</a>
+            <a href="{{ url_for('social.feed') }}" class="btn btn-outline-gold btn-lg">{{ _('Explore the Feed') }}</a>
         </div>
     </div>
 </section>
@@ -27,7 +27,7 @@
      three figures. The whole card links to the wins wall. -->
 <section class="container py-4">
     <a href="{{ url_for('wins.wall') }}" class="text-decoration-none">
-        <div class="card">
+        <div class="card paid-out-card">
             <div class="card-body text-center">
                 <h2 class="section-title mb-1">{{ _('Paid out so far') }}</h2>
                 <p class="text-muted mb-3">{{ _('Real money paid to real people for referrals.') }}</p>
@@ -57,10 +57,10 @@
      (The old stats scoreboard — "3 users / 0 opportunities / $0 paid /
      0 matches" in the loudest typography — is gone: an empty network
      is not a selling point.) -->
-<section class="section-alt">
+<section class="section-alt home-fresh">
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-1">
-            <h2 class="section-title mb-0">{{ _('Fresh from the network') }}</h2>
+            <h2 class="section-title section-bar section-bar-gold mb-0">{{ _('Fresh from the network') }}</h2>
             <a href="{{ url_for('social.feed') }}" class="btn btn-outline-primary btn-sm">{{ _('Open the Feed') }}</a>
         </div>
         <p class="text-muted">{{ _('What people are posting right now.') }}</p>
@@ -85,8 +85,8 @@
 </section>
 
 <!-- TOP HELPERS -->
-<section class="container py-5">
-    <h2 class="section-title">{{ _('Top Helpers') }}</h2>
+<section class="container py-5 home-helpers">
+    <h2 class="section-title section-bar section-bar-olive">{{ _('Top Helpers') }}</h2>
     <p class="text-muted">{{ _('People who completed the most referrals — the heart of the network.') }}</p>
     {% if top_helpers %}
     <div class="row g-4">
@@ -114,9 +114,9 @@
 </section>
 
 <!-- FEATURED REFERRAL NEEDS -->
-<section class="section-alt">
+<section class="section-alt home-needs">
     <div class="container py-5">
-        <h2 class="section-title">{{ _('Featured Referral Needs') }}</h2>
+        <h2 class="section-title section-bar section-bar-terracotta">{{ _('Featured Referral Needs') }}</h2>
         <p class="text-muted">{{ _('Open needs from the community — refer someone you know and earn the reward.') }}</p>
         {% if featured %}
         <div class="row g-4">
@@ -185,7 +185,7 @@
 <section class="container py-5">
     <div class="row">
         <div class="col-lg-8 mx-auto text-center">
-            <h2 class="section-title">{{ _('How It Works') }}</h2>
+            <h2 class="section-title section-bar section-bar-red section-bar-centered">{{ _('How It Works') }}</h2>
             <div class="row g-4 mt-2 text-start">
                 <div class="col-md-4">
                     <div class="how-step"><span class="how-num">1</span></div>

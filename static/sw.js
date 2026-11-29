@@ -11,7 +11,7 @@
 // network-only. NEVER cached: feed data, API responses, user profiles,
 // messages, search results, or any HTML other than /offline.
 
-const CACHE_VERSION = 'p2m-v7';
+const CACHE_VERSION = 'p2m-v9';
 const CACHE_NAME = CACHE_VERSION;
 const OFFLINE_URL = '/offline';
 
@@ -34,6 +34,10 @@ const PRECACHE_URLS = [
     '/static/webfonts/fa-brands-400.woff2',
     '/static/webfonts/fa-regular-400.woff2',
     '/static/webfonts/fa-solid-900.woff2',
+    '/static/webfonts/inter-latin.woff2',
+    '/static/webfonts/inter-latin-ext.woff2',
+    '/static/webfonts/fraunces-latin.woff2',
+    '/static/webfonts/fraunces-latin-ext.woff2',
 ];
 
 self.addEventListener('install', function (event) {
@@ -59,8 +63,9 @@ self.addEventListener('fetch', function (event) {
     const url = new URL(request.url);
 
     // Only same-origin GETs are ever handled. POSTs, /auth/*, /api/*,
-    // and cross-origin requests (e.g. Google Fonts) go to the network
-    // untouched — the page renders fine with fallback fonts offline.
+    // and cross-origin requests go to the network untouched. Fonts are
+    // self-hosted under /static/webfonts/ and precached, so they work
+    // offline too.
     if (request.method !== 'GET' || url.origin !== self.location.origin) {
         return;
     }

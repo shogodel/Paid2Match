@@ -1236,9 +1236,6 @@ msgstr ""
 msgid "All rights reserved."
 msgstr ""
 
-#: templates/base.html:395
-msgid "Made in Canada"
-msgstr ""
 
 #: templates/base.html:402
 msgid "Primary"

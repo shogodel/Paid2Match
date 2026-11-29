@@ -25,7 +25,7 @@
             {% if threads %}
                 <div class="list-group">
                 {% for t in threads %}
-                    <a href="{{ t.url }}" class="list-group-item list-group-item-action">
+                    <a href="{{ t.url }}" class="list-group-item list-group-item-action {{ 'is-unread' if t.unread }}">
                         <div class="d-flex align-items-center gap-3">
                             {% if t.other_profile and t.other_profile.avatar_url %}
                             <img src="{{ t.other_profile.avatar_url }}" alt="" class="avatar avatar-40 flex-shrink-0">

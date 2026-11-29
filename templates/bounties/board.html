@@ -96,7 +96,7 @@
         <div class="row g-4">
             {% for bounty in bounties %}
             <div class="col-md-6 col-lg-4">
-                <div class="card h-100 {{ 'bounty-highlighted border-warning border-2' if bounty.is_highlighted else '' }}">
+                <div class="card h-100 board-need-card {{ 'bounty-highlighted border-warning border-2' if bounty.is_highlighted else '' }}">
                     <div class="card-body">
                         <div class="d-flex gap-1 mb-2 flex-wrap">
                             <span class="badge bg-primary">

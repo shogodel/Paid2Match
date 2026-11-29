@@ -1268,9 +1268,6 @@ msgstr "Politique sur les cookies"
 msgid "All rights reserved."
 msgstr "Tous droits réservés."
 
-#: templates/base.html:395
-msgid "Made in Canada"
-msgstr "Fait au Canada"
 
 #: templates/base.html:402
 msgid "Primary"

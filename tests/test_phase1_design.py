@@ -380,6 +380,23 @@ class TestHomepageDebranding:
         html = client.get('/').data.decode()
         assert html.count('maple-leaf') == 1
 
+    def test_footer_colours_live_in_elements(self, client):
+        """No flag strip on top: the six brand colours live in the
+        footer elements (navy base, gold/red headings, one colour per
+        link icon, gold founder credit)."""
+        html = client.get('/').data.decode()
+        assert 'footer-strip' not in html
+        assert 'footer-title-gold' in html
+        assert 'footer-title-red' in html
+        for cls in ('ic-terracotta', 'ic-gold', 'ic-red', 'ic-olive'):
+            assert cls in html, cls
+        for icon in ('fa-question-circle', 'fa-user-shield',
+                     'fa-file-contract', 'fa-cookie-bite'):
+            assert icon in html, icon
+        css = client.get('/static/css/main.css').data.decode()
+        assert '.footer-strip' not in css
+        assert 'footer-title-gold::after' in css
+
 
 # ------------------------------------------------------------- profile shell
 

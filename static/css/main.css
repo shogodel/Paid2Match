@@ -28,6 +28,8 @@
     --p2m-navy: #1B2A4A;
     --p2m-olive: #6B7A3A;
     --p2m-cream: #FAF7F4;
+    --p2m-champagne: #F7E7CE;
+    --p2m-olive-brown: #6B5B3A;
     --p2m-secondary: #3E5C50;
     --p2m-secondary-soft: #E4EDE7;
     /* -- Warm Rainbow hues (2026-11-23): colour with a job. Each hue
@@ -50,6 +52,7 @@
     --p2m-bg: #FAF7F4;
     --p2m-surface: #FFFFFF;
     --p2m-surface-raised: #F3EFEA;
+    --p2m-surface-muted: #EDE7DF;
     --p2m-border: #E8E0D8;
     --p2m-text: #201A17;
     --p2m-text-secondary: #6E6259;
@@ -63,13 +66,17 @@
     --p2m-info: #0369A1;
     --p2m-info-soft: #E8F3FA;
     --p2m-focus-ring: rgba(217, 72, 28, 0.25);
-    --p2m-footer-bg: #241F1B;
+    --p2m-footer-bg: #1B2A4A;
     --p2m-footer-text: rgba(255, 255, 255, 0.82);
     --p2m-footer-muted: rgba(255, 255, 255, 0.55);
     --p2m-shadow-1: 0 1px 2px rgba(32, 26, 23, 0.05), 0 1px 3px rgba(32, 26, 23, 0.06);
     --p2m-shadow-2: 0 4px 12px rgba(32, 26, 23, 0.08), 0 2px 4px rgba(32, 26, 23, 0.05);
     --p2m-shadow-3: 0 8px 24px rgba(32, 26, 23, 0.12), 0 2px 8px rgba(32, 26, 23, 0.08);
     --p2m-shadow-4: 0 16px 48px rgba(32, 26, 23, 0.18), 0 4px 16px rgba(32, 26, 23, 0.10);
+    /* --p2m-shadow is the bare shadow COLOUR (for declarations that spell
+       out their own offsets, e.g. the sticky CTA's upward lift); the
+       numbered tokens above are complete multi-layer shadow values. */
+    --p2m-shadow: rgba(32, 26, 23, 0.16);
     /* -- Bridge into Bootstrap so its components follow the palette -- */
     --bs-body-bg: var(--p2m-bg);
     --bs-body-color: var(--p2m-text);
@@ -122,6 +129,7 @@
     --p2m-bg: #171412;
     --p2m-surface: #221E1B;
     --p2m-surface-raised: #2C2723;
+    --p2m-surface-muted: #2E2823;
     --p2m-border: #3A332E;
     --p2m-text: #F2EDE8;
     --p2m-text-secondary: #B4A99E;
@@ -135,13 +143,15 @@
     --p2m-info: #38BDF8;
     --p2m-info-soft: rgba(56, 189, 248, 0.12);
     --p2m-focus-ring: rgba(242, 107, 74, 0.35);
-    --p2m-footer-bg: #120F0D;
+    --p2m-footer-bg: #1B2A4A;
     --p2m-footer-text: rgba(255, 255, 255, 0.82);
     --p2m-footer-muted: rgba(255, 255, 255, 0.55);
     --p2m-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.25);
     --p2m-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.25);
     --p2m-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.30);
     --p2m-shadow-4: 0 16px 48px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
+    /* --p2m-shadow is the bare shadow colour; see the light-theme note. */
+    --p2m-shadow: rgba(0, 0, 0, 0.45);
     /* -- Bootstrap bridges (dark) -- */
     --bs-body-bg: var(--p2m-bg);
     --bs-body-color: var(--p2m-text);
@@ -197,7 +207,7 @@ main { flex: 1; }
 /* Type scale (plan §3.2): display 40/44, H1 32/36, H2 24/30, H3 18/24,
    body 15/24, small 13/20, caption 12/16. */
 h1 { font-size: 2rem; line-height: 2.25rem; font-weight: 700; }
-h2 { font-size: 1.5rem; line-height: 1.875rem; font-weight: 700; }
+h2 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-size: 1.5rem; line-height: 1.875rem; font-weight: 700; }
 h3 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; }
 body { font-size: 0.9375rem; line-height: 1.5rem; }
 
@@ -217,8 +227,9 @@ body { font-size: 0.9375rem; line-height: 1.5rem; }
     stroke-linejoin: round;
 }
 
-/* Maple leaf mark — sits on the text baseline. Only two leaves survive
-   on the site: the 12px footer leaf and the 24px pledge-band ornament. */
+/* Maple leaf mark — sits on the text baseline. Only the 24px pledge-band
+   ornament survives on the site now; the 12px footer leaf went with the
+   footer redesign (2026-11-28). */
 .maple-leaf { vertical-align: -2px; flex: none; }
 
 /* ---------------- Forms ----------------
@@ -1477,7 +1488,8 @@ input[type="password"]::placeholder {
 }
 
 .hero-title {
-    font-weight: 800;
+    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
     font-size: 2.5rem;
     line-height: 1.1;
     color: var(--p2m-text);
@@ -1559,8 +1571,9 @@ input[type="password"]::placeholder {
 }
 
 /* ---------------- Footer ----------------
-   Deep warm ink in both modes. One small muted leaf + "Made in Canada"
-   in the footer-bottom line — the only footer leaf left. */
+   Navy base in both modes. The six brand colours live IN the footer
+   elements — gold/red headings with matching underline bars, one colour
+   per link icon, cream wordmark, gold founder credit — not a strip. */
 .footer {
     background-color: var(--p2m-footer-bg);
     color: var(--p2m-footer-text);
@@ -1568,25 +1581,33 @@ input[type="password"]::placeholder {
     margin-top: auto;
 }
 
-/* Footer colour strip: all six brand colours, one segment each. */
-.footer-strip { display: flex; height: 6px; }
-.footer-strip span { flex: 1; }
-.footer-strip span:nth-child(1) { background: var(--p2m-primary); }
-.footer-strip span:nth-child(2) { background: var(--p2m-red); }
-.footer-strip span:nth-child(3) { background: var(--p2m-accent); }
-.footer-strip span:nth-child(4) { background: var(--p2m-olive); }
-.footer-strip span:nth-child(5) { background: var(--p2m-navy); }
-.footer-strip span:nth-child(6) { background: var(--p2m-cream); }
+.footer-title.footer-title-gold { color: var(--p2m-accent); }
+.footer-title.footer-title-red { color: var(--p2m-red); }
+.footer-title.footer-title-gold::after,
+.footer-title.footer-title-red::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+}
+.footer-title.footer-title-gold::after { background: var(--p2m-accent); }
+.footer-title.footer-title-red::after { background: var(--p2m-red); }
+.ic-terracotta { color: var(--p2m-primary); }
+.ic-gold { color: var(--p2m-accent); }
+.ic-red { color: var(--p2m-red); }
+.ic-olive { color: var(--p2m-olive); }
 
 .footer-mark { width: 48px; height: 24px; vertical-align: -5px; }
 
 .footer-wordmark {
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: #FFFFFF;
+    color: var(--p2m-cream);
 }
 
-.footer-wordmark .brand-2 { color: var(--p2m-primary); }
+.footer-wordmark .brand-2 { color: var(--p2m-accent); }
 
 .footer-origin {
     font-size: 0.875rem;
@@ -1597,8 +1618,8 @@ input[type="password"]::placeholder {
 }
 
 .footer a { color: var(--p2m-footer-text); text-decoration: none; }
-.footer a:hover { color: #FFFFFF; }
-.footer-origin a { text-decoration: underline; text-underline-offset: 2px; }
+.footer a:hover { color: var(--p2m-accent); }
+.footer-origin a { color: var(--p2m-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .footer-title { font-weight: 600; margin-bottom: 1rem; color: #FFFFFF; }
 .footer-links { list-style: none; padding: 0; }
 .footer-links li { margin-bottom: 0.5rem; }
@@ -2670,3 +2691,176 @@ input.admin-email-input { width: 180px !important; }
         min-height: 44px;
     }
 }
+
+/* ---- Platform colours: Buttons & Nav (2026-11-28) ---- */
+
+/* Outline button variants. Rest text is the palette hue mixed toward
+   --p2m-text (darker gold / lighter olive in dark mode) because the raw
+   gold #D9A441 on cream is ~2:1 and unreadable at button size; the mix
+   keeps the gold/olive hue while staying readable in both themes.
+   Hover fills solid: gold with dark text, olive with white text.
+   .btn-primary is untouched (still terracotta). */
+.btn-outline-gold {
+    color: color-mix(in srgb, var(--p2m-accent) 68%, var(--p2m-text));
+    border-color: var(--p2m-accent);
+    background-color: transparent;
+}
+
+.btn-outline-gold:hover,
+.btn-outline-gold:focus,
+.btn-outline-gold:active {
+    /* Dark text on gold in both themes (light #D9A441 and dark #E4B95C
+       both clear it at ~6:1); --p2m-on-primary is white in light mode,
+       which would fail on gold. */
+    color: #221410;
+    background-color: var(--p2m-accent);
+    border-color: var(--p2m-accent);
+}
+
+.btn-outline-gold:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--p2m-accent) 40%, transparent);
+}
+
+.btn-outline-olive {
+    color: color-mix(in srgb, var(--p2m-olive) 78%, var(--p2m-text));
+    border-color: var(--p2m-olive);
+    background-color: transparent;
+}
+
+.btn-outline-olive:hover,
+.btn-outline-olive:focus,
+.btn-outline-olive:active {
+    color: #FFFFFF;
+    background-color: var(--p2m-olive);
+    border-color: var(--p2m-olive);
+}
+
+.btn-outline-olive:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--p2m-olive) 40%, transparent);
+}
+
+/* Active nav link: subtle 2px gold underline. Inset box-shadow (not a
+   border or ::after bar) so it never shifts layout — .nav-link is
+   display:flex, so an ::after would become a flex item — and it sits
+   inside the rounded hover background instead of under it. The existing
+   terracotta active text colour is unchanged. */
+.navbar-p2m .nav-link.active {
+    box-shadow: inset 0 -2px 0 var(--p2m-accent);
+}
+
+/* ---- Platform colours: Homepage (2026-11-28) ---- */
+/* Paid out so far — gold frame (2px solid gold). */
+.paid-out-card { border: 2px solid var(--p2m-accent); }
+
+/* Section heading underline bars, mirroring the footer headings
+   (32px x 3px). One colour per section, cycling gold -> olive ->
+   terracotta -> red. Colours are bars only, never body text. */
+.section-title.section-bar::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+}
+.section-title.section-bar-gold::after { background: var(--p2m-accent); }
+.section-title.section-bar-olive::after { background: var(--p2m-olive); }
+.section-title.section-bar-terracotta::after { background: var(--p2m-primary); }
+.section-title.section-bar-red::after { background: var(--p2m-red); }
+/* Centred heading (How It Works): centre the bar too. */
+.section-title.section-bar-centered::after { margin-left: auto; margin-right: auto; }
+
+/* Rotating accent top border (2px) on each section's cards and
+   empty states — gold -> olive -> terracotta, in section order. */
+.home-fresh .card,
+.home-fresh .empty-state { border-top: 2px solid var(--p2m-accent); }
+.home-helpers .card,
+.home-helpers .empty-state { border-top: 2px solid var(--p2m-olive); }
+.home-needs .card,
+.home-needs .empty-state { border-top: 2px solid var(--p2m-primary); }
+
+/* ---- Platform colours: Feed (2026-11-28) ---- */
+/* Post/need cards: one 2px top accent border, coloured by type —
+   needs (referral posts, incl. bounty cards) gold, wins terracotta,
+   all other posts olive. Applied via the shared _post_card.html
+   partial, so feed tabs, spaces feed, search results, saved posts,
+   profiles and the homepage preview all get the same rule. The
+   tokens are redefined lighter in dark mode, so the bars stay
+   readable on dark surfaces; they are borders only, never text. */
+.post-card { border-top: 2px solid var(--p2m-olive); }
+.post-card.post-accent-need { border-top-color: var(--p2m-accent); }
+.post-card.post-accent-win { border-top-color: var(--p2m-primary); }
+
+/* ---- Platform colours: Profile & Spaces (2026-11-28) ---- */
+/* Accents only — 1-3px borders/bars, one accent colour per component.
+   All colours are borders, bars or icons, never body text, so the
+   theme-constant tokens (--p2m-red/--p2m-olive/--p2m-champagne have no
+   dark override) stay readable in dark mode. The --p2m-surface-muted
+   backgrounds this area already referenced (verification badge,
+   hiring strip, unread notifications, own referral-thread messages)
+   are NOT redefined here — the foundation fix made them visible. */
+
+/* Profile cover: champagne top accent on the cover band (both the
+   public profile and the own-profile view share .profile-cover-band). */
+.profile-cover-band {
+    border-top: 3px solid var(--p2m-champagne);
+}
+
+/* Trust card: olive top bar — the trust section reads as its own
+   block without repainting the card background. */
+#trust-card {
+    border-top: 3px solid var(--p2m-olive);
+}
+
+/* Trust-row icons (header of both profile views): olive instead of
+   the old neutral grey, so trust signals carry the olive accent. */
+.profile-trust-item .lucide-icon {
+    color: var(--p2m-olive);
+}
+
+/* Notifications: unread dot in red (was terracotta primary) — unread
+   rows already sit on the now-fixed --p2m-surface-muted background,
+   so dot + muted background together mark unread vs read. */
+.notification-dot {
+    background: var(--p2m-red);
+}
+
+/* Notifications filter chips: the template marks the active filter
+   with class `active`, but the existing CSS only styles `.is-active`,
+   so the active filter was unstyled. Gold soft background + gold
+   border for the active filter (one accent: gold). */
+.notification-filters .flair-chip.active {
+    background: var(--p2m-accent-soft);
+    border-color: var(--p2m-accent);
+    color: var(--p2m-text);
+}
+
+/* Spaces: olive top bar on each space card (the per-space icon tints
+   already exist and are untouched). */
+.space-card {
+    border-top: 3px solid var(--p2m-olive);
+}
+
+/* Wins wall: gold top bar on each win story card. */
+.wins-wall .card {
+    border-top: 3px solid var(--p2m-accent);
+}
+
+/* Messages inbox: unread threads get a gold left bar (inset
+   box-shadow, no layout shift) on the muted background. */
+.messages-view .list-group-item.is-unread {
+    background: var(--p2m-surface-muted);
+    box-shadow: inset 3px 0 0 var(--p2m-accent);
+}
+
+/* Message thread: my own bubbles sit on the muted background with a
+   champagne left bar, mirroring the referral-thread .is-mine rule. */
+.messages-view .list-group-item.is-mine {
+    background: var(--p2m-surface-muted);
+    box-shadow: inset 3px 0 0 var(--p2m-champagne);
+}
+
+/* ---- Platform colours: merge integration (2026-11-28) ---- */
+/* Needs board cards don't reuse the shared _post_card.html partial, so
+   they get the same rule here: referral needs are gold, like the feed. */
+.board-need-card { border-top: 2px solid var(--p2m-accent); }
