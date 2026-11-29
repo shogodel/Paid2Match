@@ -1,4 +1,3 @@
-{% from 'partials/maple_leaf.html' import leaf %}
 {% from 'partials/icon.html' import icon %}
 {% from 'partials/logo_mark.html' import logo_mark %}
 <!DOCTYPE html>
@@ -6,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Paid2Match — the referral network for hiring. Real people vouching for real people.">
+    <meta name="description" content="Paid2Match — Get social, refer and get paid. Only on paid2match.work!">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#D9481C">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F26B4A">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -20,14 +19,14 @@
     <!-- Open Graph / Twitter — link shares render a title card. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Paid2Match">
-    <meta property="og:title" content="{% block og_title %}Paid2Match — the referral network for hiring{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Paid2Match — Get social, refer and get paid. Only on paid2match.work!{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Real people vouching for real people. No algorithms deciding your future.{% endblock %}">
     <meta property="og:url" content="{{ request.url }}">
     <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Paid2Match — the referral network for hiring">
+    <meta name="twitter:title" content="Paid2Match — Get social, refer and get paid. Only on paid2match.work!">
     <meta name="twitter:description" content="Real people vouching for real people. No algorithms deciding your future.">
     <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <title>{% block title %}Paid2Match{% endblock %}</title>
@@ -351,6 +350,7 @@
 
     <!-- Footer -->
     <footer class="footer">
+        <div class="footer-strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="container">
             <div class="row">
                 <div class="col-lg-4 mb-4 mb-lg-0">
@@ -392,7 +392,7 @@
 
             <div class="footer-bottom">
                 <p class="mb-0">&copy; 2026 Paid2Match. {{ _('All rights reserved.') }}</p>
-                <p class="footer-origin mb-0">{{ leaf(12, 'rgba(255,255,255,0.55)') }} {{ _('Made in Canada') }}</p>
+                <p class="footer-origin mb-0">Made with ❤️ by <a href="https://facebook.com/morteanu.bogdan" target="_blank" rel="noopener">Remus Bogdan</a></p>
             </div>
         </div>
     </footer>

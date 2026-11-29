@@ -1302,7 +1302,7 @@ msgid "Home"
 msgstr ""
 
 #: templates/index.html:13
-msgid "The referral network for hiring"
+msgid "Get social, refer and get paid. Only on paid2match.work!"
 msgstr ""
 
 #: templates/index.html:14
@@ -1310,9 +1310,7 @@ msgid "Hiring is human. Keep it that way."
 msgstr ""
 
 #: templates/index.html:15
-msgid ""
-"Real people vouching for real people — no algorithms deciding your "
-"future. The referral network where humans hire humans, everywhere."
+msgid "Real people vouching for real people — no algorithms deciding your future."
 msgstr ""
 
 #: templates/index.html:17 tests/test_phase2.py:168 tests/test_phase2.py:173

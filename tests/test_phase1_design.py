@@ -368,13 +368,17 @@ class TestHomepageDebranding:
             'Des humains',
         ):
             assert gone not in html, gone
-        assert 'The referral network for hiring' in html
-        assert 'Made in Canada' in html
+        assert 'Get social, refer and get paid. Only on paid2match.work!' in html
+        assert 'Made with' in html
+        assert 'Remus Bogdan' in html
+        assert 'facebook.com/morteanu.bogdan' in html
 
-    def test_only_two_leaves_remain(self, client):
-        """The plan's end state: footer leaf + pledge-band leaf only."""
+    def test_only_pledge_leaf_remains(self, client):
+        """The plan's end state: pledge-band leaf only (the footer leaf
+        went with the 'Made in Canada' line, replaced by the founder
+        credit line)."""
         html = client.get('/').data.decode()
-        assert html.count('maple-leaf') == 2
+        assert html.count('maple-leaf') == 1
 
 
 # ------------------------------------------------------------- profile shell

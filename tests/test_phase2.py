@@ -68,10 +68,7 @@ class TestPWA:
         assert manifest['display'] == 'standalone'
         assert manifest['theme_color'] == '#D9481C'
         assert manifest['background_color'] == '#FAF7F4'
-        assert manifest['description'] == (
-            'The referral network for hiring. '
-            'Real people vouching for real people.'
-        )
+        assert manifest['description'] == 'Get social, refer and get paid. Only on paid2match.work!'
         assert 'proudly' not in manifest['description'].lower()
         sizes = {icon['sizes'] for icon in manifest['icons']}
         assert '192x192' in sizes
@@ -96,7 +93,7 @@ class TestPWA:
         assert r.status_code == 200
         assert r.content_type.startswith('application/javascript')
         body = r.data.decode()
-        assert 'p2m-v6' in body
+        assert 'p2m-v7' in body
         assert '/offline' in body
         # Auth/API/POSTs are network-only, never cached.
         assert '/auth/' in body

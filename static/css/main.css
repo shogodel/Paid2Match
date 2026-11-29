@@ -22,6 +22,12 @@
     --p2m-on-primary: #FFFFFF;
     --p2m-accent: #D9A441;
     --p2m-accent-soft: #FBF3E2;
+    /* -- Brand palette (2026-11-28): terracotta stays for logo + hero;
+       red, gold, navy, cream and olive join it. -- */
+    --p2m-red: #C8102E;
+    --p2m-navy: #1B2A4A;
+    --p2m-olive: #6B7A3A;
+    --p2m-cream: #FAF7F4;
     --p2m-secondary: #3E5C50;
     --p2m-secondary-soft: #E4EDE7;
     /* -- Warm Rainbow hues (2026-11-23): colour with a job. Each hue
@@ -1562,6 +1568,16 @@ input[type="password"]::placeholder {
     margin-top: auto;
 }
 
+/* Footer colour strip: all six brand colours, one segment each. */
+.footer-strip { display: flex; height: 6px; }
+.footer-strip span { flex: 1; }
+.footer-strip span:nth-child(1) { background: var(--p2m-primary); }
+.footer-strip span:nth-child(2) { background: var(--p2m-red); }
+.footer-strip span:nth-child(3) { background: var(--p2m-accent); }
+.footer-strip span:nth-child(4) { background: var(--p2m-olive); }
+.footer-strip span:nth-child(5) { background: var(--p2m-navy); }
+.footer-strip span:nth-child(6) { background: var(--p2m-cream); }
+
 .footer-mark { width: 48px; height: 24px; vertical-align: -5px; }
 
 .footer-wordmark {
@@ -1582,6 +1598,7 @@ input[type="password"]::placeholder {
 
 .footer a { color: var(--p2m-footer-text); text-decoration: none; }
 .footer a:hover { color: #FFFFFF; }
+.footer-origin a { text-decoration: underline; text-underline-offset: 2px; }
 .footer-title { font-weight: 600; margin-bottom: 1rem; color: #FFFFFF; }
 .footer-links { list-style: none; padding: 0; }
 .footer-links li { margin-bottom: 0.5rem; }
