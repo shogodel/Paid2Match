@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 
 from flask import (
-    Blueprint, Response, abort, flash, jsonify, redirect, render_template,
+    Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template,
     request, session, url_for,
 )
 from flask_babel import gettext as _
@@ -68,9 +68,6 @@ from utils.trust import is_top_helper, trust_level
 social_bp = Blueprint('social', __name__)
 
 POST_PHOTO_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
-POST_UPLOAD_FOLDER = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'uploads', 'posts'
-)
 
 
 def _allowed_photo(filename):
@@ -78,10 +75,15 @@ def _allowed_photo(filename):
 
 
 def _save_post_photo(file):
+    """Save an uploaded post photo under the configured
+    (volume-backed) posts folder and return its public URL, or None
+    when the file is missing or has an unsupported extension. The
+    URL is served by the app's /uploads/ route (app.py)."""
     if file and file.filename and _allowed_photo(file.filename):
         filename = secure_filename(f"{current_user.id}_{uuid.uuid4().hex[:8]}_{file.filename}")
-        os.makedirs(POST_UPLOAD_FOLDER, exist_ok=True)
-        file.save(os.path.join(POST_UPLOAD_FOLDER, filename))
+        folder = current_app.config['POST_UPLOAD_FOLDER']
+        os.makedirs(folder, exist_ok=True)
+        file.save(os.path.join(folder, filename))
         return f"/uploads/posts/{filename}"
     return None
 

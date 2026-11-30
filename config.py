@@ -54,6 +54,23 @@ class Config:
     VIDEO_VOUCH_MAX_SECONDS = 30
     VIDEO_VOUCH_MAX_BYTES = 50 * 1024 * 1024  # 50MB
     VIDEO_VOUCH_ALLOWED_EXTENSIONS = {'mp4', 'webm', 'mov'}
+
+    # Profile pictures + post photos. Default folders are
+    # <instance>/uploads/avatars (resp. posts) — on the live container
+    # this MUST be a mounted volume or uploads are wiped on every
+    # rebuild; see docs/VIDEO_VOUCH_UPLOADS.md. (The old code saved
+    # avatars to <repo>/uploads/avatars and post photos to
+    # <repo>/uploads/posts, inside the container image — and nothing
+    # served /uploads/ at all, so every uploaded picture 404d.
+    # 2026-11-30 avatar bug.)
+    AVATAR_UPLOAD_FOLDER = os.getenv('AVATAR_UPLOAD_FOLDER') or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        'instance', 'uploads', 'avatars',
+    )
+    POST_UPLOAD_FOLDER = os.getenv('POST_UPLOAD_FOLDER') or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        'instance', 'uploads', 'posts',
+    )
     
     # Redis (for caching/sessions)
     REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')

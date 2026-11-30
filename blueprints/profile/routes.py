@@ -1,7 +1,7 @@
 """Profile routes for Paid2Match."""
 import os
 import uuid
-from flask import Blueprint, abort, render_template, redirect, url_for, flash, request, session
+from flask import Blueprint, abort, current_app, render_template, redirect, url_for, flash, request, session
 from flask_login import login_required, current_user
 from sqlalchemy import desc, func
 from sqlalchemy.exc import IntegrityError
@@ -60,16 +60,22 @@ from .forms import EndorseForm, LinkedAccountForm, ProfileForm, SetupForm
 profile_bp = Blueprint('profile', __name__)
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
-UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'uploads', 'avatars')
+
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
 def save_avatar(file):
+    """Save an uploaded profile picture under the configured
+    (volume-backed) avatars folder and return its public URL, or
+    None when the file is missing or has an unsupported extension.
+    The URL is served by the app's /uploads/ route (app.py)."""
     if file and allowed_file(file.filename):
         filename = secure_filename(f"{current_user.id}_{file.filename}")
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-        filepath = os.path.join(UPLOAD_FOLDER, filename)
+        folder = current_app.config['AVATAR_UPLOAD_FOLDER']
+        os.makedirs(folder, exist_ok=True)
+        filepath = os.path.join(folder, filename)
         file.save(filepath)
         return f"/uploads/avatars/{filename}"
     return None

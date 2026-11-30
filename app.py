@@ -1,6 +1,6 @@
 """Flask application factory."""
 import os
-from flask import Flask, Response, flash, g, jsonify, render_template, redirect, url_for, session, request
+from flask import Flask, Response, abort, flash, g, jsonify, render_template, redirect, send_from_directory, url_for, session, request
 from flask_login import current_user
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -540,6 +540,33 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
             f'{items}</urlset>'
         )
         return Response(xml, mimetype='application/xml')
+
+    # User-uploaded pictures: profile avatars + post photos. Each
+    # kind is served from its own configured folder (config
+    # AVATAR_UPLOAD_FOLDER / POST_UPLOAD_FOLDER, both under the
+    # volume-backed <instance>/uploads by default) — the folders are
+    # looked up per kind, not assumed to share a parent, so an env
+    # override of one folder cannot break serving the other.
+    # send_from_directory blocks '..' traversal out of the folder.
+    # Anything else 404s — there is no directory listing and no
+    # other upload kind lives here (video vouches have their own
+    # /video-vouches/file/ route). Before this route existed, the
+    # stored /uploads/avatars/... URLs 404d on every profile
+    # (2026-11-30 avatar bug).
+    @app.route('/uploads/<path:filename>')
+    def serve_upload(filename):
+        parts = filename.split('/', 1)
+        if len(parts) != 2:
+            abort(404)
+        kind, name = parts
+        folders = {
+            'avatars': app.config['AVATAR_UPLOAD_FOLDER'],
+            'posts': app.config['POST_UPLOAD_FOLDER'],
+        }
+        folder = folders.get(kind)
+        if folder is None:
+            abort(404)
+        return send_from_directory(folder, name)
 
     @app.route('/offline')
     def offline():
