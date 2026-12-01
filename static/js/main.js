@@ -478,46 +478,53 @@ function initComposer() {
     var attachedLabel = document.getElementById('composer-attached-label');
     var pollBtn = document.getElementById('composer-poll-btn');
     var pollArea = document.getElementById('composer-poll-area');
-    var mode = 'update';
+    var photoBtn = document.getElementById('composer-photo-btn');
+    var photoInput = document.getElementById('composer-photo');
+    var photoPreview = document.getElementById('composer-photo-preview');
+    var photoImg = document.getElementById('composer-photo-img');
+    var photoRemove = document.getElementById('composer-photo-remove');
+    var needBtn = document.getElementById('composer-need-btn');
+    var simpleBtn = document.getElementById('composer-simple-btn');
+    var isNeed = false;
     var needKind = 'free';
+    var photoObjectUrl = null;
 
     function expand() {
         card.classList.add('is-expanded');
         body.focus();
     }
 
-    function collapse() {
-        card.classList.remove('is-expanded');
-        form.reset();
-        setMode('update');
-        clearAttach();
-        if (attachList) attachList.classList.remove('is-visible');
-        if (pollArea) pollArea.hidden = true;
-        body.style.height = 'auto';
-        validate();
+    function clearPhoto() {
+        photoInput.value = '';
+        if (photoObjectUrl) {
+            URL.revokeObjectURL(photoObjectUrl);
+            photoObjectUrl = null;
+        }
+        photoImg.removeAttribute('src');
+        photoPreview.hidden = true;
     }
 
-    function setMode(next) {
-        mode = next;
-        card.querySelectorAll('[data-post-type]').forEach(function (chip) {
-            chip.classList.toggle(
-                'is-active', chip.getAttribute('data-post-type') === next
-            );
-        });
-        var isNeed = next === 'need';
+    function clearAttach() {
+        bountyInput.value = '';
+        if (attachedLabel) attachedLabel.textContent = '';
+    }
+
+    // Dead-simple posting: a plain post is always a Discussion. The
+    // referral-need fields (title, Free/Paid, bounty, location) only
+    // appear when the user taps "Referral need"; "Discussion" switches
+    // back. The money rules are unchanged — the server enforces the
+    // title and the $50 floor exactly as before.
+    function setNeed(next) {
+        isNeed = next;
         bountyFields.classList.toggle('is-visible', isNeed);
         needKindRow.hidden = !isNeed;
+        needBtn.hidden = isNeed;
+        simpleBtn.hidden = !isNeed;
         if (attachBtn) attachBtn.style.display = isNeed ? 'none' : '';
         if (isNeed) clearAttach();
-        // #intros prompt: an intro post starts with the tag, so new
-        // users never face a blank box.
-        if (next === 'intro' && body.value.trim().length === 0) {
-            body.value = '#intros ';
-            body.dispatchEvent(new Event('input'));
-        }
         typeInput.value = isNeed
             ? (needKind === 'paid' ? 'need_paid' : 'need_free')
-            : next;
+            : 'update';
         validate();
     }
 
@@ -533,14 +540,21 @@ function initComposer() {
         validate();
     }
 
-    function clearAttach() {
-        bountyInput.value = '';
-        if (attachedLabel) attachedLabel.textContent = '';
+    function collapse() {
+        card.classList.remove('is-expanded');
+        form.reset();
+        setNeed(false);
+        clearAttach();
+        clearPhoto();
+        if (attachList) attachList.classList.remove('is-visible');
+        if (pollArea) pollArea.hidden = true;
+        body.style.height = 'auto';
+        validate();
     }
 
     function validate() {
         var ok = body.value.trim().length > 0;
-        if (mode === 'need') {
+        if (isNeed) {
             ok = ok && titleInput.value.trim().length >= 10;
             if (needKind === 'paid') {
                 // Phase 3 bounty floor: paid needs state at least $50
@@ -557,11 +571,8 @@ function initComposer() {
     });
     cancel.addEventListener('click', collapse);
 
-    card.querySelectorAll('[data-post-type]').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            setMode(chip.getAttribute('data-post-type'));
-        });
-    });
+    needBtn.addEventListener('click', function () { setNeed(true); });
+    simpleBtn.addEventListener('click', function () { setNeed(false); });
     needKindRow.querySelectorAll('[data-need-kind]').forEach(function (chip) {
         chip.addEventListener('click', function () {
             setNeedKind(chip.getAttribute('data-need-kind'));
@@ -576,6 +587,21 @@ function initComposer() {
     [titleInput, rewardInput].forEach(function (input) {
         if (input) input.addEventListener('input', validate);
     });
+
+    if (photoBtn && photoInput) {
+        photoBtn.addEventListener('click', function () {
+            photoInput.click();
+        });
+        photoInput.addEventListener('change', function () {
+            var file = photoInput.files && photoInput.files[0];
+            if (!file) { clearPhoto(); return; }
+            if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+            photoObjectUrl = URL.createObjectURL(file);
+            photoImg.src = photoObjectUrl;
+            photoPreview.hidden = false;
+        });
+        photoRemove.addEventListener('click', clearPhoto);
+    }
 
     if (attachBtn && attachList) {
         attachBtn.addEventListener('click', function () {

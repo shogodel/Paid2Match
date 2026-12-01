@@ -1,12 +1,17 @@
-{# In-feed composer — one composer, not two creation flows. Collapsed:
-   avatar + pill. Click expands inline: auto-growing textarea,
-   post-type chips (Discussion / Ask / Intro / Available / Referral
-   need), bounty fields for needs (Free vs Paid), and an "Attach
-   opportunity" picker that links one of your open bounties to a plain
-   post. Submits via AJAX to social.new_post; the server returns the
-   rendered card, which is prepended to the feed without a reload.
-   Expects: composer_form (PostForm), my_bounties (your open
-   bounties), spaces (topic spaces for the space picker). #}
+{# In-feed composer — dead simple: one box, zero decisions up front.
+   Collapsed: avatar + pill. Click expands inline: a text box first,
+   then a photo button, then Post. Simple posts always save as
+   Discussion (post_type "update", the hidden default) — there is no
+   type picker anymore. The referral-need flow lives behind one
+   "Referral need" button: it reveals the title / Free-vs-Paid /
+   bounty / location fields, exactly as before. Polls stay behind
+   "Add poll"; "Attach opportunity" only shows when you have open
+   bounties; the space picker defaults to the general feed. The full
+   New post page is still reachable via "More options" (and still
+   serves editing posts). Submits via AJAX to social.new_post; the
+   server returns the rendered card, which is prepended to the feed
+   without a reload. Expects: composer_form (PostForm), my_bounties
+   (your open bounties), spaces (topic spaces for the space picker). #}
 {% from 'partials/icon.html' import icon %}
 <div class="composer-card" id="composer">
     <div class="composer-collapsed" id="composer-collapsed" role="button" tabindex="0" aria-label="{{ _('Write a post') }}">
@@ -22,29 +27,16 @@
             {{ composer_form.csrf_token }}
             <input type="hidden" name="post_type" id="composer-post-type" value="update">
             <input type="hidden" name="bounty_id" id="composer-bounty-id" value="">
-            <div class="composer-chips" role="group" aria-label="{{ _('Post type') }}">
-                <button type="button" class="composer-chip is-active" data-post-type="update">{{ icon('messages-square', 14) }} {{ _('Discussion') }}</button>
-                <button type="button" class="composer-chip" data-post-type="ask">{{ icon('info', 14) }} {{ _('Ask') }}</button>
-                <button type="button" class="composer-chip" data-post-type="intro">{{ icon('sparkles', 14) }} {{ _('Intro') }}</button>
-                <button type="button" class="composer-chip" data-post-type="available">{{ icon('user', 14) }} {{ _('Available') }}</button>
-                <button type="button" class="composer-chip" data-post-type="need">{{ icon('briefcase', 14) }} {{ _('Referral need') }}</button>
+            <textarea name="body" id="composer-body" class="composer-textarea" placeholder="{{ _('Share a win, ask the network, or post a referral need…') }}" maxlength="2000" rows="3" aria-label="{{ _('Post text') }}"></textarea>
+            <div class="composer-photo-preview" id="composer-photo-preview" hidden>
+                <img id="composer-photo-img" alt="{{ _('Post photo') }}">
+                <button type="button" class="composer-photo-remove" id="composer-photo-remove" aria-label="{{ _('Delete') }}">&times;</button>
             </div>
+            <input type="file" name="photo" id="composer-photo" accept="image/*" hidden>
             <div id="composer-need-kind" class="composer-chips" hidden>
                 <button type="button" class="composer-chip is-active" data-need-kind="free">{{ _('Free — community referral') }}</button>
                 <button type="button" class="composer-chip" data-need-kind="paid">{{ _('Paid — escrow a bounty') }}</button>
             </div>
-            <textarea name="body" id="composer-body" class="composer-textarea" placeholder="{{ _('Share a win, ask the network, or post a referral need…') }}" maxlength="2000" rows="3" aria-label="{{ _('Post text') }}"></textarea>
-            {% if spaces %}
-            <div class="composer-space-row">
-                <label for="composer-space" class="small text-muted mb-0">{{ _('Post in a space') }}</label>
-                <select name="space_id" id="composer-space" class="form-select form-select-sm">
-                    <option value="">{{ _('General feed') }}</option>
-                    {% for space in spaces %}
-                    <option value="{{ space.id }}">{{ space.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            {% endif %}
             <div class="composer-bounty-fields" id="composer-bounty-fields">
                 <div class="mb-2">
                     <input type="text" name="title" id="composer-title" class="form-control form-control-sm" placeholder="{{ _('Need title — at least 10 characters') }}" maxlength="200">
@@ -58,6 +50,17 @@
                     </div>
                 </div>
             </div>
+            {% if spaces %}
+            <div class="composer-space-row">
+                <label for="composer-space" class="small text-muted mb-0">{{ _('Post in a space') }}</label>
+                <select name="space_id" id="composer-space" class="form-select form-select-sm">
+                    <option value="">{{ _('General feed') }}</option>
+                    {% for space in spaces %}
+                    <option value="{{ space.id }}">{{ space.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
             <div class="composer-poll-area" id="composer-poll-area" hidden>
                 <label for="composer-poll-options" class="small text-muted">{{ _('Poll — one option per line (2 to 6)') }}</label>
                 <textarea name="poll_options" id="composer-poll-options" class="form-control form-control-sm" rows="3" placeholder="{{ _('Yes') }}&#10;{{ _('No') }}&#10;{{ _('Maybe') }}" maxlength="700"></textarea>
@@ -79,14 +82,17 @@
             {% endif %}
             <div class="composer-actions">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-photo-btn">{{ icon('image', 14) }} {{ _('Post photo') }}</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-poll-btn">{{ icon('chart-line', 14) }} {{ _('Add poll') }}</button>
                     {% if my_bounties %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-attach-btn">{{ icon('link', 14) }} {{ _('Attach opportunity') }}</button>
                     <span id="composer-attached-label" class="small text-muted"></span>
                     {% endif %}
-                    <span class="text-muted small">{{ _('Visible to the whole network') }}</span>
+                    <a href="{{ url_for('social.new_post') }}" class="btn btn-sm btn-link">{{ _('More options') }}</a>
                 </div>
                 <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-need-btn">{{ icon('briefcase', 14) }} {{ _('Referral need') }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-simple-btn" hidden>{{ _('Discussion') }}</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-cancel">{{ _('Cancel') }}</button>
                     <button type="submit" class="btn btn-sm btn-primary" id="composer-submit" disabled>{{ _('Post') }}</button>
                 </div>
