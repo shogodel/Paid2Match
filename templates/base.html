@@ -50,6 +50,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 
     {% block extra_css %}{% endblock %}
+
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0381b9c5bda44d15b0574b3f05ac316d"}'></script>
+    <!-- End Cloudflare Web Analytics -->
 </head>
 <body{% if request.path.startswith('/admin') %} class="admin-page"{% endif %}>
     {# my_profile comes from the inject_my_profile context processor
