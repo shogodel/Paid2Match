@@ -67,7 +67,7 @@ from utils.trust import is_top_helper, trust_level
 
 social_bp = Blueprint('social', __name__)
 
-POST_PHOTO_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+POST_PHOTO_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 
 
 def _allowed_photo(filename):
@@ -152,6 +152,15 @@ def _wants_json():
         request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         or request.accept_mimetypes.best == 'application/json'
     )
+
+
+def _first_form_error(form):
+    """First validation message, so an AJAX failure tells the user
+    what actually went wrong instead of a generic 'Request failed'."""
+    for messages in form.errors.values():
+        for message in messages:
+            return message
+    return 'Could not post — try again.'
 
 
 def _post_is_public(post):
@@ -687,7 +696,19 @@ def new_post():
             return render_template(
                 'social/post_form.html', form=form, post=None,
                 spaces=Space.query.order_by(Space.name).all())
-        photo_url = _save_post_photo(form.photo.data) if form.photo.data else None
+        photo_file = form.photo.data
+        if (
+            photo_file and photo_file.filename
+            and not _allowed_photo(photo_file.filename)
+        ):
+            message = _('Please use a PNG, JPG, GIF or WEBP photo.')
+            if _wants_json():
+                return jsonify({'ok': False, 'error': message}), 400
+            flash(message, 'warning')
+            return render_template(
+                'social/post_form.html', form=form, post=None,
+                spaces=Space.query.order_by(Space.name).all())
+        photo_url = _save_post_photo(photo_file) if photo_file else None
         # Phase 2: the space must exist; an unknown id is ignored
         # (the post lands in the general feed instead of failing).
         space = None
@@ -799,7 +820,7 @@ def new_post():
         flash('Posted!', 'success')
         return redirect(url_for('social.feed'))
     if request.method == 'POST' and _wants_json():
-        return jsonify({'ok': False, 'errors': form.errors}), 400
+        return jsonify({'ok': False, 'error': _first_form_error(form), 'errors': form.errors}), 400
     return render_template(
         'social/post_form.html', form=form, post=None,
         spaces=Space.query.order_by(Space.name).all())
@@ -932,9 +953,15 @@ def edit_post(post_id):
     if request.method == 'POST' and form.validate_on_submit():
         post.body = form.body.data.strip()
         if form.photo.data:
-            photo_url = _save_post_photo(form.photo.data)
-            if photo_url:
-                post.photo_url = photo_url
+            if _allowed_photo(form.photo.data.filename):
+                photo_url = _save_post_photo(form.photo.data)
+                if photo_url:
+                    post.photo_url = photo_url
+            else:
+                flash(
+                    _('Please use a PNG, JPG, GIF or WEBP photo.'),
+                    'warning',
+                )
         db.session.commit()
         flash('Post updated!', 'success')
         return redirect(url_for('social.post_detail', post_id=post_id))
@@ -1083,7 +1110,7 @@ def comment_post(post_id):
             })
         flash('Comment posted!', 'success')
     elif _wants_json():
-        return jsonify({'ok': False, 'errors': form.errors}), 400
+        return jsonify({'ok': False, 'error': _first_form_error(form), 'errors': form.errors}), 400
     return redirect(url_for('social.post_detail', post_id=post_id))
 
 
@@ -1132,7 +1159,7 @@ def share_post(post_id):
             })
         flash('Shared to your feed!', 'success')
     elif _wants_json():
-        return jsonify({'ok': False, 'errors': form.errors}), 400
+        return jsonify({'ok': False, 'error': _first_form_error(form), 'errors': form.errors}), 400
     return redirect(request.referrer or url_for('social.feed'))
 
 

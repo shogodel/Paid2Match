@@ -180,3 +180,60 @@ class TestReferralNeedFlowUnchanged:
             post = db.session.get(Post, r.json['post_id'])
             assert post.post_type == 'need_free'
             assert post.bounty_id is not None
+
+
+class TestComposerErrorMessages:
+    def test_validation_error_names_the_problem(
+            self, client, logged_in_user):
+        """An AJAX validation failure returns the real reason, so the
+        composer toast says it instead of a generic 'Request failed'."""
+        r = client.post(
+            '/social/posts/new',
+            data={
+                'post_type': 'need_paid',
+                'title': 'Too short',
+                'body': 'Hiring, bounty attached.',
+                'reward_amount': '500',
+            },
+            headers=JSON_HEADERS)
+        assert r.status_code == 400
+        assert r.json['ok'] is False
+        assert 'title' in r.json['error'].lower()
+
+    def test_composer_photo_webp_accepted(
+            self, app, client, logged_in_user, tmp_path):
+        """WEBP photos are accepted now, like PNG/JPG/GIF."""
+        app.config['POST_UPLOAD_FOLDER'] = str(tmp_path / 'posts')
+        r = client.post(
+            '/social/posts/new',
+            data={
+                'post_type': 'update',
+                'body': 'A webp photo from the composer.',
+                'photo': (io.BytesIO(b'fake-webp-bytes'), 'pic.webp'),
+            },
+            headers=JSON_HEADERS)
+        assert r.status_code == 200
+        assert r.json['ok'] is True
+        with app.app_context():
+            post = db.session.get(Post, r.json['post_id'])
+            assert post.photo_url is not None
+            assert post.photo_url.endswith('.webp')
+
+    def test_composer_photo_bad_format_rejected(
+            self, app, client, logged_in_user):
+        """An unsupported photo format is rejected with a clear error
+        instead of silently dropping the photo."""
+        r = client.post(
+            '/social/posts/new',
+            data={
+                'post_type': 'update',
+                'body': 'A heic photo from the composer.',
+                'photo': (io.BytesIO(b'fake-heic-bytes'), 'pic.heic'),
+            },
+            headers=JSON_HEADERS)
+        assert r.status_code == 400
+        assert r.json['ok'] is False
+        assert 'PNG' in r.json['error']
+        with app.app_context():
+            assert Post.query.filter_by(
+                body='A heic photo from the composer.').first() is None

@@ -9,6 +9,7 @@ rail and on the profile page; this module only decides the checklist.
 """
 from flask import url_for
 from flask_babel import lazy_gettext as _l
+from sqlalchemy import or_
 
 from models.follow import Follow
 from models.post import Post
@@ -20,8 +21,18 @@ def get_onboarding_steps(user):
     label, hint, done, and url. Call inside a request (url_for)."""
     profile = Profile.query.filter_by(user_id=user.id).first()
     profile_done = bool(profile and profile.completion_percentage >= 100)
-    has_intro = Post.query.filter_by(
-        author_id=user.id, post_type='intro', is_hidden=False,
+    # The composer no longer offers an "intro" post type (simple posts
+    # are always Discussions), so the step counts any visible post
+    # carrying the #intros tag — that covers the old auto-tagged
+    # intros too, since the old composer prefilled "#intros " in
+    # the body.
+    has_intro = Post.query.filter(
+        Post.author_id == user.id,
+        Post.is_hidden.is_(False),
+        or_(
+            Post.post_type == 'intro',
+            Post.body.ilike('%#intros%'),
+        ),
     ).first() is not None
     follows_someone = Follow.query.filter_by(
         follower_id=user.id,

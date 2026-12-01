@@ -855,3 +855,25 @@ class TestOnboarding:
             assert steps['intro']['done'] is True
             assert steps['follow']['done'] is True
             assert steps['profile']['done'] is False
+
+    def test_onboarding_intro_step_counts_hashtag_post(
+            self, app, client, logged_in_user, sample_user):
+        """The composer no longer offers an 'intro' post type, so the
+        welcome step counts a Discussion carrying #intros."""
+        from utils.onboarding import get_onboarding_steps
+        with app.test_request_context():
+            steps = {s['key']: s for s in get_onboarding_steps(sample_user)}
+            assert steps['intro']['done'] is False
+        _make_post(app, sample_user.id, 'Hello! #intros', post_type='update')
+        with app.test_request_context():
+            steps = {s['key']: s for s in get_onboarding_steps(sample_user)}
+            assert steps['intro']['done'] is True
+
+    def test_onboarding_intro_step_ignores_plain_post(
+            self, app, client, logged_in_user, sample_user):
+        """A Discussion without the tag does not complete the step."""
+        from utils.onboarding import get_onboarding_steps
+        _make_post(app, sample_user.id, 'Just sharing a win.', post_type='update')
+        with app.test_request_context():
+            steps = {s['key']: s for s in get_onboarding_steps(sample_user)}
+            assert steps['intro']['done'] is False
