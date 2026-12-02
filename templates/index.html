@@ -21,10 +21,10 @@
 </section>
 
 <!-- PAID OUT SO FAR — the live counter of completed referral
-     payouts. Per-currency figures (CA$ / US$ / €), never a blended
-     total: there is no FX conversion anywhere, so the three amounts
-     are shown side by side. At $0 the counter still renders all
-     three figures. The whole card links to the wins wall. -->
+     payouts, in Canadian dollars (CAD) only. There is no FX
+     conversion anywhere: Stripe charges and pays out in CAD.
+     At $0 the counter still renders. The whole card links to
+     the wins wall. -->
 <section class="container py-4">
     <a href="{{ url_for('wins.wall') }}" class="text-decoration-none">
         <div class="card paid-out-card">
