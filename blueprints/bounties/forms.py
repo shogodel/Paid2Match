@@ -5,7 +5,7 @@ from flask_babel import lazy_gettext as _l
 from wtforms.validators import DataRequired, Length, NumberRange, Optional, ValidationError
 
 from models.bounty import MIN_PAID_BOUNTY_CAD, Bounty
-from utils.currency import CURRENCIES, CURRENCY_SYMBOLS, DEFAULT_CURRENCY
+from utils.currency import CURRENCY_SYMBOLS, DEFAULT_CURRENCY
 
 
 def _category_choices():
@@ -52,12 +52,12 @@ class BountyForm(FlaskForm):
     reward_amount = DecimalField(_l('Reward Amount'), validators=[
         NumberRange(min=0, max=100000, message='Reward must be between $0 and $100,000')
     ])
-    # Multi-currency: the currency the reward (and staged rewards)
-    # are denominated in. No FX conversion — amounts are recorded
-    # and shown as entered, in this currency. Default CAD.
+    # CAD-only (2026-12-01): the platform charges and pays out in
+    # Canadian dollars only — Stripe is CAD-only, so the front end
+    # offers no other currency. Kept as a one-choice select so a
+    # crafted EUR/USD value is still rejected by form validation.
     currency = SelectField(_l('Currency'), choices=[
-        (code, f'{code} — {CURRENCY_SYMBOLS[code]}')
-        for code in CURRENCIES
+        ('CAD', f'CAD — {CURRENCY_SYMBOLS["CAD"]}')
     ], default=DEFAULT_CURRENCY)
     # Phase 3 staged rewards (Paraform model — display only): optional
     # amounts per referral stage. No floor here — micro-rewards are

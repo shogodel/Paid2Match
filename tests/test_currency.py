@@ -191,12 +191,14 @@ def _post_data(**overrides):
 class TestBountyCurrencyForm:
     def test_post_form_shows_currency_select(
             self, logged_in_user, sample_user):
+        # CAD-only (2026-12-01): the form offers Canadian dollars
+        # only — EUR/USD are not offered anywhere in the UI.
         r = logged_in_user.get('/needs/post')
         assert r.status_code == 200
         assert b'name="currency"' in r.data
         assert b'CAD' in r.data
-        assert b'EUR' in r.data
-        assert b'USD' in r.data
+        assert b'EUR' not in r.data
+        assert b'USD' not in r.data
         assert b'Currency' in r.data
 
     def test_edit_form_shows_currency_select(
@@ -206,16 +208,16 @@ class TestBountyCurrencyForm:
         assert r.status_code == 200
         assert b'name="currency"' in r.data
 
-    def test_post_stores_currency(self, logged_in_user, app, sample_user):
+    def test_post_rejects_eur_currency(self, logged_in_user, app, sample_user):
+        # CAD-only (2026-12-01): EUR is not a valid choice anymore —
+        # the form re-renders and no bounty is created.
         r = logged_in_user.post(
             '/needs/post', data=_post_data(currency='EUR'),
             follow_redirects=False)
-        assert r.status_code == 302
+        assert r.status_code == 200  # re-rendered with a form error
         with app.app_context():
-            bounty = Bounty.query.order_by(
-                Bounty.created_at.desc()).first()
-            assert bounty.currency == 'EUR'
-            assert bounty.reward_amount == 2500
+            assert Bounty.query.filter_by(
+                title=_post_data()['title']).count() == 0
 
     def test_post_without_currency_defaults_to_cad(
             self, logged_in_user, app, sample_user):
@@ -228,8 +230,13 @@ class TestBountyCurrencyForm:
                 Bounty.created_at.desc()).first()
             assert bounty.currency == 'CAD'
 
-    def test_edit_stores_currency(
+    def test_edit_rejects_usd_currency(
             self, logged_in_user, app, sample_bounty):
+        # CAD-only (2026-12-01): USD is not a valid choice anymore —
+        # the edit is rejected and the bounty is unchanged.
+        with app.app_context():
+            before = db.session.get(
+                Bounty, sample_bounty.id).currency
         r = logged_in_user.post(
             f'/needs/{sample_bounty.id}/edit',
             data=_post_data(currency='USD', reward_amount='5000'),
@@ -237,7 +244,7 @@ class TestBountyCurrencyForm:
         assert r.status_code == 200
         with app.app_context():
             bounty = db.session.get(Bounty, sample_bounty.id)
-            assert bounty.currency == 'USD'
+            assert bounty.currency == before
 
     def test_post_rejects_invalid_currency(
             self, logged_in_user, app, sample_user):

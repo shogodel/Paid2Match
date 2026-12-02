@@ -37,7 +37,7 @@
                             <span class="input-group-text">$</span>
                             <input type="number" name="amount" class="form-control tip-amount-input" value="2" min="2" step="0.01" required aria-label="{{ _('Custom amount in dollars') }}">
                             <select name="currency" class="form-select tip-currency-select" style="max-width: 6.5rem;" aria-label="{{ _('Currency') }}">
-                                {% for code in ['CAD', 'EUR', 'USD'] %}
+                                {% for code in ['CAD'] %}
                                 <option value="{{ code }}"{% if code == 'CAD' %} selected{% endif %}>{{ code }}</option>
                                 {% endfor %}
                             </select>

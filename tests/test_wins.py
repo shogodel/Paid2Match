@@ -155,22 +155,23 @@ def test_paid_out_totals_ignores_non_completed(
 
 
 def test_homepage_shows_counter_at_zero(client):
-    """The homepage counter renders at $0: all three figures plus
-    the link to the wins wall."""
+    """The homepage counter renders at $0: the CAD figure plus
+    the link to the wins wall. CAD-only (2026-12-01)."""
     resp = client.get('/')
     assert resp.status_code == 200
     assert b'Paid out so far' in resp.data
     assert b'CA$0.00' in resp.data
-    assert b'US$0.00' in resp.data
-    assert '€0.00'.encode() in resp.data
+    assert b'US$0.00' not in resp.data
+    assert '€0.00'.encode() not in resp.data
     assert b'href="/wins/"' in resp.data
 
 
-def test_homepage_counter_separate_figures(
+def test_homepage_counter_cad_only(
     client, app, sample_bounty, sample_user, sample_hunter
 ):
-    """The homepage shows the per-currency figures side by side —
-    and never a blended total across currencies."""
+    """The homepage counter shows CAD only (2026-12-01) — a EUR
+    payout in the database never surfaces on the homepage, and
+    no blended total appears."""
     with app.app_context():
         for amount, currency in ((100, 'cad'), (200, 'eur')):
             match = _make_match(
@@ -183,8 +184,8 @@ def test_homepage_counter_separate_figures(
     resp = client.get('/')
     assert resp.status_code == 200
     assert b'CA$100.00' in resp.data
-    assert '€200.00'.encode() in resp.data
-    assert b'US$0.00' in resp.data
+    assert '€200.00'.encode() not in resp.data
+    assert b'US$0.00' not in resp.data
     # No blended sum anywhere: 100 + 200 must not appear as $300 in
     # any currency.
     assert b'CA$300.00' not in resp.data
