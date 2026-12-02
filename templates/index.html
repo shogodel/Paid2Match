@@ -23,8 +23,11 @@
 <!-- PAID OUT SO FAR — the live counter of completed referral
      payouts, in Canadian dollars (CAD) only. There is no FX
      conversion anywhere: Stripe charges and pays out in CAD.
-     At $0 the counter still renders. The whole card links to
+     Hidden while the total is $0 (2026-12-02): an empty network
+     is not a selling point. It renders automatically once a
+     completed payout makes the total > 0. The whole card links to
      the wins wall. -->
+{% if paid_out['CAD'] > 0 %}
 <section class="container py-4">
     <a href="{{ url_for('wins.wall') }}" class="text-decoration-none">
         <div class="card paid-out-card">
@@ -42,6 +45,7 @@
         </div>
     </a>
 </section>
+{% endif %}
 
 <!-- FRESH FROM THE NETWORK — the social layer leads; hiring is a
      section below, not the headline. Uses the same post-card component

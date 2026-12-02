@@ -122,7 +122,8 @@ def test_paid_out_totals_per_currency(
 
 def test_paid_out_totals_zero(app):
     """No payouts at all — all three figures are zero, never missing
-    (the homepage counter renders CA$0.00 / US$0.00 / €0.00)."""
+    (the totals dict still carries every currency; the homepage
+    counter itself is hidden at $0)."""
     with app.app_context():
         totals = paid_out_totals()
     assert totals == {
@@ -155,15 +156,15 @@ def test_paid_out_totals_ignores_non_completed(
 
 
 def test_homepage_shows_counter_at_zero(client):
-    """The homepage counter renders at $0: the CAD figure plus
-    the link to the wins wall. CAD-only (2026-12-01)."""
+    """The homepage counter is hidden at $0 (2026-12-02): an
+    empty network is not a selling point. It renders again
+    automatically once a completed payout makes the total > 0
+    (see test_homepage_counter_cad_only)."""
     resp = client.get('/')
     assert resp.status_code == 200
-    assert b'Paid out so far' in resp.data
-    assert b'CA$0.00' in resp.data
-    assert b'US$0.00' not in resp.data
-    assert '€0.00'.encode() not in resp.data
-    assert b'href="/wins/"' in resp.data
+    assert b'Paid out so far' not in resp.data
+    assert b'CA$0.00' not in resp.data
+    assert b'href="/wins/"' not in resp.data
 
 
 def test_homepage_counter_cad_only(
@@ -198,9 +199,11 @@ def test_homepage_counter_is_live(
 ):
     """The counter is computed fresh per request, not cached with
     the homepage stats — a payout that completes after a first
-    visit shows on the next one."""
+    visit shows on the next one. At $0 the counter is hidden
+    (2026-12-02); the completed payout makes it appear."""
     resp = client.get('/')
-    assert b'CA$0.00' in resp.data
+    assert b'Paid out so far' not in resp.data
+    assert b'CA$0.00' not in resp.data
     with app.app_context():
         match = _make_match(
             sample_bounty.id, sample_hunter.id, sample_user.id
@@ -209,6 +212,7 @@ def test_homepage_counter_is_live(
             match.id, sample_hunter.id, sample_bounty.id, 250, 'cad'
         )
     resp = client.get('/')
+    assert b'Paid out so far' in resp.data
     assert b'CA$250.00' in resp.data
 
 
