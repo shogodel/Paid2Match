@@ -13,6 +13,10 @@
                 {% endif %}
                 {{ _('The person you refer will be asked to confirm before the poster sees anything — nobody is referred without knowing.') }}
             </p>
+            <div class="alert alert-info">
+                <strong>{{ _('How the money works') }}</strong>
+                <p class="mb-0">{{ _("Stripe holds the money — a paid need goes live only once the money is held. When the hire is confirmed by both sides, the referrer gets 80") }}% {{ _("of the reward. If there's no hire, nothing is ever charged.") }}</p>
+            </div>
             <form method="POST">
                 {{ form.hidden_tag() }}
                 {% if share_id %}

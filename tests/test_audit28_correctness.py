@@ -468,3 +468,61 @@ class TestI18nCoverage:
                 assert by_id[msgid].string, (
                     f'{lang}: untranslated {msgid!r}'
                 )
+
+    def test_money_explainer_strings_translated(self):
+        # Gap 3: the /help money explainer + the short version on the
+        # post/refer pages, and the Gap 2 group-admin strings.
+        # The four %-sentences are split around the literal % in the
+        # templates (the % sits outside _()), so the fragments contain
+        # no % and cannot trip Babel's python-format check.
+        from babel.messages.pofile import read_po
+        for lang in ('fr', 'es'):
+            with open(
+                f'translations/{lang}/LC_MESSAGES/messages.po',
+                encoding='utf-8',
+            ) as f:
+                catalog = read_po(f)
+            by_id = {m.id: m for m in catalog if m.id}
+            for msgid in (
+                'HOW YOUR MONEY WORKS ON PAID2MATCH',
+                'Your money is held by Stripe, not by us.',
+                'Stripe is the payment processor used by millions of businesses.',
+                'We never see or hold your card details.',
+                'POSTING A NEED',
+                'You post the reward, then pay it + a 3',
+                'fee through Stripe Checkout.',
+                'Stripe HOLDS the money on your card — it is not charged yet.',
+                'Your need goes live only once the money is held, so every reward you see here is real and funded.',
+                'GETTING PAID FOR A REFERRAL',
+                'You connect your bank once, through Stripe.',
+                'When the hire is confirmed by both sides, Stripe captures the held payment and sends 80',
+                'of the reward straight to your connected account.',
+                'Stripe then pays it out to your bank on its normal payout schedule.',
+                'THE NUMBERS — ON A $100 REWARD',
+                'Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps $20.',
+                'IF THE HIRE COMES THROUGH A FACEBOOK GROUP',
+                'Stripe takes its fee first, then what’s left splits 80',
+                'referrer / 15',
+                'group admin / 5',
+                'Paid2Match.',
+                'On a $100 reward that’s about $77.40 to the referrer, $14.50 to the group admin, $4.85 to Paid2Match.',
+                "IF THERE'S NO HIRE",
+                'The hold is released and nothing is ever charged.',
+                'Minimum reward is $50. All rewards are in Canadian dollars (CAD).',
+                'How the money works',
+                'Stripe holds the money — a paid need goes live only once the money is held. When the hire is confirmed by both sides, the referrer gets 80',
+                "of the reward. If there's no hire, nothing is ever charged.",
+                'Earned as a group admin',
+                'Group admin',
+                'Please use a PNG, JPG, GIF or WEBP photo.',
+                'Your 15 percent share of a hire from your Facebook group',
+                'Your 15 percent share of hires from needs posted by members who joined through your Facebook group link.',
+            ):
+                assert msgid in by_id, f'{lang}: missing {msgid!r}'
+                assert by_id[msgid].string, (
+                    f'{lang}: untranslated {msgid!r}'
+                )
+                assert '%' not in by_id[msgid].string, (
+                    f'{lang}: {msgid!r} translation must not contain a '
+                    'literal % (Babel would flag it python-format)'
+                )
