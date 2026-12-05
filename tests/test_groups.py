@@ -1,0 +1,489 @@
+"""Gap 2 tests — Facebook-group invite links, attribution, and the
+80/15/5 payout split.
+
+All Stripe calls are mocked (unittest.mock.patch on the stripe module) —
+no network calls, no real keys.
+"""
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from werkzeug.security import generate_password_hash
+
+from extensions import db
+from models import (
+    AdminSettings,
+    ConnectAccount,
+    Group,
+    Match,
+    Payout,
+    User,
+)
+from models.bounty import Bounty
+from models.group import generate_group_code
+from models.pitch import Pitch
+from models.referral import Referral
+from models import utc_now
+from blueprints.auth.routes import _complete_oauth_login
+from utils.earnings import get_earnings_summary
+from utils.payments import (
+    compute_group_admin_amount,
+    record_manual_payout,
+    release_escrow,
+    retry_pending_payouts,
+)
+
+
+# ---------------------------------------------------------------------------
+# Helpers (mirroring tests/test_m4_verticals_chains.py)
+# ---------------------------------------------------------------------------
+
+def _set_stripe_keys():
+    AdminSettings.set('STRIPE_SECRET_KEY', 'sk_test_fake')
+    AdminSettings.set('STRIPE_PUBLISHABLE_KEY', 'pk_test_fake')
+    AdminSettings.set('STRIPE_WEBHOOK_SECRET', 'whsec_fake')
+    db.session.commit()
+
+
+def _make_user(app, email, name, founding=False):
+    user = User(
+        email=email,
+        full_name=name,
+        password_hash=generate_password_hash('TestPass123!'),
+        role='user',
+        is_active=True,
+        email_verified=True,
+        founding_referrer=founding,
+        founding_referrer_since=utc_now() if founding else None,
+    )
+    db.session.add(user)
+    db.session.commit()
+    db.session.refresh(user)
+    return user
+
+
+def _make_group(app, admin, name='Montreal Jobs & Referrals'):
+    group = Group(
+        name=name,
+        facebook_url='https://www.facebook.com/groups/montreal-jobs',
+        admin_id=admin.id,
+        code=generate_group_code(),
+    )
+    db.session.add(group)
+    db.session.commit()
+    db.session.refresh(group)
+    return group
+
+
+def _secured_paid_bounty(app, poster, reward=100, group_id=None):
+    bounty = Bounty(
+        poster_id=poster.id,
+        group_id=group_id,
+        title='Paid need',
+        description='A detailed description of the need, long enough to pass validation checks.',
+        bounty_type='recruitment',
+        bounty_direction='seeking_opportunity',
+        reward_amount=reward,
+        status='open',
+        payment_status='secured',
+        stripe_payment_intent='pi_test_escrow',
+        location='Remote',
+    )
+    db.session.add(bounty)
+    db.session.commit()
+    db.session.refresh(bounty)
+    return bounty
+
+
+def _confirmed_match(app, bounty, hunter, poster, fee_percent=0.20):
+    pitch = Pitch(bounty_id=bounty.id, hunter_id=hunter.id,
+                  candidate_teaser='x' * 60, status='accepted')
+    db.session.add(pitch)
+    db.session.flush()
+    match = Match(
+        bounty_id=bounty.id, pitch_id=pitch.id,
+        hunter_id=hunter.id, employer_id=poster.id,
+        hunter_confirmed=True, employer_confirmed=True,
+        payout_amount=float(bounty.reward_amount or 0),
+        platform_fee=float(bounty.reward_amount or 0) * fee_percent,
+        payout_status='pending',
+    )
+    db.session.add(match)
+    db.session.commit()
+    db.session.refresh(match)
+    return match
+
+
+def _connect_account(app, user, stripe_id, ready=True):
+    account = ConnectAccount(
+        user_id=user.id,
+        stripe_account_id=stripe_id,
+        onboarding_status='complete' if ready else 'pending',
+        charges_enabled=ready,
+        payouts_enabled=ready,
+        details_submitted=ready,
+    )
+    db.session.add(account)
+    db.session.commit()
+    return account
+
+
+def _mock_pi(status='requires_capture'):
+    return SimpleNamespace(id='pi_test_escrow', status=status)
+
+
+def _release(match):
+    transfers = [
+        SimpleNamespace(id='tr_referrer'),
+        SimpleNamespace(id='tr_admin'),
+    ]
+    with patch('stripe.PaymentIntent.retrieve', return_value=_mock_pi()), \
+         patch('stripe.PaymentIntent.capture'), \
+         patch('stripe.Transfer.create', side_effect=transfers) as tc:
+        ok, msg = release_escrow(match)
+        db.session.commit()
+    return ok, msg, tc
+
+
+# ---------------------------------------------------------------------------
+# Invite links + attribution
+# ---------------------------------------------------------------------------
+
+class TestGroupInviteLinks:
+    def test_join_link_stashes_code_and_redirects_to_login(
+            self, client, app, sample_admin):
+        group = _make_group(app, sample_admin)
+        r = client.get(f'/join/g/{group.code}')
+        assert r.status_code == 302
+        assert '/auth/login' in r.location
+        with client.session_transaction() as sess:
+            assert sess.get('group_code') == group.code
+
+    def test_join_link_invalid_code_goes_to_board(self, client):
+        r = client.get('/join/g/nope12')
+        assert r.status_code == 302
+        assert '/auth/login' not in r.location
+        with client.session_transaction() as sess:
+            assert sess.get('group_code') is None
+
+    def test_oauth_signup_stamps_group_and_never_overwrites(
+            self, app, sample_admin):
+        admin_b = _make_user(app, 'adminb@example.com', 'Admin B')
+        group_a = _make_group(app, sample_admin, name='Group A')
+        group_b = _make_group(app, admin_b, name='Group B')
+        with app.test_request_context():
+            from flask import session
+            session['group_code'] = group_a.code
+            _resp, err = _complete_oauth_login(
+                'newmember@example.com', 'New Member')
+        assert err is None
+        user = User.query.filter_by(email='newmember@example.com').first()
+        assert user.referred_by_group_id == group_a.id
+        # A later sign-in through a different group's link does not
+        # overwrite the first attribution.
+        with app.test_request_context():
+            from flask import session
+            session['group_code'] = group_b.code
+            _resp, err = _complete_oauth_login(
+                'newmember@example.com', 'New Member')
+        assert err is None
+        user = User.query.filter_by(email='newmember@example.com').first()
+        assert user.referred_by_group_id == group_a.id
+
+    def test_posted_need_carries_group(
+            self, client, app, sample_admin, login_as):
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        member.referred_by_group_id = group.id
+        db.session.commit()
+        login_as(client, 'member@example.com')
+        r = client.post('/needs/post', data={
+            'title': 'A Brand New Free Bounty For Testing Purposes',
+            'description': 'This is a detailed description for a free bounty that should pass all validations and be created successfully as an open bounty.',
+            'bounty_type': 'recruitment',
+            'bounty_direction': 'seeking_opportunity',
+            'reward_amount': '0',
+            'is_free': '1',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        bounty = Bounty.query.filter_by(poster_id=member.id).first()
+        assert bounty is not None
+        assert bounty.group_id == group.id
+
+    def test_posted_need_without_group_has_no_group(
+            self, client, app, sample_user, login_as):
+        login_as(client, 'testuser@example.com')
+        r = client.post('/needs/post', data={
+            'title': 'A Brand New Free Bounty For Testing Purposes',
+            'description': 'This is a detailed description for a free bounty that should pass all validations and be created successfully as an open bounty.',
+            'bounty_type': 'recruitment',
+            'bounty_direction': 'seeking_opportunity',
+            'reward_amount': '0',
+            'is_free': '1',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        bounty = Bounty.query.filter_by(poster_id=sample_user.id).first()
+        assert bounty is not None
+        assert bounty.group_id is None
+
+    def test_referral_carries_group(
+            self, client, app, sample_user, sample_admin, login_as):
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        member.referred_by_group_id = group.id
+        db.session.commit()
+        bounty = _secured_paid_bounty(app, sample_user, reward=100)
+        login_as(client, 'member@example.com')
+        r = client.post(f'/referrals/new/{bounty.id}', data={
+            'referred_name': 'Some Candidate',
+            'referred_email': 'candidate@example.com',
+            'message': 'This person fits the need really well and has the exact experience the poster is looking for.',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        referral = Referral.query.filter_by(
+            referrer_id=member.id, bounty_id=bounty.id).first()
+        assert referral is not None
+        assert referral.group_id == group.id
+
+
+# ---------------------------------------------------------------------------
+# The 80/15/5 split
+# ---------------------------------------------------------------------------
+
+class TestGroupPayoutSplit:
+    def test_compute_group_admin_amount_caps_at_fee(self, app):
+        assert float(compute_group_admin_amount(100, 20)) == 15.0
+        assert float(compute_group_admin_amount(100, 15)) == 15.0
+        assert float(compute_group_admin_amount(100, 10)) == 10.0
+        assert float(compute_group_admin_amount(0, 0)) == 0.0
+
+    def test_group_hire_splits_80_15_5(
+            self, app, sample_user, sample_hunter, sample_admin):
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert msg == 'Payout in progress.'
+        assert tc.call_count == 2
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (8000, 'acct_referrer') in calls
+        assert (1500, 'acct_admin') in calls
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 80.0
+        assert float(referrer.platform_fee) == 20.0
+        assert referrer.status == 'processing'
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert admin_payout is not None
+        assert admin_payout.referrer_id == sample_admin.id
+        assert float(admin_payout.amount) == 15.0
+        assert float(admin_payout.platform_fee) == 0.0
+        assert admin_payout.status == 'processing'
+        assert db.session.get(Match, match.id).payout_status == 'processing'
+        # The admin's share shows in their earnings as pending.
+        earnings = get_earnings_summary(sample_admin.id)
+        assert earnings['group_pending'] == 15.0
+        assert earnings['group_paid'] == 0.0
+
+    def test_admin_without_connect_keeps_pending_15(
+            self, app, sample_hunter, sample_admin):
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        # The admin has no Connect account at all.
+        with patch('stripe.PaymentIntent.retrieve', return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             patch('stripe.Transfer.create',
+                   return_value=SimpleNamespace(id='tr_referrer')) as tc:
+            ok, msg = release_escrow(match)
+            db.session.commit()
+        assert ok is True
+        assert 'group admin share is waiting' in msg
+        assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 8000
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert admin_payout is not None
+        assert float(admin_payout.amount) == 15.0
+        assert admin_payout.status == 'pending'
+        assert 'Awaiting group admin payout setup' in admin_payout.failure_reason
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert referrer.status == 'processing'
+
+    def test_admin_retry_after_onboarding_releases_admin_share(
+            self, app, sample_hunter, sample_admin):
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        with patch('stripe.PaymentIntent.retrieve', return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             patch('stripe.Transfer.create',
+                   return_value=SimpleNamespace(id='tr_referrer')):
+            release_escrow(match)
+            db.session.commit()
+        # The admin finishes onboarding; the retry releases only the
+        # admin share (no second capture — the PI is already captured).
+        _connect_account(app, sample_admin, 'acct_admin')
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('succeeded')), \
+             patch('stripe.PaymentIntent.capture') as capture, \
+             patch('stripe.Transfer.create',
+                   return_value=SimpleNamespace(id='tr_admin')) as tc:
+            results = retry_pending_payouts(sample_admin.id)
+            db.session.commit()
+        assert len(results) == 1
+        assert results[0][1] is True
+        capture.assert_not_called()
+        assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 1500
+        assert tc.call_args.kwargs['destination'] == 'acct_admin'
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert admin_payout.status == 'processing'
+
+    def test_non_group_hire_stays_80_20(
+            self, app, sample_user, sample_hunter):
+        _set_stripe_keys()
+        bounty = _secured_paid_bounty(app, sample_user, reward=100)
+        match = _confirmed_match(app, bounty, sample_hunter, sample_user)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 8000
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 80.0
+        assert float(referrer.platform_fee) == 20.0
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+        assert Payout.query.filter_by(match_id=match.id).count() == 1
+
+    def test_admin_is_poster_gets_no_admin_share(
+            self, app, sample_hunter, sample_admin):
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        # The poster IS the group admin — paying them 15% of their
+        # own reward would be a rebate.
+        bounty = _secured_paid_bounty(
+            app, sample_admin, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, sample_admin)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert tc.call_count == 1
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 80.0
+        assert float(referrer.platform_fee) == 20.0
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+
+    def test_founding_referrer_group_hire(
+            self, app, sample_admin):
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        hunter = _make_user(
+            app, 'founding@example.com', 'Founding Hunter', founding=True)
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        # confirm_match locks the founding 15% fee, not the standard
+        # 20% — the admin's 15% then leaves the platform 0%.
+        match = _confirmed_match(
+            app, bounty, hunter, member, fee_percent=0.15)
+        _connect_account(app, hunter, 'acct_founding')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (8500, 'acct_founding') in calls
+        assert (1500, 'acct_admin') in calls
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 85.0
+        assert float(referrer.platform_fee) == 15.0
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 15.0
+
+    def test_manual_group_admin_payout(
+            self, app, sample_hunter, sample_admin):
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        payout, _note = record_manual_payout(
+            match, 15, 'interac-ref-g', sample_admin,
+            payout_kind='group_admin',
+        )
+        db.session.commit()
+        assert payout.kind == 'group_admin'
+        assert payout.referrer_id == sample_admin.id
+        assert float(payout.amount) == 15.0
+        assert payout.status == 'completed'
+        # A group payout never completes the match on its own.
+        assert db.session.get(Match, match.id).payout_status == 'pending'
+
+
+# ---------------------------------------------------------------------------
+# Admin groups page
+# ---------------------------------------------------------------------------
+
+class TestAdminGroupsPage:
+    def test_groups_page_lists_and_create_works(
+            self, client, app, sample_admin, login_as):
+        login_as(client, 'admin@example.com')
+        r = client.get('/admin/groups')
+        assert r.status_code == 200
+        assert b'Facebook Groups' in r.data
+        r = client.post('/admin/groups/create', data={
+            'name': 'Montreal Jobs & Referrals',
+            'facebook_url': 'https://www.facebook.com/groups/montreal-jobs',
+            'admin_email': 'admin@example.com',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        group = Group.query.filter_by(
+            name='Montreal Jobs & Referrals').first()
+        assert group is not None
+        assert group.admin_id == sample_admin.id
+        assert group.code
+        r = client.get('/admin/groups')
+        assert r.status_code == 200
+        assert f'/join/g/{group.code}'.encode() in r.data
+        assert b'admin@example.com' in r.data
+
+    def test_create_rejects_unknown_admin_email(
+            self, client, app, sample_admin, login_as):
+        login_as(client, 'admin@example.com')
+        r = client.post('/admin/groups/create', data={
+            'name': 'Ghost Group',
+            'facebook_url': 'https://www.facebook.com/groups/ghost',
+            'admin_email': 'nobody@example.com',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        assert Group.query.filter_by(name='Ghost Group').first() is None
+
+    def test_non_admin_cannot_access_groups(
+            self, client, app, sample_user, login_as):
+        login_as(client, 'testuser@example.com')
+        r = client.get('/admin/groups')
+        assert r.status_code == 302

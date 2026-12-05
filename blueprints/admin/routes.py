@@ -20,6 +20,7 @@ from models.endorsement import Pledge
 from models.employer_pledge import EmployerPledge
 from models.linked_account import LinkedAccount
 from models.payout import Payout
+from models.group import Group, generate_group_code
 from models.tip import Tip
 from models.profile import Profile
 from models.audit_log import AuditLog
@@ -614,9 +615,10 @@ def record_manual_payout_route(match_id):
         flash('Only a dual-confirmed match can be paid out.', 'danger')
         return redirect(url_for('admin.payouts'))
     # M4: a chain match has two payouts (referrer + sharer); the form
-    # says which one this record is for.
+    # says which one this record is for. Gap 2 adds the group
+    # admin's 15% share.
     payout_kind = request.form.get('payout_kind') or 'referral'
-    if payout_kind not in ('referral', 'chain_share'):
+    if payout_kind not in ('referral', 'chain_share', 'group_admin'):
         flash('Unknown payout kind.', 'danger')
         return redirect(url_for('admin.payouts'))
     existing = Payout.query.filter_by(
@@ -647,6 +649,98 @@ def record_manual_payout_route(match_id):
         msg += ' ' + capture_note
     flash(msg, 'success')
     return redirect(url_for('admin.payouts'))
+
+
+@admin_bp.route('/groups')
+@admin_required
+def groups():
+    """GET /admin/groups — Facebook-group invite links (gap 2), with
+    per-group totals: signups through the link, needs posted by
+    those members, dual-confirmed hires from group needs, and the
+    admin's paid / pending 15% shares."""
+    all_groups = Group.query.order_by(desc(Group.created_at)).all()
+    rows = []
+    for group in all_groups:
+        signups = User.query.filter_by(
+            referred_by_group_id=group.id
+        ).count()
+        needs = Bounty.query.filter_by(group_id=group.id).count()
+        hires = (
+            Match.query.join(Bounty, Match.bounty_id == Bounty.id)
+            .filter(Bounty.group_id == group.id,
+                    Match.hunter_confirmed.is_(True),
+                    Match.employer_confirmed.is_(True))
+            .count()
+        )
+        paid = (
+            db.session.query(func.coalesce(func.sum(Payout.amount), 0))
+            .join(Bounty, Payout.bounty_id == Bounty.id)
+            .filter(Payout.kind == 'group_admin',
+                    Payout.status == 'completed',
+                    Bounty.group_id == group.id)
+            .scalar()
+        )
+        pending = (
+            db.session.query(func.coalesce(func.sum(Payout.amount), 0))
+            .join(Bounty, Payout.bounty_id == Bounty.id)
+            .filter(Payout.kind == 'group_admin',
+                    Payout.status.in_(['pending', 'processing']),
+                    Bounty.group_id == group.id)
+            .scalar()
+        )
+        rows.append({
+            'group': group,
+            'signups': signups,
+            'needs': needs,
+            'hires': hires,
+            'paid': float(paid or 0),
+            'pending': float(pending or 0),
+        })
+    return render_template('admin/groups.html', rows=rows)
+
+
+@admin_bp.route('/groups/create', methods=['POST'])
+@admin_required
+def create_group():
+    """POST /admin/groups/create — create a Facebook-group invite
+    link. The admin is looked up by email — they must already have
+    a Paid2Match account (their 15% share goes to their Stripe
+    Connect account, the same flow as a referrer)."""
+    name = (request.form.get('name') or '').strip()
+    facebook_url = (request.form.get('facebook_url') or '').strip() or None
+    admin_email = (request.form.get('admin_email') or '').strip().lower()
+    if not name:
+        flash('Enter the Facebook group name.', 'danger')
+        return redirect(url_for('admin.groups'))
+    if facebook_url and 'facebook.com/groups/' not in facebook_url:
+        flash('The group link should be a facebook.com/groups/ URL.', 'danger')
+        return redirect(url_for('admin.groups'))
+    if not admin_email:
+        flash('Enter the group admin\u2019s email — they must have a Paid2Match account first.', 'danger')
+        return redirect(url_for('admin.groups'))
+    admin_user = User.query.filter(
+        func.lower(User.email) == admin_email
+    ).first()
+    if admin_user is None:
+        flash(
+            f'No user with email {admin_email} — the group admin must '
+            'have a Paid2Match account first.', 'danger')
+        return redirect(url_for('admin.groups'))
+    if not admin_user.is_active or admin_user.is_deleted:
+        flash('That user account is deactivated.', 'danger')
+        return redirect(url_for('admin.groups'))
+    group = Group(
+        name=name,
+        facebook_url=facebook_url,
+        admin_id=admin_user.id,
+        code=generate_group_code(),
+    )
+    db.session.add(group)
+    db.session.commit()
+    flash(
+        f'Group link created: {group.invite_url} — share it in '
+        f'{name}.', 'success')
+    return redirect(url_for('admin.groups'))
 
 
 @admin_bp.route('/tips')

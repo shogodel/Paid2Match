@@ -107,6 +107,9 @@ def new_referral(bounty_id):
         referral = Referral(
             referrer_id=current_user.id,
             bounty_id=bounty_id,
+            # Gap 2: the group the referrer joined through (tracking
+            # only — the payout keys off the hire's need, not this).
+            group_id=current_user.referred_by_group_id,
             referred_name=referred_name,
             referred_email=referred_email,
             referred_user_id=referred_user_id,

@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 from extensions import db
 from models.user import User
+from models.group import Group
 from utils.facebook_oauth import (
     exchange_facebook_code,
     facebook_authorize_url,
@@ -57,6 +58,13 @@ def login():
         return redirect(url_for('bounties.board'))
 
     session['next'] = request.args.get('next')
+
+    # ?g=<code> is a Facebook-group invite link shared straight to
+    # the login page (the same stash as /join/g/<code> — see groups).
+    group_code = (request.args.get('g') or '').strip().lower()
+    if group_code:
+        if Group.query.filter_by(code=group_code).first() is not None:
+            session['group_code'] = group_code
 
     return render_template('auth/login.html')
 
@@ -115,6 +123,22 @@ def _new_oauth_user(email, full_name, now):
     )
 
 
+def _apply_group_attribution(user, created):
+    """Stamp a newly created OAuth user with the Facebook group they
+    joined through (/join/g/<code> or ?g= on the login page). First
+    signup only — an existing account keeps its attribution, and a
+    bad or missing code is silently ignored. The code is popped
+    either way so it never leaks onto a later signup."""
+    code = session.pop('group_code', None)
+    if not created or not code:
+        return
+    group = Group.query.filter_by(code=code).first()
+    if group is None:
+        return
+    user.referred_by_group_id = group.id
+    db.session.commit()
+
+
 def _complete_oauth_login(email, full_name):
     """Find-or-create the user for a provider-verified email, log them
     in, and return the post-login redirect response. Shared by the
@@ -161,6 +185,10 @@ def _complete_oauth_login(email, full_name):
             user.email_verified_at = now
             user.last_login = now
             db.session.commit()
+
+    # First signup through a group invite link stamps the user with
+    # the group (see _apply_group_attribution).
+    _apply_group_attribution(user, created)
 
     # Permanent session, so PERMANENT_SESSION_LIFETIME (7 days)
     # actually applies — without this the session cookie is a

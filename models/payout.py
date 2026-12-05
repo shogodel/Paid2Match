@@ -36,7 +36,9 @@ class Payout(db.Model):
     VALID_METHODS = ['stripe', 'manual']
     # M4: 'referral' is the referrer's payout; 'chain_share' is the
     # sharer's cut of a two-level chain (utils/chains.py).
-    VALID_KINDS = ['referral', 'chain_share']
+    # Gap 2: 'group_admin' is the Facebook-group admin's 15% of the
+    # reward on a hire from a group-attributed need (utils/payments).
+    VALID_KINDS = ['referral', 'chain_share', 'group_admin']
 
     # Allowed status transitions. 'failed' can go back to 'pending' or
     # 'processing' for a retry, or to 'completed' when an admin resolves

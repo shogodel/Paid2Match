@@ -47,6 +47,7 @@ from models import (
     AdminSettings,
     ConnectAccount,
     Dispute,
+    Group,
     Match,
     Payout,
     utc_now,
@@ -75,6 +76,14 @@ DEFAULT_PLATFORM_FEE_PERCENT = 20
 FOUNDING_REFERRER_FEE_PERCENT = 15
 FOUNDING_WINDOW_DAYS = 365
 MAX_PLATFORM_FEE_PERCENT = 50
+
+# Group-admin share (gap 2): on a hire from a group-attributed need
+# (Bounty.group_id), the group admin gets 15% of the reward, taken
+# from the platform's fee — the referrer's share is untouched. At
+# the standard 20% fee the platform keeps 5%; when the platform fee
+# is lower (a founding referrer's 15%), the admin share caps at the
+# fee so the platform never pays out more than it kept.
+GROUP_ADMIN_SHARE_PERCENT = 15
 
 
 # ---------------------------------------------------------------------------
@@ -174,6 +183,18 @@ def compute_payout_amounts(reward, fee_percent):
         Decimal('0.01'), rounding=ROUND_HALF_UP
     )
     return gross, fee, gross - fee
+
+
+def compute_group_admin_amount(gross, fee):
+    """The group admin's cut of a hire: 15% of the gross reward,
+    capped at the platform fee (see GROUP_ADMIN_SHARE_PERCENT).
+    Returns a Decimal, half-up to the cent."""
+    gross = Decimal(str(gross))
+    fee = Decimal(str(fee))
+    share = (gross * Decimal(GROUP_ADMIN_SHARE_PERCENT) / 100).quantize(
+        Decimal('0.01'), rounding=ROUND_HALF_UP
+    )
+    return min(share, fee)
 
 
 # ---------------------------------------------------------------------------
@@ -496,24 +517,55 @@ def _locked_payout_amounts(match):
     )
 
 
+def _resolve_group_admin(match):
+    """The (admin_id, amount) for a group-attributed match, or None.
+    The admin is the group admin of the hire's need — never the
+    poster (paying the poster 15% of their own reward would be a
+    rebate). The amount is 15% of the locked gross, capped at the
+    locked platform fee."""
+    bounty = match.bounty
+    if bounty is None or not getattr(bounty, 'group_id', None):
+        return None
+    group = db.session.get(Group, bounty.group_id)
+    if group is None or not group.admin_id:
+        return None
+    if group.admin_id == bounty.poster_id:
+        return None
+    gross, fee, _net = _locked_payout_amounts(match)
+    amount = compute_group_admin_amount(gross, fee)
+    if amount <= 0:
+        return None
+    return group.admin_id, amount
+
+
 def _find_or_create_payouts(match):
-    """The (referrer, chain) Payout rows for a match, creating them
-    (with the fee locked in at the current rate) when they do not
-    exist yet. The chain payout exists only when the referral came
-    through a valid share (utils/chains.resolve_chain_sharer). The
-    platform fee is recorded once, on the referrer payout; the chain
-    payout's fee is 0. The split is decided once, at creation: a
-    referrer payout created without a chain never gains one later
-    (the referrer was already promised the full net).
-    Returns (referrer_payout, chain_payout_or_None, created)."""
+    """The (referrer, chain, group_admin) Payout rows for a match,
+    creating them (with the fee locked in at the current rate) when
+    they do not exist yet. The chain payout exists only when the
+    referral came through a valid share (utils/chains.resolve_chain_sharer).
+    The group-admin payout exists only when the hire's need is
+    group-attributed (Bounty.group_id) and the group has an admin who
+    is not the poster — its amount is 15% of the gross, capped at
+    the locked platform fee (compute_group_admin_amount), and comes
+    out of the platform's share, never the referrer's. The platform
+    fee is recorded once, on the referrer payout; the chain and
+    group payouts' fees are 0. The split is decided once, at
+    creation: a referrer payout created without a chain or a group
+    admin never gains one later (the referrer was already promised
+    the full net).
+    Returns (referrer_payout, chain_payout_or_None,
+    group_payout_or_None, created)."""
     referrer_payout = Payout.query.filter_by(
         match_id=match.id, kind='referral'
     ).first()
     chain_payout = Payout.query.filter_by(
         match_id=match.id, kind='chain_share'
     ).first()
+    group_payout = Payout.query.filter_by(
+        match_id=match.id, kind='group_admin'
+    ).first()
     if referrer_payout is not None:
-        return referrer_payout, chain_payout, False
+        return referrer_payout, chain_payout, group_payout, False
     gross, fee, net = _locked_payout_amounts(match)
     sharer_id = resolve_chain_sharer(match)
     if sharer_id:
@@ -533,6 +585,22 @@ def _find_or_create_payouts(match):
         db.session.add(chain_payout)
     else:
         referrer_amount = net
+    group_admin = _resolve_group_admin(match)
+    if group_admin is not None:
+        group_admin_id, group_admin_amount = group_admin
+        group_payout = Payout(
+            match_id=match.id,
+            referrer_id=group_admin_id,
+            bounty_id=match.bounty_id,
+            kind='group_admin',
+            gross_amount=group_admin_amount,
+            platform_fee=Decimal('0'),
+            amount=group_admin_amount,
+            currency=CURRENCY,
+            method='stripe',
+            status='pending',
+        )
+        db.session.add(group_payout)
     referrer_payout = Payout(
         match_id=match.id,
         referrer_id=match.hunter_id,
@@ -569,33 +637,39 @@ def _find_or_create_payouts(match):
         db.session.expunge(referrer_payout)
         if chain_payout is not None:
             db.session.expunge(chain_payout)
+        if group_payout is not None:
+            db.session.expunge(group_payout)
         referrer_payout = Payout.query.filter_by(
             match_id=match.id, kind='referral'
         ).first()
         chain_payout = Payout.query.filter_by(
             match_id=match.id, kind='chain_share'
         ).first()
+        group_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin'
+        ).first()
         if referrer_payout is None:
             # The flush failed for some other reason than a race
             # (no winner exists) — hiding that would return
             # (None, None) and crash release_escrow, so re-raise.
             raise
-        return referrer_payout, chain_payout, False
-    return referrer_payout, chain_payout, True
+        return referrer_payout, chain_payout, group_payout, False
+    return referrer_payout, chain_payout, group_payout, True
 
 
 def release_escrow(match):
     """Release escrow for a dual-confirmed match: capture the
     authorized PaymentIntent, then transfer each payout to its
-    recipient's Connect account — the referrer's share, and the
-    sharer's cut when the referral came through a share (M4 chains).
-    Returns (ok, message). Idempotent — safe to call twice; a retry
+    recipient's Connect account — the referrer's share, the
+    sharer's cut when the referral came through a share (M4 chains),
+    and the group admin's 15% when the hire's need is
+    group-attributed (gap 2). Returns (ok, message). Idempotent — safe to call twice; a retry
     after a failed transfer never re-captures (``captured_at`` guards
     it) and never re-transfers a payout that already went out (each
     transfer carries an idempotency key derived from the payout id,
     so even a crash between the Stripe call and the DB commit cannot
     double-pay). A payout whose recipient has not finished Connect
-    onboarding waits without blocking the other payout. Does not
+    onboarding waits without blocking the other payouts. Does not
     commit."""
     if not (match.hunter_confirmed and match.employer_confirmed):
         return False, 'Match is not confirmed by both sides yet.'
@@ -619,8 +693,8 @@ def release_escrow(match):
             'until the dispute is resolved.'
         )
 
-    referrer_payout, chain_payout, created = _find_or_create_payouts(match)
-    payouts = [p for p in (referrer_payout, chain_payout) if p is not None]
+    referrer_payout, chain_payout, group_payout, created = _find_or_create_payouts(match)
+    payouts = [p for p in (referrer_payout, chain_payout, group_payout) if p is not None]
     to_transfer = [p for p in payouts if p.status in ('pending', 'failed')]
     if not to_transfer:
         if referrer_payout.status == 'completed':
@@ -677,6 +751,36 @@ def release_escrow(match):
             if not to_transfer:
                 return False, 'Sharer has not completed payout setup yet.'
 
+    # The group admin's share waits on the admin's own onboarding —
+    # it never blocks the referrer (or the capture). The 15% is
+    # recorded as a pending payout either way; it is never dropped,
+    # never paid to the platform, never paid to the wrong person.
+    admin_waiting = False
+    group_account = None
+    if group_payout is not None and group_payout in to_transfer:
+        group_account = ConnectAccount.query.filter_by(
+            user_id=group_payout.referrer_id
+        ).first()
+        if not group_account or not group_account.is_ready:
+            group_payout.failure_reason = (
+                'Awaiting group admin payout setup '
+                '(Stripe Connect onboarding not complete).'
+            )
+            if created:
+                notify(
+                    group_payout.referrer_id,
+                    'payout_pending',
+                    'Your group admin share is waiting on payout setup',
+                    'A hire from your Facebook group was confirmed, but '
+                    'your 15% share is on hold until you finish setting '
+                    'up Stripe payouts.',
+                    link_url='/payments/connect',
+                )
+            to_transfer.remove(group_payout)
+            admin_waiting = True
+            if not to_transfer:
+                return False, 'Group admin has not completed payout setup yet.'
+
     if not stripe_enabled():
         for payout in to_transfer:
             payout.failure_reason = 'Payments are currently disabled.'
@@ -711,6 +815,8 @@ def release_escrow(match):
     accounts = {referrer_payout.id: referrer_account}
     if chain_payout is not None:
         accounts[chain_payout.id] = chain_account
+    if group_payout is not None:
+        accounts[group_payout.id] = group_account
     succeeded = []
     first_error = None
     for payout in to_transfer:
@@ -773,9 +879,19 @@ def release_escrow(match):
         return False, f'Transfer failed: {first_error}'
     if referrer_payout in succeeded:
         match.set_payout_status('processing')
+    if sharer_waiting and admin_waiting:
+        return True, (
+            'Payout in progress. The sharer share and the group admin '
+            'share are waiting on their payout setup.'
+        )
     if sharer_waiting:
         return True, (
             'Payout in progress. The sharer share is waiting on '
+            'their payout setup.'
+        )
+    if admin_waiting:
+        return True, (
+            'Payout in progress. The group admin share is waiting on '
             'their payout setup.'
         )
     return True, 'Payout in progress.'
@@ -811,17 +927,19 @@ def retry_pending_payouts(user_id):
 def record_manual_payout(match, amount, reference, admin_user,
                          payout_kind='referral'):
     """Record an Interac payout the admin already made to the referrer
-    (``payout_kind='referral'``) or to the sharer's cut of a
+    (``payout_kind='referral'``), to the sharer's cut of a
     two-level chain (``payout_kind='chain_share'`` — requires a chain
-    sharer, else ValueError). Marks the payout completed and notifies
-    the recipient. Also captures the escrow PaymentIntent when
+    sharer, else ValueError), or to the Facebook-group admin's 15%
+    share (``payout_kind='group_admin'`` — requires a group-attributed
+    need with an admin who is not the poster, else ValueError).
+    Marks the payout completed and notifies the recipient. Also captures the escrow PaymentIntent when
     possible (so the platform receives the poster's money) — but a
     capture failure never blocks the record: the recipient was paid,
     and the capture can be retried separately. The match status
-    mirrors the referrer payout — a chain payout never completes the
+    mirrors the referrer payout — a chain or group payout never completes the
     match on its own. Returns (payout, capture_note). Does not
     commit."""
-    if payout_kind not in ('referral', 'chain_share'):
+    if payout_kind not in ('referral', 'chain_share', 'group_admin'):
         raise ValueError(f'unknown payout kind {payout_kind!r}')
     # An open dispute freezes the money (see release_escrow) — an
     # admin records a manual payout only once it is resolved.
@@ -847,6 +965,22 @@ def record_manual_payout(match, amount, reference, admin_user,
                 referrer_id=sharer_id,
                 bounty_id=match.bounty_id,
                 kind='chain_share',
+                gross_amount=amount,
+                platform_fee=Decimal('0'),
+                amount=amount,
+                currency=CURRENCY,
+                method='manual',
+                status='pending',
+            )
+        elif payout_kind == 'group_admin':
+            group_admin = _resolve_group_admin(match)
+            if group_admin is None:
+                raise ValueError('This match has no group admin to pay.')
+            payout = Payout(
+                match_id=match.id,
+                referrer_id=group_admin[0],
+                bounty_id=match.bounty_id,
+                kind='group_admin',
                 gross_amount=amount,
                 platform_fee=Decimal('0'),
                 amount=amount,
@@ -930,6 +1064,15 @@ def record_manual_payout(match, amount, reference, admin_user,
             'Your share payout was sent',
             f'Your cut of ${amount:,.2f} CAD for a share that led to a '
             'hire was sent by Interac.',
+            link_url='/payments/payouts',
+        )
+    elif payout_kind == 'group_admin':
+        notify(
+            payout.referrer_id,
+            'payment_released',
+            'Your group admin share was sent',
+            f'Your 15% share of ${amount:,.2f} CAD for a hire from '
+            'your Facebook group was sent by Interac.',
             link_url='/payments/payouts',
         )
     else:

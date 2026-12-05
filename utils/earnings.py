@@ -30,6 +30,7 @@ def get_earnings_summary(user_id):
     payouts = Payout.query.filter_by(referrer_id=user_id).all()
     referral_payouts = [p for p in payouts if p.kind == 'referral']
     chain_payouts = [p for p in payouts if p.kind == 'chain_share']
+    group_payouts = [p for p in payouts if p.kind == 'group_admin']
 
     referrals = Referral.query.filter_by(referrer_id=user_id).all()
     referrals_by_status = dict(Counter(r.status for r in referrals))
@@ -80,6 +81,8 @@ def get_earnings_summary(user_id):
         ),
         'chain_paid': float(_sum_amounts(chain_payouts, PAID_STATUSES)),
         'chain_pending': float(_sum_amounts(chain_payouts, PENDING_STATUSES)),
+        'group_paid': float(_sum_amounts(group_payouts, PAID_STATUSES)),
+        'group_pending': float(_sum_amounts(group_payouts, PENDING_STATUSES)),
         'referrals_by_status': referrals_by_status,
         'referrals_total': len(referrals),
         'direct_pitches_total': len(direct_pitches),

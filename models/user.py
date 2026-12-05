@@ -58,6 +58,14 @@ class User(db.Model, UserMixin):
     # — see utils.payments.founding_benefit_active. NULL means the
     # flag predates window tracking and is grandfathered.
     founding_referrer_since = db.Column(db.DateTime, nullable=True)
+    # Facebook-group attribution (gap 2): the group this user joined
+    # through (/join/g/<code>). Stamped once at signup; carried onto
+    # the needs they post (Bounty.group_id) — the hire's need is what
+    # earns the group admin's 15%. use_alter=True: groups.admin_id
+    # also points at users, so the two tables reference each other
+    # — without it, create_all/drop_all cannot sort the tables
+    # (SQLAlchemy's "unresolvable foreign key dependency" warning).
+    referred_by_group_id = db.Column(db.String(36), db.ForeignKey('groups.id', name='fk_users_referred_by_group_id', use_alter=True), nullable=True, index=True)
     created_at = db.Column(db.DateTime, default=utc_now)
     last_login = db.Column(db.DateTime, nullable=True)
 

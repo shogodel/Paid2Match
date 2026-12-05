@@ -482,6 +482,10 @@ def post():
 
         bounty = Bounty(
             poster_id=current_user.id,
+            # Gap 2: the hire's need carries the group the poster
+            # joined through — that is what earns the group admin's
+            # 15% (utils/payments).
+            group_id=current_user.referred_by_group_id,
             title=form.title.data,
             description=form.description.data,
             bounty_type=bounty_type,

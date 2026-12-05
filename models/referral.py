@@ -41,6 +41,10 @@ class Referral(db.Model):
     # at consent, which is what makes the two-level payout split
     # possible. NULL for referrals that did not come through a share.
     via_share_id = db.Column(db.String(36), db.ForeignKey('shares.id'), nullable=True, index=True)
+    # Facebook-group attribution (gap 2): the group the referrer
+    # joined through. Tracking only — the payout keys off the hire's
+    # need (Bounty.group_id), not the referral.
+    group_id = db.Column(db.String(36), db.ForeignKey('groups.id', name='fk_referrals_group_id'), nullable=True, index=True)
     referred_name = db.Column(db.String(120), nullable=False)
     referred_email = db.Column(db.String(120), nullable=False, index=True)
     # Set when the referred person confirms (they may not have an account yet).

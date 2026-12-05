@@ -16,6 +16,7 @@ def utc_now():
 from .user import User
 from .profile import Profile
 from .bounty import Bounty
+from .group import Group
 from .pitch import Pitch
 from .match import Match
 from .message import Message
@@ -57,6 +58,7 @@ __all__ = [
     'User',
     'Profile',
     'Bounty',
+    'Group',
     'Pitch',
     'Match',
     'Message',

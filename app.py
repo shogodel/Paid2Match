@@ -306,6 +306,7 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
     from blueprints.staked_vouches import staked_vouches_bp
     from blueprints.tips import tips_bp
     from blueprints.wins import wins_bp
+    from blueprints.groups import groups_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(bounties_bp, url_prefix='/needs')
@@ -323,6 +324,7 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
     app.register_blueprint(staked_vouches_bp, url_prefix='/stakes')
     app.register_blueprint(tips_bp)
     app.register_blueprint(wins_bp, url_prefix='/wins')
+    app.register_blueprint(groups_bp, url_prefix='/join')
 
     # Security headers on every response. The nginx config in
     # APP_STRUCTURE.txt documents the same headers, but the app

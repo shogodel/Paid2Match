@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Groups - Admin{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2>Facebook Groups</h2>
+    <p class="text-muted">One invite link per Facebook group. Share the link in the group; anyone who signs up through it is attributed to the group, and the group's admin earns 15% of the reward on every hire from a need posted by one of those members (after Stripe fees — the referrer still gets their 80%, the platform keeps 5%). The admin connects their bank through Stripe Connect, exactly like a referrer. A dedicated Space per group is a later step — this page is links and tracking only.</p>
+
+    <div class="card bg-light mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Create a group link</h5>
+            <form method="POST" action="{{ url_for('admin.create_group') }}" class="row g-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="col-md-4">
+                    <label class="form-label small mb-1" for="group-name">Facebook group name</label>
+                    <input type="text" id="group-name" name="name" class="form-control" placeholder="e.g. Montreal Jobs &amp; Referrals" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small mb-1" for="group-url">Facebook group URL</label>
+                    <input type="url" id="group-url" name="facebook_url" class="form-control" placeholder="https://www.facebook.com/groups/...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small mb-1" for="group-admin">Group admin's email (must have a Paid2Match account)</label>
+                    <input type="email" id="group-admin" name="admin_email" class="form-control" placeholder="admin@example.com" required>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Create group link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if rows %}
+    <table class="table table-stack-mobile">
+        <thead><tr><th>Group</th><th>Admin</th><th>Invite link</th><th>Signups</th><th>Needs</th><th>Hires</th><th>Admin paid</th><th>Admin pending</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            <td data-label="Group">
+                {% if row.group.facebook_url %}<a href="{{ row.group.facebook_url }}" target="_blank" rel="noopener">{{ row.group.name }}</a>{% else %}{{ row.group.name }}{% endif %}
+            </td>
+            <td data-label="Admin">{{ row.group.admin.email if row.group.admin else '—' }}</td>
+            <td data-label="Invite link"><a href="{{ row.group.invite_url }}">{{ row.group.invite_url }}</a><br><span class="text-muted small">code: {{ row.group.code }}</span></td>
+            <td data-label="Signups">{{ row.signups }}</td>
+            <td data-label="Needs">{{ row.needs }}</td>
+            <td data-label="Hires">{{ row.hires }}</td>
+            <td data-label="Admin paid">${{ "{:,.2f}".format(row.paid) }} CAD</td>
+            <td data-label="Admin pending">${{ "{:,.2f}".format(row.pending) }} CAD</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No group links yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

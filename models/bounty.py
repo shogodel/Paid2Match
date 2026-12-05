@@ -104,6 +104,11 @@ class Bounty(db.Model):
 
     id = db.Column(db.String(36), primary_key=True, default=generate_uuid)
     poster_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=False, index=True)
+    # Facebook-group attribution (gap 2): the group the poster joined
+    # through. Stamped at posting from the poster's
+    # referred_by_group_id. The hire's need carries the group — that
+    # is what earns the group admin's 15% (utils/payments).
+    group_id = db.Column(db.String(36), db.ForeignKey('groups.id', name='fk_bounties_group_id'), nullable=True, index=True)
     title = db.Column(db.String(200), nullable=False)
     # Nice URLs: /needs/<slug>-<shortcode>. The slug is set once
     # from the title (see the title validator above); the shortcode
