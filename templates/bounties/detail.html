@@ -7,7 +7,7 @@
    need and its reward instead of the generic site card. og:image
    stays the site default — needs have no photo field. #}
 {% block og_title %}{{ bounty.title }} — {% if bounty.reward_amount and bounty.reward_amount > 0 %}{{ bounty.reward_amount|money(bounty.currency) }} reward{% else %}Free need{% endif %} | Paid2Match{% endblock %}
-{% block og_description %}{% if bounty.reward_amount and bounty.reward_amount > 0 %}{{ bounty.reward_amount|money(bounty.currency) }} reward for {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip() not in bounty.title %} in {{ bounty.location }}{% endif %}{% if bounty.payment_status == 'secured' %}. Reward held in escrow by Stripe{% endif %}.{% else %}Free need: {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip() not in bounty.title %} in {{ bounty.location }}{% endif %}.{% endif %} Refer someone and get paid on Paid2Match.{% endblock %}
+{% block og_description %}{% if bounty.reward_amount and bounty.reward_amount > 0 %}{{ bounty.reward_amount|money(bounty.currency) }} reward for {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip().lower() not in bounty.title.lower() %} in {{ bounty.location }}{% endif %}{% if bounty.payment_status == 'secured' %}. Reward held in escrow by Stripe{% endif %}.{% else %}Free need: {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip().lower() not in bounty.title.lower() %} in {{ bounty.location }}{% endif %}.{% endif %} Refer someone and get paid on Paid2Match.{% endblock %}
 {% block twitter_title %}{{ self.og_title() }}{% endblock %}
 {% block twitter_description %}{{ self.og_description() }}{% endblock %}
 

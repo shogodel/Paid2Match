@@ -2,6 +2,7 @@
 import os
 import hmac
 import math
+from decimal import Decimal
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app, abort
 from flask_login import login_required, current_user
@@ -38,7 +39,11 @@ from utils.moderation import (
 )
 from utils.notifications import notify
 from email_validator import validate_email, EmailNotValidError
-from utils.payments import get_platform_fee_percent, record_manual_payout
+from utils.payments import (
+    expected_group_admin_amount,
+    get_platform_fee_percent,
+    record_manual_payout,
+)
 from utils.tips import get_tip_fee_percent
 from werkzeug.security import generate_password_hash
 
@@ -635,6 +640,26 @@ def record_manual_payout_route(match_id):
     if amount is None or amount <= 0:
         flash('Enter a valid payout amount greater than 0.', 'danger')
         return redirect(url_for('admin.payouts'))
+    # A mistyped group-admin amount (e.g. $145.20 for a $14.52 share)
+    # would corrupt the ledger, and the notification still says
+    # "Your 15% share". When the entered amount differs from the
+    # computed share, stop and show both numbers — the admin
+    # resubmits with the "Confirm a different amount" box ticked to
+    # record it anyway. (No expected amount exists when there is no
+    # group admin to pay; record_manual_payout raises for that.)
+    if payout_kind == 'group_admin':
+        expected = expected_group_admin_amount(match)
+        if (expected is not None
+                and Decimal(amount_raw) != expected
+                and not request.form.get('confirm_different_amount')):
+            flash(
+                f'Group admin share for this hire is ${expected:,.2f} '
+                f'— you entered ${amount:,.2f}. Check the amount; tick '
+                '"Confirm a different amount" and submit again to '
+                'record it anyway.',
+                'warning',
+            )
+            return redirect(url_for('admin.payouts'))
     reference = (request.form.get('reference') or '').strip()
     try:
         _payout, capture_note = record_manual_payout(

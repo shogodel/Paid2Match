@@ -209,6 +209,24 @@ def compute_split_base(reward):
     return max(Decimal('0'), reward - stripe_fee_for(reward))
 
 
+def _fee_rate_pct(gross, fee):
+    """Recover the locked fee RATE (a whole percent) from the locked
+    fee amount. The locked fee is quantized to the cent, so
+    fee/gross sits a hair below the rate — but fee rates are always
+    whole percents (get_platform_fee_percent returns int; founding
+    is 15), and the paid-need floor is $50, so fee/gross is within
+    0.01 points of the rate — rounding to the nearest whole percent
+    recovers it exactly. Both the admin cap and the referrer's
+    share use this, so the two never disagree about the rate."""
+    gross = Decimal(str(gross))
+    fee = Decimal(str(fee))
+    if gross <= 0:
+        return Decimal('0')
+    return (fee * 100 / gross).quantize(
+        Decimal('1'), rounding=ROUND_HALF_UP
+    )
+
+
 def compute_group_admin_amount(gross, fee):
     """The group admin's cut of a hire: 15% of the post-fee split
     base (the reward minus Stripe's fee), capped at the platform's
@@ -222,15 +240,52 @@ def compute_group_admin_amount(gross, fee):
     share = (base * Decimal(GROUP_ADMIN_SHARE_PERCENT) / 100).quantize(
         Decimal('0.01'), rounding=ROUND_HALF_UP
     )
-    # The platform's share of the base is the locked fee rate
+    # The platform's share of the base is the locked fee RATE
     # applied to the base (at the standard 20% fee the cap is 20%
     # of the base and never binds; at a founding referrer's 15% it
-    # binds exactly — admin 15%, platform 0%).
-    fee_rate = fee / gross
-    cap = (base * fee_rate).quantize(
+    # binds exactly — admin 15%, platform 0%). The rate is
+    # recovered from the locked fee (see _fee_rate_pct), not read
+    # off fee/gross: the locked fee is quantized to the cent, so
+    # fee/gross sits a hair below the rate and the cap used to
+    # shave 1c off the admin in ~1 in 9 founding hires.
+    fee_rate_pct = _fee_rate_pct(gross, fee)
+    cap = (base * fee_rate_pct / 100).quantize(
         Decimal('0.01'), rounding=ROUND_HALF_UP
     )
     return min(share, cap)
+
+
+def split_group_hire_amounts(gross, fee):
+    """Pure split of a group hire: (referrer_net, admin_amount,
+    platform_share), all Decimals. The three always sum to the
+    post-fee split base (the reward minus Stripe's fee,
+    compute_split_base) exactly: the referrer gets (1 - fee rate)
+    of the base — 80% at the standard fee, 85% for a founding
+    referrer — the admin gets 15% of the base (capped at the
+    platform's share), and the platform keeps the residual. The
+    admin is the plug — the two rounded shares can overshoot the
+    base by a cent when both hit exactly .5c (base in cents ≡ 10
+    mod 20), so the admin's share is trimmed by the overage; the
+    referrer is never trimmed. The referrer's share is the direct
+    expression of the advertised split, (1 - rate) × base — not
+    (gross - fee) × base / gross, whose quantized fee made the
+    effective rate sit a hair above the advertised one and made
+    the referrer round up 1c in ~11% of founding hires, each time
+    at the admin's expense."""
+    gross = Decimal(str(gross))
+    fee = Decimal(str(fee))
+    base = compute_split_base(gross)
+    if gross <= 0 or base <= 0:
+        return Decimal('0'), Decimal('0'), Decimal('0')
+    fee_rate_pct = _fee_rate_pct(gross, fee)
+    referrer_net = (base * (100 - fee_rate_pct) / 100).quantize(
+        Decimal('0.01'), rounding=ROUND_HALF_UP
+    )
+    admin_amount = compute_group_admin_amount(gross, fee)
+    if referrer_net + admin_amount > base:
+        admin_amount = base - referrer_net
+    platform_share = base - referrer_net - admin_amount
+    return referrer_net, admin_amount, platform_share
 
 
 # ---------------------------------------------------------------------------
@@ -574,6 +629,18 @@ def _resolve_group_admin(match):
     return group.admin_id, amount
 
 
+def expected_group_admin_amount(match):
+    """The group admin's share for a match, after the rounding plug
+    (see split_group_hire_amounts) — the amount the admin route
+    compares a manual payout against. None when there is no group
+    admin to pay (no group, no admin, the poster is the admin, or a
+    zero share)."""
+    if _resolve_group_admin(match) is None:
+        return None
+    gross, fee, _net = _locked_payout_amounts(match)
+    return split_group_hire_amounts(gross, fee)[1]
+
+
 def _find_or_create_payouts(match):
     """The (referrer, chain, group_admin) Payout rows for a match,
     creating them (with the fee locked in at the current rate) when
@@ -582,13 +649,16 @@ def _find_or_create_payouts(match):
     The group-admin payout exists only when the hire's need is
     group-attributed (Bounty.group_id) and the group has an admin who
     is not the poster. A group hire splits the POST-FEE base (the
-    reward minus Stripe's fee, compute_split_base): the referrer
-    gets (1 - fee rate) of the base — 80% at the standard fee, 85%
-    for a founding referrer — the admin gets 15% of the base, and
-    the platform keeps the residual, so the three shares always sum
-    to the base exactly. The referrer payout's platform_fee records
-    that retained share (for a non-group hire it is the locked fee,
-    as before); the match keeps the NOMINAL locked fee
+    reward minus Stripe's fee, compute_split_base) even when no admin
+    row is created (no admin, or the poster is the admin): the
+    referrer gets (1 - fee rate) of the base — 80% at the standard
+    fee, 85% for a founding referrer — the admin gets 15% of the
+    base, and the platform keeps the residual, so the three shares
+    always sum to the base exactly. The admin share is the plug for
+    rounding: if the two rounded shares overshoot the base by a cent,
+    the admin's share is trimmed (see split_group_hire_amounts).
+    The referrer payout's platform_fee records that retained share
+    (for a non-group hire it is the locked fee, as before); the match keeps the NOMINAL locked fee
     (match.platform_fee — the rate, not the retained share), so a
     retry recomputes the same split. The chain and group payouts'
     fees are 0. The split is decided once, at creation: a referrer
@@ -619,30 +689,40 @@ def _find_or_create_payouts(match):
     # the base is (1 - fee rate) of the base; the platform keeps
     # the residual.
     group_admin = _resolve_group_admin(match)
-    if group_admin is not None:
-        group_admin_id, group_admin_amount = group_admin
+    # A group-attributed hire ALWAYS splits the post-fee base
+    # (split_group_hire_amounts), whether or not an admin payout row
+    # is created: the referrer's share must not depend on who the
+    # group admin is. When _resolve_group_admin returns None (no
+    # admin, or the poster is the admin — paying the poster would be
+    # a rebate, or a zero share), no admin row is created and the
+    # platform keeps the residual, including the unassigned 15%.
+    # The admin row, when created, carries the plugged amount from
+    # the helper — not _resolve_group_admin's raw figure — so the
+    # three shares sum to the base exactly.
+    if getattr(match.bounty, 'group_id', None):
         base = compute_split_base(gross)
-        referrer_net = (
-            ((gross - fee) * base / gross).quantize(
-                Decimal('0.01'), rounding=ROUND_HALF_UP
-            ) if gross > 0 else Decimal('0')
-        )
-        platform_share = max(
-            Decimal('0'), base - referrer_net - group_admin_amount
-        )
-        group_payout = Payout(
-            match_id=match.id,
-            referrer_id=group_admin_id,
-            bounty_id=match.bounty_id,
-            kind='group_admin',
-            gross_amount=group_admin_amount,
-            platform_fee=Decimal('0'),
-            amount=group_admin_amount,
-            currency=CURRENCY,
-            method='stripe',
-            status='pending',
-        )
-        db.session.add(group_payout)
+        referrer_net, group_admin_amount, platform_share = \
+            split_group_hire_amounts(gross, fee)
+        if group_admin is not None:
+            group_admin_id, _raw_admin_amount = group_admin
+            group_payout = Payout(
+                match_id=match.id,
+                referrer_id=group_admin_id,
+                bounty_id=match.bounty_id,
+                kind='group_admin',
+                gross_amount=group_admin_amount,
+                platform_fee=Decimal('0'),
+                amount=group_admin_amount,
+                currency=CURRENCY,
+                method='stripe',
+                status='pending',
+            )
+            db.session.add(group_payout)
+        else:
+            # No admin row (no admin, the poster is the admin, or a
+            # zero share): the unassigned 15% stays with the
+            # platform instead of the admin.
+            platform_share = base - referrer_net
     else:
         referrer_net = net
         platform_share = fee

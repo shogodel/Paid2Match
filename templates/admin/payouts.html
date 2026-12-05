@@ -83,6 +83,12 @@
                                     </div>
                                     <input type="text" name="reference" class="form-control form-control-sm mb-1"
                                            placeholder="Reference (e.g. Interac e-Transfer)">
+                                    {% if payout.kind == 'group_admin' %}
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input" type="checkbox" name="confirm_different_amount" value="1" id="confirm-{{ payout.id }}">
+                                        <label class="form-check-label small" for="confirm-{{ payout.id }}">Confirm a different amount</label>
+                                    </div>
+                                    {% endif %}
                                     <button class="btn btn-sm btn-success w-100">Record manual payout</button>
                                 </form>
                                 {% endif %}

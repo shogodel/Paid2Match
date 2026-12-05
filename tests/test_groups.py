@@ -5,6 +5,7 @@ All Stripe calls are mocked (unittest.mock.patch on the stripe module) —
 no network calls, no real keys.
 """
 from types import SimpleNamespace
+from decimal import Decimal, ROUND_HALF_UP
 from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
@@ -33,6 +34,7 @@ from utils.payments import (
     record_manual_payout,
     release_escrow,
     retry_pending_payouts,
+    split_group_hire_amounts,
 )
 
 
@@ -404,12 +406,54 @@ class TestGroupPayoutSplit:
             match_id=match.id, kind='group_admin').first() is None
         assert Payout.query.filter_by(match_id=match.id).count() == 1
 
+    def test_group_split_sums_to_base_for_every_amount(self, app):
+        # Findings 1 + 2 (audit 2026-12-04): for every cent amount
+        # $50-$1000 at both fee rates, the three shares sum to the
+        # post-fee base exactly, and the admin gets the advertised
+        # 15% of the base (capped at the platform's share) — the cap
+        # never shaves a cent off it. The admin is the plug: when the
+        # two rounded shares overshoot the base by a cent, the admin
+        # gives up exactly that cent, never more. The referrer is
+        # the direct (1 - rate) x base, so the plug fires exactly
+        # when both shares hit .5c — base in cents = 10 (mod 20):
+        # 4,752 of 95,001 amounts at the founding rate, never at
+        # the standard rate (80% + 15% cannot overshoot the base).
+        for cents in range(5000, 100001):
+            gross = Decimal(cents) / 100
+            base = compute_split_base(gross)
+            for rate in (15, 20):
+                fee = (gross * Decimal(rate) / 100).quantize(
+                    Decimal('0.01'), rounding=ROUND_HALF_UP)
+                referrer, admin, platform = split_group_hire_amounts(
+                    gross, fee)
+                assert referrer + admin + platform == base, (
+                    f'gross={gross} rate={rate}: {referrer} + {admin} + '
+                    f'{platform} != base {base}')
+                want_admin = min(
+                    (base * Decimal(15) / 100).quantize(
+                        Decimal('0.01'), rounding=ROUND_HALF_UP),
+                    (base * Decimal(rate) / 100).quantize(
+                        Decimal('0.01'), rounding=ROUND_HALF_UP),
+                )
+                assert admin in (want_admin,
+                                 want_admin - Decimal('0.01')), (
+                    f'gross={gross} rate={rate}: admin {admin} != '
+                    f'advertised {want_admin}')
+                if admin == want_admin - Decimal('0.01'):
+                    # The plug fired: the unplugged shares overshot.
+                    assert referrer + want_admin > base
+
     def test_admin_is_poster_gets_no_admin_share(
             self, app, sample_hunter, sample_admin):
         _set_stripe_keys()
         group = _make_group(app, sample_admin)
         # The poster IS the group admin — paying them 15% of their
-        # own reward would be a rebate.
+        # own reward would be a rebate, so no admin row is created.
+        # But the hire still splits the post-fee base: the referrer
+        # gets 80% of what's left after Stripe fees ($77.44) and the
+        # platform keeps the residual, including the unassigned 15%
+        # ($19.36) — the referrer's share does not depend on who the
+        # group admin is (finding 3).
         bounty = _secured_paid_bounty(
             app, sample_admin, reward=100, group_id=group.id)
         match = _confirmed_match(app, bounty, sample_hunter, sample_admin)
@@ -417,12 +461,100 @@ class TestGroupPayoutSplit:
         ok, msg, tc = _release(match)
         assert ok is True
         assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 7744
         referrer = Payout.query.filter_by(
             match_id=match.id, kind='referral').first()
-        assert float(referrer.amount) == 80.0
-        assert float(referrer.platform_fee) == 20.0
+        assert float(referrer.amount) == 77.44
+        assert float(referrer.platform_fee) == 19.36
         assert Payout.query.filter_by(
             match_id=match.id, kind='group_admin').first() is None
+
+    def test_group_hire_without_admin_splits_base(
+            self, app, sample_hunter):
+        # Finding 3: a group with no admin — the referrer still gets
+        # the base split ($77.44 on $100) and the platform keeps the
+        # residual ($19.36). No admin row is created.
+        _set_stripe_keys()
+        group = Group(
+            name='Orphan Group',
+            facebook_url='https://www.facebook.com/groups/orphan',
+            admin_id=None,
+            code=generate_group_code(),
+        )
+        db.session.add(group)
+        db.session.commit()
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 7744
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 77.44
+        assert float(referrer.platform_fee) == 19.36
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+
+    def test_zero_fee_group_hire_splits_base(
+            self, app, sample_hunter, sample_admin):
+        # Finding 3, amount-<=0 sub-case: a 0% platform fee means
+        # the admin's share is 0 (it comes out of the platform's fee
+        # portion), so no admin row — but the hire still splits the
+        # base: the referrer gets all of it ($96.80) and the platform
+        # keeps $0.
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        match = _confirmed_match(
+            app, bounty, sample_hunter, member, fee_percent=0.0)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert tc.call_count == 1
+        assert tc.call_args.kwargs['amount'] == 9680
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 96.80
+        assert float(referrer.platform_fee) == 0.0
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+
+    def test_founding_group_hire_trims_admin_by_a_cent(
+            self, app, sample_admin):
+        # Finding 1: a $55 founding hire — the referrer rounds to
+        # $45.14 and the raw admin share to $7.97, which together
+        # overshoot the $53.10 base by a cent. The admin absorbs it:
+        # $7.96, platform $0.00, total exactly $53.10.
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        hunter = _make_user(
+            app, 'founding@example.com', 'Founding Hunter', founding=True)
+        bounty = _secured_paid_bounty(
+            app, member, reward=55, group_id=group.id)
+        match = _confirmed_match(
+            app, bounty, hunter, member, fee_percent=0.15)
+        _connect_account(app, hunter, 'acct_founding')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (4514, 'acct_founding') in calls
+        assert (796, 'acct_admin') in calls
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 45.14
+        assert float(referrer.platform_fee) == 0.0
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 7.96
 
     def test_founding_referrer_group_hire(
             self, app, sample_admin):
@@ -508,6 +640,83 @@ class TestGroupPayoutSplit:
         assert payout.status == 'completed'
         # A group payout never completes the match on its own.
         assert db.session.get(Match, match.id).payout_status == 'pending'
+
+
+# ---------------------------------------------------------------------------
+# Manual group-admin payout: the confirm gate (finding 4)
+# ---------------------------------------------------------------------------
+
+class TestManualGroupAdminPayoutConfirm:
+    def _setup(self, app, sample_hunter, sample_admin):
+        group = _make_group(app, sample_admin)
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        return _confirmed_match(app, bounty, sample_hunter, member)
+
+    def test_wrong_amount_blocked_without_confirmation(
+            self, client, app, sample_hunter, sample_admin, login_as):
+        match = self._setup(app, sample_hunter, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(
+            f'/admin/payouts/{match.id}/record-manual',
+            data={'payout_kind': 'group_admin', 'amount': '145.20',
+                  'reference': 'typo-test'},
+            follow_redirects=True)
+        assert r.status_code == 200
+        assert b'Group admin share for this hire is $14.52' in r.data
+        assert b'you entered $145.20' in r.data
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+
+    def test_wrong_amount_recorded_with_confirmation(
+            self, client, app, sample_hunter, sample_admin, login_as):
+        match = self._setup(app, sample_hunter, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(
+            f'/admin/payouts/{match.id}/record-manual',
+            data={'payout_kind': 'group_admin', 'amount': '145.20',
+                  'reference': 'confirmed-typo',
+                  'confirm_different_amount': '1'},
+            follow_redirects=True)
+        assert r.status_code == 200
+        payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert payout is not None
+        assert float(payout.amount) == 145.20
+        assert payout.status == 'completed'
+
+    def test_correct_amount_records_without_confirmation(
+            self, client, app, sample_hunter, sample_admin, login_as):
+        match = self._setup(app, sample_hunter, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(
+            f'/admin/payouts/{match.id}/record-manual',
+            data={'payout_kind': 'group_admin', 'amount': '14.52',
+                  'reference': 'exact'},
+            follow_redirects=True)
+        assert r.status_code == 200
+        payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert payout is not None
+        assert float(payout.amount) == 14.52
+        assert payout.status == 'completed'
+
+    def test_payouts_page_shows_confirm_box_for_group_admin(
+            self, client, app, sample_hunter, sample_admin, login_as):
+        match = self._setup(app, sample_hunter, sample_admin)
+        payout = Payout(
+            match_id=match.id, referrer_id=sample_admin.id,
+            bounty_id=match.bounty_id, kind='group_admin',
+            gross_amount=Decimal('14.52'), platform_fee=Decimal('0'),
+            amount=Decimal('14.52'), currency='CAD',
+            method='stripe', status='pending')
+        db.session.add(payout)
+        db.session.commit()
+        login_as(client, 'admin@example.com')
+        r = client.get('/admin/payouts')
+        assert r.status_code == 200
+        assert b'Confirm a different amount' in r.data
 
 
 # ---------------------------------------------------------------------------
