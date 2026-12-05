@@ -79,6 +79,51 @@ class TestBountyDetail:
         r = client.get('/needs/nonexistent-id-12345')
         assert r.status_code == 404
 
+    def test_detail_per_need_link_preview(self, client, app,
+                                          sample_paid_bounty):
+        # Gap 1: a need shared to Facebook/X shows the need and its
+        # reward in the link preview, not the generic site card.
+        # (Re-query: the fixture object is detached in this context.)
+        from extensions import db
+        from models.bounty import Bounty
+        with app.app_context():
+            bounty = db.session.get(Bounty, sample_paid_bounty.id)
+            bounty.payment_status = 'secured'
+            db.session.commit()
+        r = client.get(f'/needs/{sample_paid_bounty.url_slug}')
+        assert r.status_code == 200
+        title = ("Senior Engineer Recruitment Bounty \u2014 "
+                 "CA$5,000.00 reward | Paid2Match").encode()
+        desc = ("CA$5,000.00 reward for Senior Engineer Recruitment "
+                "Bounty in New York, NY. Reward held in escrow by "
+                "Stripe. Refer someone and get paid on "
+                "Paid2Match.").encode()
+        assert b'property="og:title" content="' + title + b'"' in r.data
+        assert (b'property="og:description" content="'
+                + desc + b'"' in r.data)
+        assert b'name="twitter:title" content="' + title + b'"' in r.data
+        assert (b'name="twitter:description" content="'
+                + desc + b'"' in r.data)
+
+    def test_detail_free_need_link_preview(self, client, sample_bounty):
+        r = client.get(f'/needs/{sample_bounty.url_slug}')
+        assert r.status_code == 200
+        title = ("Senior Python Engineer Needed for Startup \u2014 "
+                 "Free need | Paid2Match").encode()
+        desc = ("Free need: Senior Python Engineer Needed for Startup "
+                "in Remote. Refer someone and get paid on "
+                "Paid2Match.").encode()
+        assert b'property="og:title" content="' + title + b'"' in r.data
+        assert (b'property="og:description" content="'
+                + desc + b'"' in r.data)
+
+    def test_board_keeps_generic_link_preview(self, client):
+        r = client.get('/needs/')
+        assert r.status_code == 200
+        title = ("Paid2Match \u2014 Get social, refer and get paid. "
+                 "Only on paid2match.work!").encode()
+        assert b'property="og:title" content="' + title + b'"' in r.data
+
 
 class TestBountyPost:
     def test_post_requires_login(self, client, sample_bounty):

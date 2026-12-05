@@ -3,6 +3,14 @@
 
 {% block title %}{{ bounty.title }} - Paid2Match{% endblock %}
 
+{# Per-need link previews: a need shared to Facebook or X shows the
+   need and its reward instead of the generic site card. og:image
+   stays the site default — needs have no photo field. #}
+{% block og_title %}{{ bounty.title }} — {% if bounty.reward_amount and bounty.reward_amount > 0 %}{{ bounty.reward_amount|money(bounty.currency) }} reward{% else %}Free need{% endif %} | Paid2Match{% endblock %}
+{% block og_description %}{% if bounty.reward_amount and bounty.reward_amount > 0 %}{{ bounty.reward_amount|money(bounty.currency) }} reward for {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip() not in bounty.title %} in {{ bounty.location }}{% endif %}{% if bounty.payment_status == 'secured' %}. Reward held in escrow by Stripe{% endif %}.{% else %}Free need: {{ bounty.title }}{% if bounty.location and bounty.location.split(',')[0].strip() not in bounty.title %} in {{ bounty.location }}{% endif %}.{% endif %} Refer someone and get paid on Paid2Match.{% endblock %}
+{% block twitter_title %}{{ self.og_title() }}{% endblock %}
+{% block twitter_description %}{{ self.og_description() }}{% endblock %}
+
 {% block content %}
 <div class="container py-5 bounty-detail-page">
     <!-- Flash messages render once, in base.html — this page used to

@@ -26,8 +26,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Paid2Match — Get social, refer and get paid. Only on paid2match.work!">
-    <meta name="twitter:description" content="Real people vouching for real people. No algorithms deciding your future.">
+    <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — Get social, refer and get paid. Only on paid2match.work!{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Real people vouching for real people. No algorithms deciding your future.{% endblock %}">
     <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <title>{% block title %}Paid2Match{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
