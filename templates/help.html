@@ -31,7 +31,13 @@
                     <h3 class="h6">{{ _('THE NUMBERS — ON A $100 REWARD') }}</h3>
                     <p>{{ _('Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps $20.') }}</p>
                     <h3 class="h6">{{ _('IF THE HIRE COMES THROUGH A FACEBOOK GROUP') }}</h3>
-                    <p>{{ _('Stripe takes its fee first, then what’s left splits 80') }}% {{ _('referrer / 15') }}% {{ _('group admin / 5') }}% {{ _('Paid2Match.') }} {{ _('On a $100 reward that’s about $77.40 to the referrer, $14.50 to the group admin, $4.85 to Paid2Match.') }}</p>
+                    {# The group admin sets the referrer's share for
+                       their group (admin-set split, 2026-12-05). The
+                       % signs sit outside _() as plain template text
+                       — a % followed by a space and a letter inside
+                       _() trips Babel's python-format check (gap 3). #}
+                    <p>{{ _('Some needs come from a group — a Facebook community with its own group here. In that case the referrer\'s share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match always keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and the group admin, as the admin set it. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to the admin. The rate is locked when the need is posted, so it can\'t change while the hire is in progress.') }}</p>
+                    <p>{{ _('On a $100 reward with the usual split:') }} $77.44 {{ _('to the referrer') }}, $14.52 {{ _('to the group admin') }}, $4.84 {{ _('to Paid2Match.') }} {{ _('If the group admin set a different split, those numbers change — the need page always shows the rate for that need before anyone refers.') }}</p>
                     <h3 class="h6">{{ _("IF THERE'S NO HIRE") }}</h3>
                     <p>{{ _('The hold is released and nothing is ever charged.') }}</p>
                     <p class="text-muted mb-0">{{ _('Minimum reward is $50. All rewards are in Canadian dollars (CAD).') }}</p>

@@ -52,6 +52,7 @@ from utils.payments import (
     handle_payout_event,
     handle_transfer_event,
     idempotency_key_for,
+    locked_referrer_share_pct,
     payment_intent_status,
     release_escrow,
     stripe_enabled,
@@ -310,6 +311,13 @@ def detail(slug_code):
 
     return render_template('bounties/detail.html',
                         bounty=bounty,
+                        # The split rate locked on this need at posting
+                        # time (None for non-group needs) — shown to
+                        # potential referrers before they refer.
+                        referrer_share=(
+                            locked_referrer_share_pct(bounty)
+                            if bounty.group_id else None
+                        ),
                         pitches=pitches,
                         pitch_form=pitch_form,
                         user_pitched=user_pitched,
@@ -472,20 +480,34 @@ def post():
     
     form = BountyForm()
 
+    # The poster's group rate, for the "How the money works" box
+    # and the lock-in below: a need posted from a group locks this
+    # rate in at posting time (Bounty.referrer_share_pct).
+    post_group = current_user.referred_by_group
+    group_referrer_share = (
+        post_group.referrer_share_pct if post_group is not None
+        else None
+    )
+
     if request.method == 'POST' and form.validate_on_submit():
         bounty_type = form.bounty_type.data
         category = (form.category.data or '').strip() or None
         if category and category not in Bounty.CATEGORIES.get(bounty_type, {}):
             flash('That category does not belong to the chosen vertical.', 'danger')
-            return render_template('bounties/post.html', form=form)
+            return render_template(
+                'bounties/post.html', form=form,
+                group_referrer_share=group_referrer_share)
         reward = form.reward_amount.data or 0
 
         bounty = Bounty(
             poster_id=current_user.id,
             # Gap 2: the hire's need carries the group the poster
-            # joined through — that is what earns the group admin's
-            # 15% (utils/payments).
+            # joined through — that is what earns the group admin a
+            # share (utils/payments). The split rate is LOCKED here,
+            # from the group's setting at posting time — the admin
+            # cannot change it mid-hire.
             group_id=current_user.referred_by_group_id,
+            referrer_share_pct=group_referrer_share,
             title=form.title.data,
             description=form.description.data,
             bounty_type=bounty_type,
@@ -552,7 +574,9 @@ def post():
             
             return redirect(url_for('bounties.detail', slug_code=bounty.url_slug))
 
-    return render_template('bounties/post.html', form=form)
+    return render_template(
+        'bounties/post.html', form=form,
+        group_referrer_share=group_referrer_share)
 
 
 @bounties_bp.route('/<id>/payment-link')

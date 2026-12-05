@@ -1,5 +1,8 @@
 """Gap 2 tests — Facebook-group invite links, attribution, and the
-80/15/5 payout split.
+admin-set payout split (Remus, 2026-12-05): after Stripe fees, the
+platform always keeps 5% of the remainder and the group admin sets
+how the other 95% splits between referrer and admin (default 80/15).
+The rate locks on each need at posting time.
 
 All Stripe calls are mocked (unittest.mock.patch on the stripe module) —
 no network calls, no real keys.
@@ -22,6 +25,7 @@ from models import (
 from models.bounty import Bounty
 from models.group import generate_group_code
 from models.pitch import Pitch
+from models.profile import Profile
 from models.referral import Referral
 from models import utc_now
 from blueprints.auth.routes import _complete_oauth_login
@@ -31,6 +35,7 @@ from utils.feed import create_need_post
 from utils.payments import (
     compute_group_admin_amount,
     compute_split_base,
+    locked_referrer_share_pct,
     record_manual_payout,
     release_escrow,
     retry_pending_payouts,
@@ -268,7 +273,7 @@ class TestGroupInviteLinks:
 
 
 # ---------------------------------------------------------------------------
-# The 80/15/5 split
+# The admin-set split (default 80/15, platform always 5%)
 # ---------------------------------------------------------------------------
 
 class TestGroupPayoutSplit:
@@ -278,10 +283,14 @@ class TestGroupPayoutSplit:
         assert float(compute_split_base(100)) == 96.80
         assert float(compute_split_base(50)) == 48.25
         assert float(compute_split_base(0)) == 0.0
-        # 15% of the base, capped at the platform's share of it.
+        # The admin's share is whatever is left of the 95% after
+        # the referrer's 80% — the old cap (admin <= the platform's
+        # fee-rate share of the base) is gone: the split is defined
+        # by the group's setting now, not by the fee rate. So the
+        # fee passed in only decides founding (15) vs standard.
         assert float(compute_group_admin_amount(100, 20)) == 14.52
         assert float(compute_group_admin_amount(100, 15)) == 14.52
-        assert float(compute_group_admin_amount(100, 10)) == 9.68
+        assert float(compute_group_admin_amount(100, 10)) == 14.52
         assert float(compute_group_admin_amount(50, 10)) == 7.24
         assert float(compute_group_admin_amount(0, 0)) == 0.0
 
@@ -407,41 +416,171 @@ class TestGroupPayoutSplit:
         assert Payout.query.filter_by(match_id=match.id).count() == 1
 
     def test_group_split_sums_to_base_for_every_amount(self, app):
-        # Findings 1 + 2 (audit 2026-12-04): for every cent amount
-        # $50-$1000 at both fee rates, the three shares sum to the
-        # post-fee base exactly, and the admin gets the advertised
-        # 15% of the base (capped at the platform's share) — the cap
-        # never shaves a cent off it. The admin is the plug: when the
-        # two rounded shares overshoot the base by a cent, the admin
-        # gives up exactly that cent, never more. The referrer is
-        # the direct (1 - rate) x base, so the plug fires exactly
-        # when both shares hit .5c — base in cents = 10 (mod 20):
-        # 4,752 of 95,001 amounts at the founding rate, never at
-        # the standard rate (80% + 15% cannot overshoot the base).
+        # Admin-set split (2026-12-05): for every cent amount
+        # $50-$1000, at every referrer share the admin can set and
+        # both fee rates, the three shares sum to the post-fee base
+        # exactly; the referrer is the direct (share)% x base,
+        # never trimmed by the plug (founding referrers get their
+        # share + the platform's 5 points); the platform is 5% of
+        # the base (0% founding) within a cent; the admin is the
+        # plug, within a cent of its advertised (95 - share)% —
+        # and never negative. The plug fires when the two rounded
+        # shares overshoot the base by a cent (both hit .5c); at
+        # referrer 95 with both other shares hitting exactly .5c
+        # the admin would go a cent negative, so it floors at 0
+        # and the platform gives up that cent instead.
+        cent = Decimal('0.01')
         for cents in range(5000, 100001):
             gross = Decimal(cents) / 100
             base = compute_split_base(gross)
             for rate in (15, 20):
                 fee = (gross * Decimal(rate) / 100).quantize(
                     Decimal('0.01'), rounding=ROUND_HALF_UP)
-                referrer, admin, platform = split_group_hire_amounts(
-                    gross, fee)
-                assert referrer + admin + platform == base, (
-                    f'gross={gross} rate={rate}: {referrer} + {admin} + '
-                    f'{platform} != base {base}')
-                want_admin = min(
-                    (base * Decimal(15) / 100).quantize(
-                        Decimal('0.01'), rounding=ROUND_HALF_UP),
-                    (base * Decimal(rate) / 100).quantize(
-                        Decimal('0.01'), rounding=ROUND_HALF_UP),
-                )
-                assert admin in (want_admin,
-                                 want_admin - Decimal('0.01')), (
-                    f'gross={gross} rate={rate}: admin {admin} != '
-                    f'advertised {want_admin}')
-                if admin == want_admin - Decimal('0.01'):
-                    # The plug fired: the unplugged shares overshot.
-                    assert referrer + want_admin > base
+                founding = rate == 15
+                for share in (0, 50, 70, 80, 85, 95):
+                    referrer, admin, platform = split_group_hire_amounts(
+                        gross, fee, share)
+                    assert referrer + admin + platform == base, (
+                        f'gross={gross} rate={rate} share={share}: '
+                        f'{referrer} + {admin} + {platform} != '
+                        f'base {base}')
+                    referrer_pct = share + 5 if founding else share
+                    want_referrer = (base * Decimal(referrer_pct) / 100).quantize(
+                        cent, rounding=ROUND_HALF_UP)
+                    assert referrer == want_referrer, (
+                        f'gross={gross} rate={rate} share={share}: '
+                        f'referrer {referrer} != direct {want_referrer} '
+                        '(the plug must never trim the referrer)')
+                    want_admin = (base * Decimal(95 - share) / 100).quantize(
+                        cent, rounding=ROUND_HALF_UP)
+                    assert admin in (want_admin - cent, want_admin,
+                                     want_admin + cent), (
+                        f'gross={gross} rate={rate} share={share}: '
+                        f'admin {admin} != advertised {want_admin}')
+                    assert admin >= 0, (
+                        f'gross={gross} rate={rate} share={share}: '
+                        f'admin {admin} is negative')
+                    if founding:
+                        assert platform == 0, (
+                            f'gross={gross} share={share}: founding '
+                            f'platform {platform} != 0')
+                    else:
+                        want_platform = (base * Decimal(5) / 100).quantize(
+                            cent, rounding=ROUND_HALF_UP)
+                        assert platform in (want_platform,
+                                           want_platform - cent), (
+                            f'gross={gross} share={share}: platform '
+                            f'{platform} != 5% of base {want_platform}')
+
+    def test_headline_numbers_unchanged_at_default(self, app):
+        # The default 80/15 split keeps the exact headline numbers
+        # the money explainer quotes (base = reward - Stripe fee).
+        assert tuple(float(x) for x in split_group_hire_amounts(
+            100, 20)) == (77.44, 14.52, 4.84)
+        assert tuple(float(x) for x in split_group_hire_amounts(
+            100, 15)) == (82.28, 14.52, 0.0)
+        assert tuple(float(x) for x in split_group_hire_amounts(
+            50, 10)) == (38.60, 7.24, 2.41)
+
+    def test_custom_share_70_on_100(self, app):
+        # The admin set referrer 70: on a $100 reward the $96.80
+        # base splits $67.76 referrer / $24.20 admin / $4.84
+        # platform (70% / 25% / 5%).
+        assert tuple(float(x) for x in split_group_hire_amounts(
+            100, 20, 70)) == (67.76, 24.20, 4.84)
+        assert float(compute_group_admin_amount(100, 20, 70)) == 24.20
+
+    def test_founding_custom_share_70(self, app):
+        # Founding referrer + custom share: the platform's 5
+        # points go to the referrer (70 + 5 = 75%), the admin
+        # still gets its 25%, the platform gets 0.
+        assert tuple(float(x) for x in split_group_hire_amounts(
+            100, 15, 70)) == (72.60, 24.20, 0.0)
+
+    def test_custom_share_70_end_to_end(
+            self, app, sample_hunter, sample_admin):
+        # The group's setting flows through to the real payouts.
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = 70
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        bounty.referrer_share_pct = 70
+        db.session.commit()
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (6776, 'acct_referrer') in calls
+        assert (2420, 'acct_admin') in calls
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 67.76
+        assert float(referrer.platform_fee) == 4.84
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 24.20
+
+    def test_lock_in_survives_setting_change(
+            self, app, sample_hunter, sample_admin):
+        # The need was posted when the group set referrer 70; the
+        # admin then changes the setting to 50 — the existing
+        # need's hire still uses the locked 70.
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = 70
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        bounty.referrer_share_pct = 70
+        db.session.commit()
+        group.referrer_share_pct = 50
+        db.session.commit()
+        assert locked_referrer_share_pct(bounty) == 70
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (6776, 'acct_referrer') in calls
+        assert (2420, 'acct_admin') in calls
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 24.20
+
+    def test_posting_locks_group_rate(
+            self, client, app, sample_admin, login_as):
+        # Posting a need stamps the group's live setting onto the
+        # need — that is what the lock-in above reads.
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = 70
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        member.referred_by_group_id = group.id
+        db.session.commit()
+        login_as(client, 'member@example.com')
+        r = client.post('/needs/post', data={
+            'title': 'A Brand New Free Bounty For Testing Purposes',
+            'description': 'This is a detailed description for a free bounty that should pass all validations and be created successfully as an open bounty.',
+            'bounty_type': 'recruitment',
+            'bounty_direction': 'seeking_opportunity',
+            'reward_amount': '0',
+            'is_free': '1',
+        }, follow_redirects=False)
+        assert r.status_code == 302
+        bounty = Bounty.query.filter_by(poster_id=member.id).first()
+        assert bounty is not None
+        assert bounty.group_id == group.id
+        assert bounty.referrer_share_pct == 70
+        # The group setting moves on; the need keeps its lock.
+        group.referrer_share_pct = 50
+        db.session.commit()
+        assert locked_referrer_share_pct(bounty) == 70
 
     def test_admin_is_poster_gets_no_admin_share(
             self, app, sample_hunter, sample_admin):
@@ -501,11 +640,12 @@ class TestGroupPayoutSplit:
 
     def test_zero_fee_group_hire_splits_base(
             self, app, sample_hunter, sample_admin):
-        # Finding 3, amount-<=0 sub-case: a 0% platform fee means
-        # the admin's share is 0 (it comes out of the platform's fee
-        # portion), so no admin row — but the hire still splits the
-        # base: the referrer gets all of it ($96.80) and the platform
-        # keeps $0.
+        # Finding 3, amount-<=0 sub-case — UPDATED for the admin-set
+        # split (2026-12-05): the split is defined by the group's
+        # setting, not by the match's fee rate — the rate only
+        # decides founding (15%) vs standard. A 0% fee rate is
+        # not founding, so this is the standard 80/15/5 split of
+        # the base: referrer $77.44, admin $14.52, platform $4.84.
         _set_stripe_keys()
         group = _make_group(app, sample_admin)
         member = _make_user(app, 'member@example.com', 'Group Member')
@@ -514,16 +654,21 @@ class TestGroupPayoutSplit:
         match = _confirmed_match(
             app, bounty, sample_hunter, member, fee_percent=0.0)
         _connect_account(app, sample_hunter, 'acct_referrer')
+        _connect_account(app, sample_admin, 'acct_admin')
         ok, msg, tc = _release(match)
         assert ok is True
-        assert tc.call_count == 1
-        assert tc.call_args.kwargs['amount'] == 9680
+        assert tc.call_count == 2
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (7744, 'acct_referrer') in calls
+        assert (1452, 'acct_admin') in calls
         referrer = Payout.query.filter_by(
             match_id=match.id, kind='referral').first()
-        assert float(referrer.amount) == 96.80
-        assert float(referrer.platform_fee) == 0.0
-        assert Payout.query.filter_by(
-            match_id=match.id, kind='group_admin').first() is None
+        assert float(referrer.amount) == 77.44
+        assert float(referrer.platform_fee) == 4.84
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 14.52
 
     def test_founding_group_hire_trims_admin_by_a_cent(
             self, app, sample_admin):
@@ -702,6 +847,30 @@ class TestManualGroupAdminPayoutConfirm:
         assert float(payout.amount) == 14.52
         assert payout.status == 'completed'
 
+    def test_wrong_amount_uses_locked_custom_share(
+            self, client, app, sample_hunter, sample_admin, login_as):
+        # The confirm gate compares against the LOCKED custom share
+        # ($24.20 at referrer 70), not the old fixed 15% ($14.52):
+        # entering the old default is blocked as a wrong amount.
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = 70
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        bounty.referrer_share_pct = 70
+        db.session.commit()
+        match = _confirmed_match(app, bounty, sample_hunter, member)
+        login_as(client, 'admin@example.com')
+        r = client.post(
+            f'/admin/payouts/{match.id}/record-manual',
+            data={'payout_kind': 'group_admin', 'amount': '14.52',
+                  'reference': 'old-default'},
+            follow_redirects=True)
+        assert r.status_code == 200
+        assert b'Group admin share for this hire is $24.20' in r.data
+        assert Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first() is None
+
     def test_payouts_page_shows_confirm_box_for_group_admin(
             self, client, app, sample_hunter, sample_admin, login_as):
         match = self._setup(app, sample_hunter, sample_admin)
@@ -762,3 +931,176 @@ class TestAdminGroupsPage:
         login_as(client, 'testuser@example.com')
         r = client.get('/admin/groups')
         assert r.status_code == 302
+
+
+# ---------------------------------------------------------------------------
+# Group admin's settings page (admin-set split)
+# ---------------------------------------------------------------------------
+
+class TestGroupSettingsPage:
+    def _group(self, app, sample_admin, share=80):
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = share
+        db.session.commit()
+        return group
+
+    def test_admin_opens_settings(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.get(f'/join/{group.code}/settings')
+        assert r.status_code == 200
+        assert b'How the split works' in r.data
+        assert b'80' in r.data
+
+    def test_non_admin_gets_403(
+            self, client, app, sample_admin, sample_user, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'testuser@example.com')
+        r = client.get(f'/join/{group.code}/settings')
+        assert r.status_code == 403
+
+    def test_unknown_code_gets_404(
+            self, client, app, sample_admin, login_as):
+        login_as(client, 'admin@example.com')
+        r = client.get('/join/nope12/settings')
+        assert r.status_code == 404
+
+    def test_post_valid_updates(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': '70'},
+                        follow_redirects=True)
+        assert r.status_code == 200
+        assert db.session.get(Group, group.id).referrer_share_pct == 70
+        assert b'70 percent' in r.data
+
+    def test_post_rejects_96(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': '96'},
+                        follow_redirects=True)
+        assert r.status_code == 200
+        assert db.session.get(Group, group.id).referrer_share_pct == 80
+        assert b'Enter a whole number from 0 to 95.' in r.data
+
+    def test_post_rejects_minus_1(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': '-1'},
+                        follow_redirects=True)
+        assert r.status_code == 200
+        assert db.session.get(Group, group.id).referrer_share_pct == 80
+        assert b'Enter a whole number from 0 to 95.' in r.data
+
+    def test_post_rejects_non_numeric(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': 'abc'},
+                        follow_redirects=True)
+        assert r.status_code == 200
+        assert db.session.get(Group, group.id).referrer_share_pct == 80
+        assert b'Enter a whole number from 0 to 95.' in r.data
+
+    def test_post_accepts_0_and_95(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': '0'},
+                        follow_redirects=False)
+        assert r.status_code == 302
+        assert db.session.get(Group, group.id).referrer_share_pct == 0
+        r = client.post(f'/join/{group.code}/settings',
+                        data={'referrer_share_pct': '95'},
+                        follow_redirects=False)
+        assert r.status_code == 302
+        assert db.session.get(Group, group.id).referrer_share_pct == 95
+
+    def test_founder_panel_shows_setting(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        login_as(client, 'admin@example.com')
+        r = client.get('/admin/groups')
+        assert r.status_code == 200
+        assert b'80% / 15%' in r.data
+
+    def test_profile_my_groups_card_links_settings(
+            self, client, app, sample_admin, login_as):
+        group = self._group(app, sample_admin)
+        db.session.add(Profile(
+            user_id=sample_admin.id, profile_type='independent',
+            display_name='Admin User', reputation_score=0))
+        db.session.commit()
+        login_as(client, 'admin@example.com')
+        r = client.get('/profile/')
+        assert r.status_code == 200
+        assert b'Groups you admin' in r.data
+        assert f'/join/{group.code}/settings'.encode() in r.data
+
+
+# ---------------------------------------------------------------------------
+# Transparency: the referrer sees the locked rate before referring
+# ---------------------------------------------------------------------------
+
+class TestGroupSplitTransparency:
+    def _locked_bounty(self, app, sample_admin, share=70):
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = share
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        bounty.referrer_share_pct = share
+        db.session.commit()
+        return group, member, bounty
+
+    def test_need_page_shows_locked_rate(
+            self, client, app, sample_admin, sample_user, login_as):
+        _group, _member, bounty = self._locked_bounty(app, sample_admin)
+        login_as(client, 'testuser@example.com')
+        r = client.get(f'/needs/{bounty.url_slug}')
+        assert r.status_code == 200
+        assert b'In this group, the referrer keeps' in r.data
+        assert b'70%' in r.data
+        assert b'Paid2Match always keeps' in r.data
+
+    def test_refer_form_shows_locked_rate(
+            self, client, app, sample_admin, sample_user, login_as):
+        _group, _member, bounty = self._locked_bounty(app, sample_admin)
+        login_as(client, 'testuser@example.com')
+        r = client.get(f'/referrals/new/{bounty.id}')
+        assert r.status_code == 200
+        assert b'In this group, the referrer keeps' in r.data
+        assert b'70%' in r.data
+
+    def test_refer_form_non_group_shows_standard_80(
+            self, client, app, sample_user, sample_hunter, login_as):
+        bounty = _secured_paid_bounty(app, sample_user, reward=100)
+        # The poster cannot refer for their own need — view it as
+        # another user.
+        login_as(client, 'hunter@example.com')
+        r = client.get(f'/referrals/new/{bounty.id}')
+        assert r.status_code == 200
+        assert b'In this group' not in r.data
+        assert b'80%' in r.data
+
+    def test_post_page_shows_group_rate(
+            self, client, app, sample_admin, login_as):
+        group = _make_group(app, sample_admin)
+        group.referrer_share_pct = 70
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        member.referred_by_group_id = group.id
+        db.session.commit()
+        login_as(client, 'member@example.com')
+        r = client.get('/needs/post')
+        assert r.status_code == 200
+        assert b'In this group, the referrer keeps' in r.data
+        assert b'70%' in r.data

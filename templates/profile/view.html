@@ -56,6 +56,21 @@
                     </span>
                 {% endif %}
             </div>
+            {# Groups this user admins (gap 2 + admin-set split): a
+               link to each group's split settings, so the admin can
+               find the page from their own profile. #}
+            {% if admin_groups %}
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5>{{ _('Groups you admin') }}</h5>
+                    <ul class="list-unstyled mb-0">
+                    {% for g in admin_groups %}
+                        <li><a href="{{ url_for('groups.settings', code=g.code) }}">{{ g.name }}</a> <span class="text-muted small">&mdash; {{ _('referrers keep') }} {{ g.referrer_share_pct }}%, {{ _('you keep') }} {{ g.admin_share_pct }}%</span></li>
+                    {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
         </div>
 
         <div class="profile-stats-row">

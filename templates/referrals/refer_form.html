@@ -15,7 +15,18 @@
             </p>
             <div class="alert alert-info">
                 <strong>{{ _('How the money works') }}</strong>
-                <p class="mb-0">{{ _("Stripe holds the money — a paid need goes live only once the money is held. When the hire is confirmed by both sides, the referrer gets 80") }}% {{ _("of the reward. If there's no hire, nothing is ever charged.") }}</p>
+                {# The split line, in plain language: the referrer's
+                   share locked on this need (group needs) or the
+                   standard 80% (other needs). The % signs sit
+                   outside _() as plain template text (Babel trips
+                   on % + space + letter inside _() — gap 3). #}
+                <p class="mb-0">{{ _('Stripe holds the money — a paid need goes live only once the money is held.') }}
+                {% if referrer_share is not none %}
+                {{ _('In this group, the referrer keeps') }} {{ referrer_share }}% {{ _('of what\'s left after payment fees. The group admin sets this rate; Paid2Match always keeps') }} 5%.
+                {% else %}
+                {{ _('When the hire is confirmed by both sides, the referrer keeps') }} 80% {{ _('of what\'s left after payment fees.') }}
+                {% endif %}
+                {{ _('If there\'s no hire, nothing is ever charged.') }}</p>
             </div>
             <form method="POST">
                 {{ form.hidden_tag() }}

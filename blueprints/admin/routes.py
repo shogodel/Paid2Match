@@ -621,7 +621,7 @@ def record_manual_payout_route(match_id):
         return redirect(url_for('admin.payouts'))
     # M4: a chain match has two payouts (referrer + sharer); the form
     # says which one this record is for. Gap 2 adds the group
-    # admin's 15% share.
+    # admin's share.
     payout_kind = request.form.get('payout_kind') or 'referral'
     if payout_kind not in ('referral', 'chain_share', 'group_admin'):
         flash('Unknown payout kind.', 'danger')
@@ -641,12 +641,12 @@ def record_manual_payout_route(match_id):
         flash('Enter a valid payout amount greater than 0.', 'danger')
         return redirect(url_for('admin.payouts'))
     # A mistyped group-admin amount (e.g. $145.20 for a $14.52 share)
-    # would corrupt the ledger, and the notification still says
-    # "Your 15% share". When the entered amount differs from the
-    # computed share, stop and show both numbers — the admin
-    # resubmits with the "Confirm a different amount" box ticked to
-    # record it anyway. (No expected amount exists when there is no
-    # group admin to pay; record_manual_payout raises for that.)
+    # would corrupt the ledger, and the notification states the
+    # share. When the entered amount differs from the computed
+    # share, stop and show both numbers — the admin resubmits with
+    # the "Confirm a different amount" box ticked to record it
+    # anyway. (No expected amount exists when there is no group
+    # admin to pay; record_manual_payout raises for that.)
     if payout_kind == 'group_admin':
         expected = expected_group_admin_amount(match)
         if (expected is not None
@@ -682,7 +682,8 @@ def groups():
     """GET /admin/groups — Facebook-group invite links (gap 2), with
     per-group totals: signups through the link, needs posted by
     those members, dual-confirmed hires from group needs, and the
-    admin's paid / pending 15% shares."""
+    admin's paid / pending shares, plus each group's referrer
+    share setting."""
     all_groups = Group.query.order_by(desc(Group.created_at)).all()
     rows = []
     for group in all_groups:
@@ -729,8 +730,9 @@ def groups():
 def create_group():
     """POST /admin/groups/create — create a Facebook-group invite
     link. The admin is looked up by email — they must already have
-    a Paid2Match account (their 15% share goes to their Stripe
-    Connect account, the same flow as a referrer)."""
+    a Paid2Match account (their share goes to their Stripe Connect
+    account, the same flow as a referrer). New groups start at the
+    default split: referrer 80% / admin 15% of the post-fee base."""
     name = (request.form.get('name') or '').strip()
     facebook_url = (request.form.get('facebook_url') or '').strip() or None
     admin_email = (request.form.get('admin_email') or '').strip().lower()

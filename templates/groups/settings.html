@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Group settings') }} - Paid2Match{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h2>{{ group.name }}</h2>
+            <p class="text-muted">{{ _('How the split works') }}</p>
+            {# Plain-language explanation (Remus, 2026-12-05): the
+               setting divides the 95% left after the platform's 5%,
+               the default 80/15, and the rate locks when a need is
+               posted. The literal % signs sit outside _() as plain
+               template text — a % followed by a space and a letter
+               inside _() trips Babel's python-format check (gap 3). #}
+            <p>{{ _('This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match always keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and you, as you set it here. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to you. The rate locks in when a need is posted, so changing it never affects a need that is already posted.') }}</p>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label" for="referrer-share">{{ _('Referrer\'s share') }}</label>
+                    <div class="input-group" style="max-width: 200px;">
+                        <input type="number" id="referrer-share" name="referrer_share_pct" class="form-control" min="0" max="95" step="1" value="{{ group.referrer_share_pct }}" required>
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <div class="form-text"><span>{{ _('Referrer') }}</span> <span id="preview-referrer">{{ group.referrer_share_pct }}</span>% &rarr; <span>{{ _('you keep') }}</span> <span id="preview-admin">{{ group.admin_share_pct }}</span>%, <span>{{ _('Paid2Match keeps') }}</span> 5%.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
+                <a href="{{ url_for('profile.view') }}" class="btn btn-link">{{ _('Back to my profile') }}</a>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+  // Live preview of the resulting split as the admin types.
+  (function () {
+    var input = document.getElementById('referrer-share');
+    var referrer = document.getElementById('preview-referrer');
+    var admin = document.getElementById('preview-admin');
+    if (!input || !referrer || !admin) return;
+    function update() {
+      var r = parseInt(input.value, 10);
+      if (isNaN(r)) return;
+      referrer.textContent = r;
+      admin.textContent = 95 - r;
+    }
+    input.addEventListener('input', update);
+  })();
+</script>
+{% endblock %}

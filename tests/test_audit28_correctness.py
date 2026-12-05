@@ -48,7 +48,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'group_invite_links'
+            ).scalar() == 'group_referrer_share'
             flask_migrate.downgrade(revision='perf_audit25_indexes')
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
@@ -62,7 +62,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'group_invite_links'
+            ).scalar() == 'group_referrer_share'
             assert 'tips' in inspect(db.engine).get_table_names()
 
 
@@ -501,22 +501,50 @@ class TestI18nCoverage:
                 'THE NUMBERS — ON A $100 REWARD',
                 'Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps $20.',
                 'IF THE HIRE COMES THROUGH A FACEBOOK GROUP',
-                'Stripe takes its fee first, then what’s left splits 80',
-                'referrer / 15',
-                'group admin / 5',
-                'Paid2Match.',
-                'On a $100 reward that’s about $77.40 to the referrer, $14.50 to the group admin, $4.85 to Paid2Match.',
+                # Admin-set split (2026-12-05): the group admin sets
+                # the referrer's share; Paid2Match always keeps 5%.
+                # The % signs sit outside _() in the templates, so
+                # these fragments contain no % (see the assert below).
+                "Some needs come from a group — a Facebook community with its own group here. In that case the referrer's share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match always keeps",
+                "of what's left. The other",
+                'is split between the referrer and the group admin, as the admin set it. The usual split is',
+                'to the referrer and',
+                "to the admin. The rate is locked when the need is posted, so it can't change while the hire is in progress.",
+                'On a $100 reward with the usual split:',
+                'to the referrer',
+                'to the group admin',
+                'to Paid2Match.',
+                "If the group admin set a different split, those numbers change — the need page always shows the rate for that need before anyone refers.",
                 "IF THERE'S NO HIRE",
                 'The hold is released and nothing is ever charged.',
                 'Minimum reward is $50. All rewards are in Canadian dollars (CAD).',
                 'How the money works',
-                'Stripe holds the money — a paid need goes live only once the money is held. When the hire is confirmed by both sides, the referrer gets 80',
-                "of the reward. If there's no hire, nothing is ever charged.",
+                # Short version (post/refer pages) — same plain-language
+                # split line, locked rate for group needs, 80% otherwise.
+                'Stripe holds the money — a paid need goes live only once the money is held.',
+                'In this group, the referrer keeps',
+                "of what's left after payment fees. The group admin sets this rate; Paid2Match always keeps",
+                'When the hire is confirmed by both sides, the referrer keeps',
+                "of what's left after payment fees.",
+                "If there's no hire, nothing is ever charged.",
                 'Earned as a group admin',
                 'Group admin',
                 'Please use a PNG, JPG, GIF or WEBP photo.',
-                'Your 15 percent share of a hire from your Facebook group',
-                'Your 15 percent share of hires from needs posted by members who joined through your Facebook group link.',
+                'Your share of a hire from your Facebook group',
+                'Your share of hires from needs posted by members who joined through your Facebook group link — the share you set for each group.',
+                # Group admin's settings page + profile card.
+                'Group settings',
+                'How the split works',
+                "This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match always keeps",
+                'is split between the referrer and you, as you set it here. The usual split is',
+                "to you. The rate locks in when a need is posted, so changing it never affects a need that is already posted.",
+                "Referrer's share",
+                'you keep',
+                'Paid2Match keeps',
+                'Back to my profile',
+                'Groups you admin',
+                'referrers keep',
+                'Enter a whole number from 0 to 95.',
             ):
                 assert msgid in by_id, f'{lang}: missing {msgid!r}'
                 assert by_id[msgid].string, (

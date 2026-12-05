@@ -151,6 +151,15 @@
                 <div class="card-body">
                     <h4>{{ _('Know someone better?') }}</h4>
                     <p class="text-muted mb-2">{{ _("Refer a person you know — they confirm before the poster sees anything, and you earn the bounty or karma if they're the one who gets hired.") }}</p>
+                    {# Group needs: the referrer's share, locked on the
+                       need at posting time, in plain language — a
+                       referrer must understand it before they refer.
+                       The % signs sit outside _() as plain template
+                       text (Babel trips on % + space + letter inside
+                       _() — gap 3). #}
+                    {% if referrer_share is not none %}
+                    <p class="text-muted mb-2">{{ _('In this group, the referrer keeps') }} {{ referrer_share }}% {{ _('of what\'s left after payment fees. The group admin sets this rate; Paid2Match always keeps') }} 5%.</p>
+                    {% endif %}
                     <a href="{{ url_for('referrals.new_referral', bounty_id=bounty.id) }}" class="btn btn-success">
                         <i class="fas fa-user-plus"></i> {{ _('Refer someone') }}
                     </a>

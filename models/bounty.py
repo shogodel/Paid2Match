@@ -107,8 +107,16 @@ class Bounty(db.Model):
     # Facebook-group attribution (gap 2): the group the poster joined
     # through. Stamped at posting from the poster's
     # referred_by_group_id. The hire's need carries the group — that
-    # is what earns the group admin's 15% (utils/payments).
+    # is what earns the group admin a share (utils/payments).
     group_id = db.Column(db.String(36), db.ForeignKey('groups.id', name='fk_bounties_group_id'), nullable=True, index=True)
+    # The referrer's share OF THE POST-FEE BASE locked in when this
+    # need was posted, copied from the group's setting at posting
+    # time (whole percents, 0-95; default 80). The payout split for
+    # a hire reads THIS value, never the group's live setting — an
+    # admin cannot change the split mid-hire. NULL for non-group
+    # needs and for rows posted before this change; readers fall
+    # back to the group's live setting, then 80.
+    referrer_share_pct = db.Column(db.Integer, nullable=True)
     title = db.Column(db.String(200), nullable=False)
     # Nice URLs: /needs/<slug>-<shortcode>. The slug is set once
     # from the title (see the title validator above); the shortcode

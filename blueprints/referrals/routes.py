@@ -28,6 +28,7 @@ from models.user import User
 from utils.chains import validate_share_for_referral
 from utils.email import send_referral_invite_email
 from utils.notifications import notify
+from utils.payments import locked_referrer_share_pct
 from utils.staged_rewards import record_stage_event
 
 referrals_bp = Blueprint('referrals', __name__)
@@ -54,6 +55,11 @@ def _connection_choices(user_id):
 def new_referral(bounty_id):
     """GET/POST /referrals/new/<bounty_id> — refer someone for a need."""
     bounty = get_or_404(Bounty, bounty_id)
+    # The split rate locked on this need at posting time (None for
+    # non-group needs) — shown to the referrer before they refer.
+    referrer_share = (
+        locked_referrer_share_pct(bounty) if bounty.group_id else None
+    )
     if bounty.status != 'open' or not bounty.is_publicly_visible:
         flash('This referral need is not open for referrals yet.', 'warning')
         return redirect(url_for('bounties.board'))
@@ -86,7 +92,8 @@ def new_referral(bounty_id):
             if not referred_name or not referred_email:
                 flash('Pick a connection, or enter a name and an email.', 'warning')
                 return render_template(
-                    'referrals/refer_form.html', form=form, bounty=bounty
+                    'referrals/refer_form.html', form=form, bounty=bounty,
+                    referrer_share=referrer_share,
                 )
             existing_user = User.query.filter_by(email=referred_email).first()
             if existing_user:
@@ -146,6 +153,7 @@ def new_referral(bounty_id):
     return render_template(
         'referrals/refer_form.html', form=form, bounty=bounty,
         share_id=share.id if share else None,
+        referrer_share=referrer_share,
     )
 
 

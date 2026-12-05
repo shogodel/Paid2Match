@@ -9,6 +9,7 @@ from sqlalchemy.orm import selectinload
 from werkzeug.utils import secure_filename
 from extensions import db, get_or_404
 from models.user import User
+from models.group import Group
 from models.profile import Profile
 from models.bounty import Bounty
 from models.follow import Follow
@@ -316,7 +317,9 @@ def view():
                         my_active_stakes=my_active_stakes,
                         staked_resolvable_ids=staked_resolvable_ids,
                         tips_received_total=tips_received_total,
-                        tips_received_count=tips_received_count)
+                        tips_received_count=tips_received_count,
+                        admin_groups=Group.query.filter_by(
+                            admin_id=current_user.id).all())
 
 
 @profile_bp.route('/verify-request', methods=['POST'])

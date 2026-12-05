@@ -56,7 +56,7 @@
                 <div class="card-body">
                     <h6 class="text-muted">{{ _('Earned as a group admin') }}</h6>
                     <h3 class="mb-0">${{ "{:,.2f}".format(earnings.group_paid) }} CAD</h3>
-                    <small class="text-muted">{{ _('Your 15 percent share of hires from needs posted by members who joined through your Facebook group link.') }}</small>
+                    <small class="text-muted">{{ _('Your share of hires from needs posted by members who joined through your Facebook group link — the share you set for each group.') }}</small>
                     {% if earnings.group_pending > 0 %}
                     <div class="small">${{ "{:,.2f}".format(earnings.group_pending) }} {{ _('CAD pending') }}</div>
                     {% endif %}
@@ -122,7 +122,7 @@
                                 {% if payout.kind == 'chain_share' %}
                                 <span class="badge bg-info text-dark" title="{{ _('Your cut for a share that led to a hire') }}">{{ _('Chain share') }}</span>
                                 {% elif payout.kind == 'group_admin' %}
-                                <span class="badge bg-warning text-dark" title="{{ _('Your 15 percent share of a hire from your Facebook group') }}">{{ _('Group admin') }}</span>
+                                <span class="badge bg-warning text-dark" title="{{ _('Your share of a hire from your Facebook group') }}">{{ _('Group admin') }}</span>
                                 {% else %}
                                 <span class="badge bg-secondary">{{ _('Referral') }}</span>
                                 {% endif %}
