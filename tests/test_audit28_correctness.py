@@ -48,7 +48,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'tips_paid_communities'
+            ).scalar() == 'group_invite_links'
             flask_migrate.downgrade(revision='perf_audit25_indexes')
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
@@ -62,7 +62,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'tips_paid_communities'
+            ).scalar() == 'group_invite_links'
             assert 'tips' in inspect(db.engine).get_table_names()
 
 

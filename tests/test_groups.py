@@ -25,8 +25,11 @@ from models.referral import Referral
 from models import utc_now
 from blueprints.auth.routes import _complete_oauth_login
 from utils.earnings import get_earnings_summary
+from models.post import Post, Share
+from utils.feed import create_need_post
 from utils.payments import (
     compute_group_admin_amount,
+    compute_split_base,
     record_manual_payout,
     release_escrow,
     retry_pending_payouts,
@@ -94,9 +97,11 @@ def _secured_paid_bounty(app, poster, reward=100, group_id=None):
     return bounty
 
 
-def _confirmed_match(app, bounty, hunter, poster, fee_percent=0.20):
+def _confirmed_match(app, bounty, hunter, poster, fee_percent=0.20,
+                     via_share_id=None):
     pitch = Pitch(bounty_id=bounty.id, hunter_id=hunter.id,
-                  candidate_teaser='x' * 60, status='accepted')
+                  candidate_teaser='x' * 60, status='accepted',
+                  via_share_id=via_share_id)
     db.session.add(pitch)
     db.session.flush()
     match = Match(
@@ -131,14 +136,29 @@ def _mock_pi(status='requires_capture'):
     return SimpleNamespace(id='pi_test_escrow', status=status)
 
 
+def _need_post(app, bounty):
+    post = create_need_post(bounty)
+    db.session.commit()
+    db.session.refresh(post)
+    return post
+
+
+def _share(app, user, post, comment='Sharing this — great opportunity!'):
+    share = Share(user_id=user.id, post_id=post.id, comment=comment)
+    db.session.add(share)
+    db.session.commit()
+    db.session.refresh(share)
+    return share
+
+
 def _release(match):
-    transfers = [
-        SimpleNamespace(id='tr_referrer'),
-        SimpleNamespace(id='tr_admin'),
-    ]
+    # One fresh transfer per call, however many payouts the split
+    # produces (2 for a plain group hire, 3 with a chain share).
     with patch('stripe.PaymentIntent.retrieve', return_value=_mock_pi()), \
          patch('stripe.PaymentIntent.capture'), \
-         patch('stripe.Transfer.create', side_effect=transfers) as tc:
+         patch('stripe.Transfer.create',
+               side_effect=lambda **kw: SimpleNamespace(
+                   id='tr_' + kw.get('destination', 'x'))) as tc:
         ok, msg = release_escrow(match)
         db.session.commit()
     return ok, msg, tc
@@ -250,14 +270,23 @@ class TestGroupInviteLinks:
 # ---------------------------------------------------------------------------
 
 class TestGroupPayoutSplit:
-    def test_compute_group_admin_amount_caps_at_fee(self, app):
-        assert float(compute_group_admin_amount(100, 20)) == 15.0
-        assert float(compute_group_admin_amount(100, 15)) == 15.0
-        assert float(compute_group_admin_amount(100, 10)) == 10.0
+    def test_compute_split_base_and_admin_amount(self, app):
+        # $100 reward: Stripe takes 2.9% + $0.30 = $3.20, so the
+        # split base is $96.80.
+        assert float(compute_split_base(100)) == 96.80
+        assert float(compute_split_base(50)) == 48.25
+        assert float(compute_split_base(0)) == 0.0
+        # 15% of the base, capped at the platform's share of it.
+        assert float(compute_group_admin_amount(100, 20)) == 14.52
+        assert float(compute_group_admin_amount(100, 15)) == 14.52
+        assert float(compute_group_admin_amount(100, 10)) == 9.68
+        assert float(compute_group_admin_amount(50, 10)) == 7.24
         assert float(compute_group_admin_amount(0, 0)) == 0.0
 
-    def test_group_hire_splits_80_15_5(
+    def test_group_hire_splits_80_15_5_of_post_fee_base(
             self, app, sample_user, sample_hunter, sample_admin):
+        # $100 reward: Stripe takes $3.20, the $96.80 remainder
+        # splits 80/15/5 -> $77.44 / $14.52 / $4.84.
         _set_stripe_keys()
         group = _make_group(app, sample_admin)
         member = _make_user(app, 'member@example.com', 'Group Member')
@@ -272,24 +301,24 @@ class TestGroupPayoutSplit:
         assert tc.call_count == 2
         calls = [(c.kwargs['amount'], c.kwargs['destination'])
                  for c in tc.call_args_list]
-        assert (8000, 'acct_referrer') in calls
-        assert (1500, 'acct_admin') in calls
+        assert (7744, 'acct_referrer') in calls
+        assert (1452, 'acct_admin') in calls
         referrer = Payout.query.filter_by(
             match_id=match.id, kind='referral').first()
-        assert float(referrer.amount) == 80.0
-        assert float(referrer.platform_fee) == 20.0
+        assert float(referrer.amount) == 77.44
+        assert float(referrer.platform_fee) == 4.84
         assert referrer.status == 'processing'
         admin_payout = Payout.query.filter_by(
             match_id=match.id, kind='group_admin').first()
         assert admin_payout is not None
         assert admin_payout.referrer_id == sample_admin.id
-        assert float(admin_payout.amount) == 15.0
+        assert float(admin_payout.amount) == 14.52
         assert float(admin_payout.platform_fee) == 0.0
         assert admin_payout.status == 'processing'
         assert db.session.get(Match, match.id).payout_status == 'processing'
         # The admin's share shows in their earnings as pending.
         earnings = get_earnings_summary(sample_admin.id)
-        assert earnings['group_pending'] == 15.0
+        assert earnings['group_pending'] == 14.52
         assert earnings['group_paid'] == 0.0
 
     def test_admin_without_connect_keeps_pending_15(
@@ -311,11 +340,11 @@ class TestGroupPayoutSplit:
         assert ok is True
         assert 'group admin share is waiting' in msg
         assert tc.call_count == 1
-        assert tc.call_args.kwargs['amount'] == 8000
+        assert tc.call_args.kwargs['amount'] == 7744
         admin_payout = Payout.query.filter_by(
             match_id=match.id, kind='group_admin').first()
         assert admin_payout is not None
-        assert float(admin_payout.amount) == 15.0
+        assert float(admin_payout.amount) == 14.52
         assert admin_payout.status == 'pending'
         assert 'Awaiting group admin payout setup' in admin_payout.failure_reason
         referrer = Payout.query.filter_by(
@@ -351,7 +380,7 @@ class TestGroupPayoutSplit:
         assert results[0][1] is True
         capture.assert_not_called()
         assert tc.call_count == 1
-        assert tc.call_args.kwargs['amount'] == 1500
+        assert tc.call_args.kwargs['amount'] == 1452
         assert tc.call_args.kwargs['destination'] == 'acct_admin'
         admin_payout = Payout.query.filter_by(
             match_id=match.id, kind='group_admin').first()
@@ -414,15 +443,52 @@ class TestGroupPayoutSplit:
         assert ok is True
         calls = [(c.kwargs['amount'], c.kwargs['destination'])
                  for c in tc.call_args_list]
-        assert (8500, 'acct_founding') in calls
-        assert (1500, 'acct_admin') in calls
+        assert (8228, 'acct_founding') in calls
+        assert (1452, 'acct_admin') in calls
         referrer = Payout.query.filter_by(
             match_id=match.id, kind='referral').first()
-        assert float(referrer.amount) == 85.0
-        assert float(referrer.platform_fee) == 15.0
+        assert float(referrer.amount) == 82.28
+        assert float(referrer.platform_fee) == 0.0
         admin_payout = Payout.query.filter_by(
             match_id=match.id, kind='group_admin').first()
-        assert float(admin_payout.amount) == 15.0
+        assert float(admin_payout.amount) == 14.52
+
+    def test_group_hire_via_share_splits_chain_then_admin(
+            self, app, sample_user, sample_hunter, sample_admin):
+        # A group hire that came through a share: the post-fee
+        # referrer amount ($77.44) splits 70/30 — referrer $54.21,
+        # sharer $23.23 — and the admin still gets $14.52.
+        _set_stripe_keys()
+        group = _make_group(app, sample_admin)
+        sharer = _make_user(app, 'sharer@example.com', 'Sharer')
+        member = _make_user(app, 'member@example.com', 'Group Member')
+        bounty = _secured_paid_bounty(
+            app, member, reward=100, group_id=group.id)
+        post = _need_post(app, bounty)
+        share = _share(app, sharer, post)
+        match = _confirmed_match(
+            app, bounty, sample_hunter, member, via_share_id=share.id)
+        _connect_account(app, sample_hunter, 'acct_referrer')
+        _connect_account(app, sharer, 'acct_sharer')
+        _connect_account(app, sample_admin, 'acct_admin')
+        ok, msg, tc = _release(match)
+        assert ok is True
+        assert tc.call_count == 3
+        calls = [(c.kwargs['amount'], c.kwargs['destination'])
+                 for c in tc.call_args_list]
+        assert (5421, 'acct_referrer') in calls
+        assert (2323, 'acct_sharer') in calls
+        assert (1452, 'acct_admin') in calls
+        referrer = Payout.query.filter_by(
+            match_id=match.id, kind='referral').first()
+        assert float(referrer.amount) == 54.21
+        assert float(referrer.platform_fee) == 4.84
+        sharer_payout = Payout.query.filter_by(
+            match_id=match.id, kind='chain_share').first()
+        assert float(sharer_payout.amount) == 23.23
+        admin_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin').first()
+        assert float(admin_payout.amount) == 14.52
 
     def test_manual_group_admin_payout(
             self, app, sample_hunter, sample_admin):
@@ -432,13 +498,13 @@ class TestGroupPayoutSplit:
             app, member, reward=100, group_id=group.id)
         match = _confirmed_match(app, bounty, sample_hunter, member)
         payout, _note = record_manual_payout(
-            match, 15, 'interac-ref-g', sample_admin,
+            match, 14.52, 'interac-ref-g', sample_admin,
             payout_kind='group_admin',
         )
         db.session.commit()
         assert payout.kind == 'group_admin'
         assert payout.referrer_id == sample_admin.id
-        assert float(payout.amount) == 15.0
+        assert float(payout.amount) == 14.52
         assert payout.status == 'completed'
         # A group payout never completes the match on its own.
         assert db.session.get(Match, match.id).payout_status == 'pending'

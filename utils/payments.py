@@ -78,11 +78,12 @@ FOUNDING_WINDOW_DAYS = 365
 MAX_PLATFORM_FEE_PERCENT = 50
 
 # Group-admin share (gap 2): on a hire from a group-attributed need
-# (Bounty.group_id), the group admin gets 15% of the reward, taken
-# from the platform's fee — the referrer's share is untouched. At
-# the standard 20% fee the platform keeps 5%; when the platform fee
-# is lower (a founding referrer's 15%), the admin share caps at the
-# fee so the platform never pays out more than it kept.
+# (Bounty.group_id), the post-fee remainder splits referrer 80% /
+# group admin 15% / platform 5% (Remus, 2026-12-04 — the split is of
+# the reward MINUS Stripe's fee, not of the gross reward). At a
+# founding referrer's 15% fee the split is 85% / 15% / 0%. The
+# admin share caps at the platform's share of the base, so the
+# platform never pays out more than it kept.
 GROUP_ADMIN_SHARE_PERCENT = 15
 
 
@@ -185,16 +186,51 @@ def compute_payout_amounts(reward, fee_percent):
     return gross, fee, gross - fee
 
 
-def compute_group_admin_amount(gross, fee):
-    """The group admin's cut of a hire: 15% of the gross reward,
-    capped at the platform fee (see GROUP_ADMIN_SHARE_PERCENT).
-    Returns a Decimal, half-up to the cent."""
-    gross = Decimal(str(gross))
-    fee = Decimal(str(fee))
-    share = (gross * Decimal(GROUP_ADMIN_SHARE_PERCENT) / 100).quantize(
+def stripe_fee_for(reward):
+    """Stripe's processing fee on a reward: 2.9% + $0.30. The rates
+    live in config (STRIPE_FEE_PERCENT / STRIPE_FEE_FIXED) — the
+    same rates the refund path in bounties/routes.py uses, with the
+    same defaults."""
+    reward = Decimal(str(reward))
+    pct = Decimal(str(current_app.config.get('STRIPE_FEE_PERCENT', 2.9)))
+    fixed = Decimal(str(current_app.config.get('STRIPE_FEE_FIXED', 0.30)))
+    return (reward * pct / 100 + fixed).quantize(
         Decimal('0.01'), rounding=ROUND_HALF_UP
     )
-    return min(share, fee)
+
+
+def compute_split_base(reward):
+    """The amount a group hire splits: the reward minus Stripe's
+    fee on the reward (Remus, 2026-12-04). Floored at zero — a
+    reward smaller than Stripe's fee has nothing to split. The
+    poster's 3% transaction fee is NOT part of this base; it stays
+    with the platform."""
+    reward = Decimal(str(reward))
+    return max(Decimal('0'), reward - stripe_fee_for(reward))
+
+
+def compute_group_admin_amount(gross, fee):
+    """The group admin's cut of a hire: 15% of the post-fee split
+    base (the reward minus Stripe's fee), capped at the platform's
+    share of that base so the platform never pays out more than it
+    kept. Returns a Decimal, half-up to the cent."""
+    gross = Decimal(str(gross))
+    fee = Decimal(str(fee))
+    if gross <= 0:
+        return Decimal('0')
+    base = compute_split_base(gross)
+    share = (base * Decimal(GROUP_ADMIN_SHARE_PERCENT) / 100).quantize(
+        Decimal('0.01'), rounding=ROUND_HALF_UP
+    )
+    # The platform's share of the base is the locked fee rate
+    # applied to the base (at the standard 20% fee the cap is 20%
+    # of the base and never binds; at a founding referrer's 15% it
+    # binds exactly — admin 15%, platform 0%).
+    fee_rate = fee / gross
+    cap = (base * fee_rate).quantize(
+        Decimal('0.01'), rounding=ROUND_HALF_UP
+    )
+    return min(share, cap)
 
 
 # ---------------------------------------------------------------------------
@@ -521,8 +557,8 @@ def _resolve_group_admin(match):
     """The (admin_id, amount) for a group-attributed match, or None.
     The admin is the group admin of the hire's need — never the
     poster (paying the poster 15% of their own reward would be a
-    rebate). The amount is 15% of the locked gross, capped at the
-    locked platform fee."""
+    rebate). The amount is 15% of the post-fee split base, capped
+    at the platform's share of that base (compute_group_admin_amount)."""
     bounty = match.bounty
     if bounty is None or not getattr(bounty, 'group_id', None):
         return None
@@ -545,14 +581,19 @@ def _find_or_create_payouts(match):
     referral came through a valid share (utils/chains.resolve_chain_sharer).
     The group-admin payout exists only when the hire's need is
     group-attributed (Bounty.group_id) and the group has an admin who
-    is not the poster — its amount is 15% of the gross, capped at
-    the locked platform fee (compute_group_admin_amount), and comes
-    out of the platform's share, never the referrer's. The platform
-    fee is recorded once, on the referrer payout; the chain and
-    group payouts' fees are 0. The split is decided once, at
-    creation: a referrer payout created without a chain or a group
-    admin never gains one later (the referrer was already promised
-    the full net).
+    is not the poster. A group hire splits the POST-FEE base (the
+    reward minus Stripe's fee, compute_split_base): the referrer
+    gets (1 - fee rate) of the base — 80% at the standard fee, 85%
+    for a founding referrer — the admin gets 15% of the base, and
+    the platform keeps the residual, so the three shares always sum
+    to the base exactly. The referrer payout's platform_fee records
+    that retained share (for a non-group hire it is the locked fee,
+    as before); the match keeps the NOMINAL locked fee
+    (match.platform_fee — the rate, not the retained share), so a
+    retry recomputes the same split. The chain and group payouts'
+    fees are 0. The split is decided once, at creation: a referrer
+    payout created without a chain or a group admin never gains one
+    later (the referrer was already promised the full net).
     Returns (referrer_payout, chain_payout_or_None,
     group_payout_or_None, created)."""
     referrer_payout = Payout.query.filter_by(
@@ -561,15 +602,53 @@ def _find_or_create_payouts(match):
     chain_payout = Payout.query.filter_by(
         match_id=match.id, kind='chain_share'
     ).first()
-    group_payout = Payout.query.filter_by(
-        match_id=match.id, kind='group_admin'
-    ).first()
+    # A group-admin row can only exist when the hire's need carries
+    # a group (Bounty.group_id, stamped at posting and never
+    # changed) — skip the lookup entirely for non-group needs, so
+    # the common case pays no extra query.
+    group_payout = None
+    if getattr(match.bounty, 'group_id', None):
+        group_payout = Payout.query.filter_by(
+            match_id=match.id, kind='group_admin'
+        ).first()
     if referrer_payout is not None:
         return referrer_payout, chain_payout, group_payout, False
     gross, fee, net = _locked_payout_amounts(match)
+    # Group-attributed hire: the post-fee base splits 80/15/5
+    # (85/15/0 for a founding referrer). The referrer's share of
+    # the base is (1 - fee rate) of the base; the platform keeps
+    # the residual.
+    group_admin = _resolve_group_admin(match)
+    if group_admin is not None:
+        group_admin_id, group_admin_amount = group_admin
+        base = compute_split_base(gross)
+        referrer_net = (
+            ((gross - fee) * base / gross).quantize(
+                Decimal('0.01'), rounding=ROUND_HALF_UP
+            ) if gross > 0 else Decimal('0')
+        )
+        platform_share = max(
+            Decimal('0'), base - referrer_net - group_admin_amount
+        )
+        group_payout = Payout(
+            match_id=match.id,
+            referrer_id=group_admin_id,
+            bounty_id=match.bounty_id,
+            kind='group_admin',
+            gross_amount=group_admin_amount,
+            platform_fee=Decimal('0'),
+            amount=group_admin_amount,
+            currency=CURRENCY,
+            method='stripe',
+            status='pending',
+        )
+        db.session.add(group_payout)
+    else:
+        referrer_net = net
+        platform_share = fee
     sharer_id = resolve_chain_sharer(match)
     if sharer_id:
-        referrer_amount, sharer_amount = compute_chain_split(net)
+        referrer_amount, sharer_amount = compute_chain_split(referrer_net)
         chain_payout = Payout(
             match_id=match.id,
             referrer_id=sharer_id,
@@ -584,30 +663,14 @@ def _find_or_create_payouts(match):
         )
         db.session.add(chain_payout)
     else:
-        referrer_amount = net
-    group_admin = _resolve_group_admin(match)
-    if group_admin is not None:
-        group_admin_id, group_admin_amount = group_admin
-        group_payout = Payout(
-            match_id=match.id,
-            referrer_id=group_admin_id,
-            bounty_id=match.bounty_id,
-            kind='group_admin',
-            gross_amount=group_admin_amount,
-            platform_fee=Decimal('0'),
-            amount=group_admin_amount,
-            currency=CURRENCY,
-            method='stripe',
-            status='pending',
-        )
-        db.session.add(group_payout)
+        referrer_amount = referrer_net
     referrer_payout = Payout(
         match_id=match.id,
         referrer_id=match.hunter_id,
         bounty_id=match.bounty_id,
         kind='referral',
         gross_amount=gross,
-        platform_fee=fee,
+        platform_fee=platform_share,
         amount=referrer_amount,
         currency=CURRENCY,
         method='stripe',
@@ -645,9 +708,11 @@ def _find_or_create_payouts(match):
         chain_payout = Payout.query.filter_by(
             match_id=match.id, kind='chain_share'
         ).first()
-        group_payout = Payout.query.filter_by(
-            match_id=match.id, kind='group_admin'
-        ).first()
+        group_payout = None
+        if getattr(match.bounty, 'group_id', None):
+            group_payout = Payout.query.filter_by(
+                match_id=match.id, kind='group_admin'
+            ).first()
         if referrer_payout is None:
             # The flush failed for some other reason than a race
             # (no winner exists) — hiding that would return
@@ -663,7 +728,8 @@ def release_escrow(match):
     recipient's Connect account — the referrer's share, the
     sharer's cut when the referral came through a share (M4 chains),
     and the group admin's 15% when the hire's need is
-    group-attributed (gap 2). Returns (ok, message). Idempotent — safe to call twice; a retry
+    group-attributed (gap 2, of the post-fee remainder — see
+    _find_or_create_payouts). Returns (ok, message). Idempotent — safe to call twice; a retry
     after a failed transfer never re-captures (``captured_at`` guards
     it) and never re-transfers a payout that already went out (each
     transfer carries an idempotency key derived from the payout id,
