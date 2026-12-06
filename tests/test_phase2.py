@@ -93,7 +93,7 @@ class TestPWA:
         assert r.status_code == 200
         assert r.content_type.startswith('application/javascript')
         body = r.data.decode()
-        assert 'p2m-v11' in body
+        assert 'p2m-v12' in body
         assert '/offline' in body
         # Auth/API/POSTs are network-only, never cached.
         assert '/auth/' in body
@@ -320,20 +320,20 @@ class TestI18n:
         """2026-11-28: the mobile menu's language dropdown lived inside
         the logged-in block, so a logged-out visitor on a phone had no
         way to change the language. The switcher must render for
-        anonymous users too — once in the desktop cluster and once in
-        the collapsed mobile menu."""
+        anonymous users too — once in the desktop cluster, once in the
+        mobile header pill (2026-12-06), and once in the drawer menu."""
         r = client.get('/')
         assert r.status_code == 200
-        assert r.data.decode().count('/set-language/fr') == 2
+        assert r.data.decode().count('/set-language/fr') == 3
 
     def test_language_switcher_not_duplicated_when_logged_in(
             self, client, sample_user, login_as):
-        """The mobile switcher is one copy for everyone — a logged-in
-        user must not see it twice."""
+        """Each switcher is one copy per surface for everyone — a
+        logged-in user must not see any of them twice."""
         login_as(client, sample_user.email)
         r = client.get('/')
         assert r.status_code == 200
-        assert r.data.decode().count('/set-language/fr') == 2
+        assert r.data.decode().count('/set-language/fr') == 3
 
     def test_switcher_persists_to_profile_when_logged_in(
             self, app, client, logged_in_user, sample_user):

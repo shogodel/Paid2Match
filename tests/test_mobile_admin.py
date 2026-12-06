@@ -147,7 +147,7 @@ class TestAdminMobileCss:
     def test_service_worker_cache_bumped(self, client):
         r = client.get('/sw.js')
         assert r.status_code == 200
-        assert 'p2m-v11' in r.data.decode()
+        assert 'p2m-v12' in r.data.decode()
 
 
 class TestAdminLinkInMobileMenu:
@@ -193,6 +193,59 @@ class TestMobileDrawerMenu:
         body = r.data.decode()
         assert 'id="mobileDrawer"' in body
         assert '/admin' not in body
+
+
+class TestMobileLanguageSwitch:
+    """2026-12-06: slick language pill in the mobile header, beside the
+    theme toggle — globe + current locale code + chevron, dropdown with
+    all three languages. The drawer Language group stays as the second
+    way in; the desktop globe is untouched."""
+
+    def test_mobile_header_has_language_pill(self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert 'lang-switch-btn' in body
+        assert 'lang-switch-menu' in body
+        assert 'dropdown d-lg-none' in body
+
+    def test_mobile_pill_shows_current_locale_code(self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert '<span class="lang-code">EN</span>' in body
+
+    def test_mobile_pill_lists_all_three_languages(self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        # Mobile pill + desktop globe + drawer group = 3 copies each.
+        assert body.count('/set-language/en') == 3
+        assert body.count('/set-language/fr') == 3
+        assert body.count('/set-language/es') == 3
+        for name in ('English', 'Français', 'Español'):
+            assert name in body
+
+    def test_mobile_pill_marks_active_locale(self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert 'lang-check' in body
+
+    def test_desktop_globe_and_drawer_language_unchanged(self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert 'nav-item dropdown d-none d-lg-block' in body
+        assert 'id="drawerLanguage"' in body
+
+    def test_language_pill_css_exists(self, app):
+        css_path = os.path.join(app.static_folder, 'css', 'main.css')
+        with open(css_path) as f:
+            css = f.read()
+        assert '.lang-switch-btn' in css
+        assert '.lang-switch-menu .lang-chip' in css
+        assert 'min-height: 44px' in css
 
 
 class TestLongUnbrokenTextWraps:
