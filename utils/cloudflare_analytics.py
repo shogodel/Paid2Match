@@ -13,8 +13,20 @@ Notes from live verification (2026-12-05):
 - Top pages dimension is ``requestPath`` (``pathname`` and
   ``page`` are unknown fields). Rows come back unordered and
   days with no traffic are absent — both are fixed here.
+
+Resilience (2026-12-05 audit fixes):
+- The 4 window queries + the top-pages query run in parallel
+  (ThreadPoolExecutor, 5s timeout each) — a cold cache costs
+  one slow call, not five in a row.
+- A top-pages failure only empties the top-pages list; the
+  totals and daily breakdown still return.
+- A total failure is remembered for 5 minutes so a Cloudflare
+  outage does not make every dashboard load retry all 5 calls;
+  ``clear_analytics_cache()`` (the Refresh button) clears the
+  marker so a manual refresh always retries.
 """
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 import requests
@@ -27,9 +39,10 @@ ACCOUNT_TAG = os.getenv(
 SITE_TAG = os.getenv(
     "CLOUDFLARE_SITE_TAG", "95eafc4fe8bd4d989cd98b1187dad3e9")
 CACHE_TTL_SECONDS = 3600
+FAILURE_TTL_SECONDS = 300
 TOP_PAGES_LIMIT = 10
 
-_CACHE = {"data": None, "fetched_at": None}
+_CACHE = {"data": None, "fetched_at": None, "failed_at": None}
 
 
 def _build_query(start, end, dimension):
@@ -52,7 +65,7 @@ def _post_graphql(token, query):
             "Authorization": "Bearer " + token,
             "Content-Type": "application/json",
         },
-        timeout=10,
+        timeout=5,
     )
     resp.raise_for_status()
     payload = resp.json()
@@ -82,10 +95,14 @@ def _daily_rows(token, days_ago):
     groups = _post_graphql(token, _build_query(start, end, "date"))
     rows = []
     for g in groups:
-        dims = g.get("dimensions") or {}
+        if not isinstance(g, dict):
+            continue
+        dims = g.get("dimensions")
+        if not isinstance(dims, dict):
+            continue
         try:
             day = date.fromisoformat(dims.get("date", ""))
-        except ValueError:
+        except (ValueError, TypeError):
             continue
         rows.append({
             "date": day,
@@ -102,7 +119,11 @@ def _top_pages(token):
         token, _build_query(start, end, "requestPath"))
     pages = []
     for g in groups:
-        dims = g.get("dimensions") or {}
+        if not isinstance(g, dict):
+            continue
+        dims = g.get("dimensions")
+        if not isinstance(dims, dict):
+            continue
         path = dims.get("requestPath")
         if path is None:
             continue
@@ -112,9 +133,11 @@ def _top_pages(token):
 
 
 def clear_analytics_cache():
-    """Drop the cached analytics (used by the manual refresh)."""
+    """Drop the cached analytics and the failure marker (used by
+    the manual refresh, so it always retries immediately)."""
     _CACHE["data"] = None
     _CACHE["fetched_at"] = None
+    _CACHE["failed_at"] = None
 
 
 def get_analytics(force_refresh=False):
@@ -129,16 +152,30 @@ def get_analytics(force_refresh=False):
         age = (now - _CACHE["fetched_at"]).total_seconds()
         if age < CACHE_TTL_SECONDS:
             return _CACHE["data"]
+    if not force_refresh and _CACHE["failed_at"] is not None:
+        age = (now - _CACHE["failed_at"]).total_seconds()
+        if age < FAILURE_TTL_SECONDS:
+            return None
 
     token = current_app.config.get("CLOUDFLARE_ANALYTICS_TOKEN")
     if not token:
         return None
 
     try:
-        windows = [_daily_rows(token, n) for n in range(4)]
-        top_pages = _top_pages(token)
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            window_futures = [pool.submit(_daily_rows, token, n)
+                              for n in range(4)]
+            top_future = pool.submit(_top_pages, token)
+            windows = [f.result() for f in window_futures]
+        try:
+            top_pages = top_future.result()
+        except Exception as exc:  # noqa: BLE001 - top pages are optional
+            current_app.logger.warning(
+                "Cloudflare analytics top pages unavailable: %s", exc)
+            top_pages = []
     except Exception as exc:  # noqa: BLE001 - any failure hides the panel
         current_app.logger.warning("Cloudflare analytics unavailable: %s", exc)
+        _CACHE["failed_at"] = now
         return None
 
     today = now.date()
@@ -163,4 +200,5 @@ def get_analytics(force_refresh=False):
     }
     _CACHE["data"] = data
     _CACHE["fetched_at"] = now
+    _CACHE["failed_at"] = None
     return data
