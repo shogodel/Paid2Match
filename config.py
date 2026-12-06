@@ -147,7 +147,14 @@ class Config:
         'FACEBOOK_LOGIN_ENABLED', 'false').lower() in ('1', 'true', 'yes')
     
     MAPBOX_ACCESS_TOKEN = os.getenv('MAPBOX_ACCESS_TOKEN')
-    
+
+    # Cloudflare Web Analytics (admin dashboard traffic panel).
+    # Read-only API token ("Account Analytics: Read") created in the
+    # Cloudflare dashboard under paid2match@gmail.com. From the
+    # environment only — never hardcoded, never in the DB. When
+    # unset, the admin panel shows "Analytics not available".
+    CLOUDFLARE_ANALYTICS_TOKEN = os.getenv('CLOUDFLARE_ANALYTICS_TOKEN')
+
     # Admin settings
     ADMIN_API_KEY = os.getenv('ADMIN_API_KEY')
     ADMIN_TOKEN_EXPIRY = 3600  # 1 hour

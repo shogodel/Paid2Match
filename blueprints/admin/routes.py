@@ -28,6 +28,7 @@ from models.audit_log import AuditLog
 from models.verification import VerificationRequest
 from models import utc_now
 from utils.bumps import run_recurring_bumps
+from utils.cloudflare_analytics import clear_analytics_cache, get_analytics
 from utils.linked_accounts import mark_verified
 from utils.moderation import (
     DEFAULT_POST_LIMIT_MEMBER,
@@ -192,7 +193,18 @@ def dashboard():
                         stats=stats,
                         recent_users=recent_users,
                         recent_bounties=recent_bounties,
-                        daily_stats=daily_stats)
+                        daily_stats=daily_stats,
+                        analytics=get_analytics())
+
+
+@admin_bp.route('/analytics/refresh', methods=['POST'])
+@admin_required
+def refresh_analytics():
+    """POST /admin/analytics/refresh — bypass the 1-hour cache and
+    re-fetch Cloudflare Web Analytics, then back to the dashboard."""
+    clear_analytics_cache()
+    get_analytics()
+    return redirect(url_for('admin.dashboard'))
 
 
 @admin_bp.route('/users')

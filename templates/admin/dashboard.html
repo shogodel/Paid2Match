@@ -59,6 +59,69 @@
         </div>
     </div>
 
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>{{ _('Website Traffic') }}</strong>
+                    <form method="post" action="{{ url_for('admin.refresh_analytics') }}" class="mb-0">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">{{ _('Refresh') }}</button>
+                    </form>
+                </div>
+                {% if analytics %}
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6 col-md-3">
+                            <div class="fs-4 fw-bold">{{ analytics.visits_7d }}</div>
+                            <small class="text-muted">{{ _('Visits, last 7 days') }}</small>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fs-4 fw-bold">{{ analytics.pageviews_7d }}</div>
+                            <small class="text-muted">{{ _('Page views, last 7 days') }}</small>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fs-4 fw-bold">{{ analytics.visits_28d }}</div>
+                            <small class="text-muted">{{ _('Visits, last 28 days') }}</small>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="fs-4 fw-bold">{{ analytics.pageviews_28d }}</div>
+                            <small class="text-muted">{{ _('Page views, last 28 days') }}</small>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>{{ _('Daily traffic') }}</h6>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Visits') }}</th><th>{{ _('Page views') }}</th></tr></thead>
+                                <tbody>
+                                {% for day in analytics.daily %}
+                                    <tr><td>{{ day.date }}</td><td>{{ day.visits }}</td><td>{{ day.pageviews }}</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>{{ _('Top pages') }}</h6>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>{{ _('Page') }}</th><th>{{ _('Views') }}</th></tr></thead>
+                                <tbody>
+                                {% for page in analytics.top_pages %}
+                                    <tr><td><small>{{ page.path }}</small></td><td>{{ page.views }}</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ _('Source: Cloudflare Web Analytics.') }}</small>
+                </div>
+                {% else %}
+                <div class="card-body text-muted">{{ _('Analytics not available.') }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
     <div class="row g-4">
         <div class="col-lg-6">
             <div class="card">

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Paid2Match\n"
 "Report-Msgid-Bugs-To: support@paid2match.com\n"
-"POT-Creation-Date: 2026-12-05 16:10+0000\n"
+"POT-Creation-Date: 2026-12-06 02:06+0000\n"
 "PO-Revision-Date: 2024-04-24 12:00+0000\n"
 "Last-Translator: \n"
 "Language: fr_CA\n"
@@ -1731,6 +1731,69 @@ msgstr "Vérifiez votre connexion, puis réessayez."
 #: templates/offline.html:18
 msgid "Try again"
 msgstr "Réessayer"
+
+#: templates/admin/dashboard.html:66
+msgid "Website Traffic"
+msgstr "Trafic du site"
+
+#: templates/admin/dashboard.html:69
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: templates/admin/dashboard.html:77
+msgid "Visits, last 7 days"
+msgstr "Visites, 7 derniers jours"
+
+#: templates/admin/dashboard.html:81
+msgid "Page views, last 7 days"
+msgstr "Pages vues, 7 derniers jours"
+
+#: templates/admin/dashboard.html:85
+msgid "Visits, last 28 days"
+msgstr "Visites, 28 derniers jours"
+
+#: templates/admin/dashboard.html:89
+msgid "Page views, last 28 days"
+msgstr "Pages vues, 28 derniers jours"
+
+#: templates/admin/dashboard.html:94
+msgid "Daily traffic"
+msgstr "Trafic quotidien"
+
+#: templates/admin/dashboard.html:96 templates/payments/payouts.html:109
+msgid "Date"
+msgstr "Date"
+
+#: templates/admin/dashboard.html:96
+msgid "Visits"
+msgstr "Visites"
+
+#: templates/admin/dashboard.html:96
+msgid "Page views"
+msgstr "Pages vues"
+
+#: templates/admin/dashboard.html:105
+msgid "Top pages"
+msgstr "Pages les plus vues"
+
+#: templates/admin/dashboard.html:107 templates/social/feed.html:113
+#: templates/social/saved.html:33 templates/social/space_detail.html:85
+msgid "Page"
+msgstr "Page"
+
+#: templates/admin/dashboard.html:107 templates/social/analytics.html:84
+#: templates/social/analytics.html:113 templates/social/analytics.html:221
+#: templates/social/bump.html:100
+msgid "Views"
+msgstr "Vues"
+
+#: templates/admin/dashboard.html:116
+msgid "Source: Cloudflare Web Analytics."
+msgstr "Source : Cloudflare Web Analytics."
+
+#: templates/admin/dashboard.html:119
+msgid "Analytics not available."
+msgstr "Statistiques indisponibles."
 
 #: templates/auth/delete_account.html:3 templates/auth/delete_account.html:11
 #: templates/auth/settings.html:49 tests/test_phase2.py:243
@@ -4197,10 +4260,6 @@ msgstr "Méthode"
 msgid "Status"
 msgstr "Statut"
 
-#: templates/payments/payouts.html:109
-msgid "Date"
-msgstr "Date"
-
 #: templates/payments/payouts.html:123
 msgid "Your cut for a share that led to a hire"
 msgstr "Votre part pour un partage qui a mené à une embauche"
@@ -5597,11 +5656,6 @@ msgid "shares"
 msgstr "partages"
 
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
-#: templates/social/analytics.html:221 templates/social/bump.html:100
-msgid "Views"
-msgstr "Vues"
-
-#: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/bump.html:100 templates/social/notifications.html:25
 msgid "Likes"
 msgstr "J’aime"
@@ -5962,11 +6016,6 @@ msgid "Nothing to discover yet — check back once people start posting."
 msgstr ""
 "Rien à découvrir pour l’instant — revenez quand les gens commenceront à "
 "publier."
-
-#: templates/social/feed.html:113 templates/social/saved.html:33
-#: templates/social/space_detail.html:85
-msgid "Page"
-msgstr "Page"
 
 #: templates/social/feed.html:113 templates/social/saved.html:33
 #: templates/social/space_detail.html:85
