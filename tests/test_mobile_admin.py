@@ -7,6 +7,7 @@ The admin section nav is mobile-only (d-lg-none) so desktop is
 unchanged.
 """
 import os
+import re
 
 
 class TestAdminMobileTables:
@@ -147,7 +148,7 @@ class TestAdminMobileCss:
     def test_service_worker_cache_bumped(self, client):
         r = client.get('/sw.js')
         assert r.status_code == 200
-        assert 'p2m-v12' in r.data.decode()
+        assert 'p2m-v13' in r.data.decode()
 
 
 class TestAdminLinkInMobileMenu:
@@ -197,7 +198,7 @@ class TestMobileDrawerMenu:
 
 class TestMobileLanguageSwitch:
     """2026-12-06: slick language pill in the mobile header, beside the
-    theme toggle — globe + current locale code + chevron, dropdown with
+    theme toggle — globe + current locale code, dropdown with
     all three languages. The drawer Language group stays as the second
     way in; the desktop globe is untouched."""
 
@@ -214,6 +215,13 @@ class TestMobileLanguageSwitch:
         assert r.status_code == 200
         body = r.data.decode()
         assert '<span class="lang-code">EN</span>' in body
+        # The code must track the locale, not just render EN once.
+        client.get('/set-language/fr')
+        body = client.get('/').data.decode()
+        assert '<span class="lang-code">FR</span>' in body
+        client.get('/set-language/es')
+        body = client.get('/').data.decode()
+        assert '<span class="lang-code">ES</span>' in body
 
     def test_mobile_pill_lists_all_three_languages(self, client):
         r = client.get('/')
@@ -227,10 +235,26 @@ class TestMobileLanguageSwitch:
             assert name in body
 
     def test_mobile_pill_marks_active_locale(self, client):
+        # The check must sit on the FR row of the PILL menu: a bare
+        # 'lang-check' in body would also pass if it sat on the wrong
+        # row, and the desktop globe + drawer rows carry checks too.
+        client.get('/set-language/fr')
         r = client.get('/')
         assert r.status_code == 200
         body = r.data.decode()
-        assert 'lang-check' in body
+        assert '<span class="lang-code">FR</span>' in body
+        menu = re.search(
+            r'<ul class="dropdown-menu dropdown-menu-end lang-switch-menu">(.*?)</ul>',
+            body, re.S).group(1)
+        fr_row = re.search(
+            r'<a[^>]*href="/set-language/fr"[^>]*>(.*?)</a>',
+            menu, re.S).group(1)
+        assert 'lang-check' in fr_row
+        assert 'Français' in fr_row
+        en_row = re.search(
+            r'<a[^>]*href="/set-language/en"[^>]*>(.*?)</a>',
+            menu, re.S).group(1)
+        assert 'lang-check' not in en_row
 
     def test_desktop_globe_and_drawer_language_unchanged(self, client):
         r = client.get('/')
@@ -245,7 +269,12 @@ class TestMobileLanguageSwitch:
             css = f.read()
         assert '.lang-switch-btn' in css
         assert '.lang-switch-menu .lang-chip' in css
-        assert 'min-height: 44px' in css
+        # Scope the touch-target assertion to the pill's own rule block:
+        # 'min-height: 44px' also exists on .nav-icon-btn, so a bare
+        # substring check would pass if the pill rule were deleted.
+        pill_block = re.search(
+            r'\.lang-switch-btn\s*\{(.*?)\}', css, re.S).group(1)
+        assert 'min-height: 44px' in pill_block
 
 
 class TestLongUnbrokenTextWraps:

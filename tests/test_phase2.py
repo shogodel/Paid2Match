@@ -93,7 +93,7 @@ class TestPWA:
         assert r.status_code == 200
         assert r.content_type.startswith('application/javascript')
         body = r.data.decode()
-        assert 'p2m-v12' in body
+        assert 'p2m-v13' in body
         assert '/offline' in body
         # Auth/API/POSTs are network-only, never cached.
         assert '/auth/' in body

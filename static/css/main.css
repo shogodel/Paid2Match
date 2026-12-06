@@ -729,9 +729,8 @@ input[type="password"]::placeholder {
 
     .lang-switch-btn .lucide-icon { flex: none; color: var(--p2m-text-secondary); }
     .lang-switch-btn .lang-code { color: var(--p2m-text); }
-    .lang-switch-btn .lang-chevron { display: none; }
 
-    .navbar-p2m .dropdown-menu.lang-switch-menu { min-width: 180px; }
+    .navbar-p2m .dropdown-menu.lang-switch-menu { min-width: 180px; left: auto; right: 0; }
 
     /* Code chip in each menu row: muted until active, gold-accented
        on the active locale. The check is gold; the active row itself

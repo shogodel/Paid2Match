@@ -83,7 +83,6 @@
                 <button type="button" class="lang-switch-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ _('Language') }}" title="{{ _('Language') }}">
                     {{ icon('globe', 16) }}
                     <span class="lang-code">{{ current_locale|upper }}</span>
-                    <span class="lang-chevron">{{ icon('chevron-down', 14) }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end lang-switch-menu">
                     <li><a class="dropdown-item {{ 'active' if current_locale == 'en' }}" href="{{ url_for('set_language', lang='en') }}"><span class="lang-chip">EN</span> English{% if current_locale == 'en' %} <span class="lang-check ms-auto">{{ icon('check', 16) }}</span>{% endif %}</a></li>
@@ -93,8 +92,9 @@
             </div>
 
             <!-- The hamburger opens the slide-in drawer (main.js).
-                 Its collapse attributes stay as a no-JS fallback:
-                 without JS the old collapse still opens. -->
+                 The collapse attributes need Bootstrap's JS to do
+                 anything: with JS disabled the hamburger does nothing
+                 and there is no no-JS menu fallback. -->
             <button class="navbar-toggler d-lg-none" type="button" id="drawerToggle" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="mobileDrawer" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
