@@ -8,6 +8,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     initTheme();
+    initDrawer();
     initServiceWorker();
     initClamps(document);
     initComposer();
@@ -92,6 +93,70 @@ function initTheme() {
     window.matchMedia('(prefers-color-scheme: dark)')
         .addEventListener('change', function () {
             if (storedTheme() === 'system') applyTheme('system');
+        });
+}
+
+// ---------------------------------------------------------------- mobile drawer menu
+
+function initDrawer() {
+    // Facebook-style slide-in menu (<=991px). The hamburger keeps
+    // its Bootstrap collapse attributes in the markup as a no-JS
+    // fallback; once this runs, the drawer owns the button.
+    var drawer = document.getElementById('mobileDrawer');
+    var backdrop = document.getElementById('drawerBackdrop');
+    var toggle = document.getElementById('drawerToggle');
+    var closeBtn = document.getElementById('drawerClose');
+    if (!drawer || !backdrop || !toggle || !closeBtn) return;
+
+    toggle.removeAttribute('data-bs-toggle');
+    toggle.removeAttribute('data-bs-target');
+
+    var close = function () {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+        document.body.classList.remove('drawer-open');
+        // html carries overflow-x: clip (wrapping fix), which stops
+        // body's overflow from reaching the viewport — lock the root
+        // too, or the page still scrolls behind the drawer.
+        document.documentElement.style.overflow = '';
+        drawer.setAttribute('aria-hidden', 'true');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+    };
+    var open = function () {
+        drawer.classList.add('open');
+        backdrop.classList.add('open');
+        document.body.classList.add('drawer-open');
+        document.documentElement.style.overflow = 'hidden';
+        drawer.setAttribute('aria-hidden', 'false');
+        toggle.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
+    };
+
+    toggle.addEventListener('click', function () {
+        if (drawer.classList.contains('open')) close(); else open();
+    });
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+            close();
+        }
+    });
+    // A tap on a real link navigates away — close first so a
+    // back-navigation never lands on an open drawer. Group toggles
+    // (Bootstrap collapse) and buttons (theme) keep it open.
+    drawer.addEventListener('click', function (e) {
+        var link = e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        if (link.hasAttribute('data-bs-toggle')) return;
+        if (link.getAttribute('href').charAt(0) === '#') return;
+        close();
+    });
+    // A wide viewport has no drawer — never leave it open across one.
+    window.matchMedia('(min-width: 992px)').addEventListener(
+        'change', function (e) {
+            if (e.matches && drawer.classList.contains('open')) close();
         });
 }
 

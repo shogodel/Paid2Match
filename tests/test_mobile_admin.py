@@ -147,7 +147,7 @@ class TestAdminMobileCss:
     def test_service_worker_cache_bumped(self, client):
         r = client.get('/sw.js')
         assert r.status_code == 200
-        assert 'p2m-v10' in r.data.decode()
+        assert 'p2m-v11' in r.data.decode()
 
 
 class TestAdminLinkInMobileMenu:
@@ -168,6 +168,31 @@ class TestAdminLinkInMobileMenu:
         r = logged_in_user.get('/')
         assert r.status_code == 200
         assert '/admin' not in r.data.decode()
+
+
+class TestMobileDrawerMenu:
+    """2026-12-05: the hamburger collapse grew to 1,123 px on a phone
+    with its bottom items unreachable. The slide-in drawer replaces
+    it below 992px: profile on top, overflow-only sections, own
+    scroll. The old collapse is desktop nav only now."""
+
+    def test_drawer_renders_for_admin(self, logged_in_admin):
+        r = logged_in_admin.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert 'id="mobileDrawer"' in body
+        assert 'id="drawerToggle"' in body
+        assert 'id="drawerBackdrop"' in body
+        assert 'id="drawerOpportunities"' in body
+        assert 'id="drawerLanguage"' in body
+
+    def test_drawer_renders_without_admin_link_for_logged_out(
+            self, client):
+        r = client.get('/')
+        assert r.status_code == 200
+        body = r.data.decode()
+        assert 'id="mobileDrawer"' in body
+        assert '/admin' not in body
 
 
 class TestLongUnbrokenTextWraps:

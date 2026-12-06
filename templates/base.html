@@ -75,7 +75,10 @@
                 <span class="theme-icon-sun">{{ icon('sun', 20) }}</span>
             </button>
 
-            <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <!-- The hamburger opens the slide-in drawer (main.js).
+                 Its collapse attributes stay as a no-JS fallback:
+                 without JS the old collapse still opens. -->
+            <button class="navbar-toggler d-lg-none" type="button" id="drawerToggle" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="mobileDrawer" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -110,76 +113,14 @@
                             <li><a class="dropdown-item" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a></li>
                         </ul>
                     </li>
-                    {% if current_user.is_authenticated %}
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('social.search') }}">
-                            {{ icon('search', 18) }} {{ _('Search') }}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('social.notifications') }}">
-                            {{ icon('bell', 18) }} {{ _('Notifications') }}
-                            {% if unread_notifications %}<span class="badge bg-primary ms-1">{{ unread_notifications if unread_notifications <= 99 else '99+' }}</span>{% endif %}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('messages.inbox') }}">
-                            {{ icon('message-circle', 18) }} {{ _('Messages') }}
-                            {% if unread_messages %}<span class="badge bg-primary ms-1">{{ unread_messages if unread_messages <= 99 else '99+' }}</span>{% endif %}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('profile.view') }}">
-                            {{ icon('user', 18) }} {{ _('Profile') }}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('social.saved') }}">
-                            {{ icon('bookmark', 18) }} {{ _('Saved') }}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('social.spaces') }}">
-                            {{ icon('layers', 18) }} {{ _('Spaces') }}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('referrals.mine') }}">
-                            {{ icon('handshake', 18) }} {{ _('My Referrals') }}
-                        </a>
-                    </li>
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('staked_vouches.mine') }}">
-                            {{ icon('dollar-sign', 18) }} {{ _('My Stakes') }}
-                        </a>
-                    </li>
-                    {% if current_user.role == 'admin' %}
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
-                            {{ icon('settings', 18) }} {{ _('Admin') }}
-                        </a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item d-lg-none">
-                        <a class="nav-link" href="{{ url_for('auth.logout') }}">
-                            {{ icon('log-out', 18) }} {{ _('Logout') }}
-                        </a>
-                    </li>
-                    {% endif %}
-                    {# Language switcher — outside the login gate: a
-                       logged-out visitor on a phone has no other way
-                       to change the language (the desktop globe is
-                       hidden below lg). One copy only, for everyone. #}
-                    <li class="nav-item dropdown d-lg-none">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ icon('globe', 18) }} {{ _('Language') }}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item {{ 'active' if current_locale == 'en' }}" href="{{ url_for('set_language', lang='en') }}">English{% if current_locale == 'en' %} {{ icon('check', 16) }}{% endif %}</a></li>
-                            <li><a class="dropdown-item {{ 'active' if current_locale == 'fr' }}" href="{{ url_for('set_language', lang='fr') }}">Français{% if current_locale == 'fr' %} {{ icon('check', 16) }}{% endif %}</a></li>
-                            <li><a class="dropdown-item {{ 'active' if current_locale == 'es' }}" href="{{ url_for('set_language', lang='es') }}">Español{% if current_locale == 'es' %} {{ icon('check', 16) }}{% endif %}</a></li>
-                        </ul>
-                    </li>
+                    {# The old d-lg-none rows lived here (Search,
+                       Notifications, Messages, Profile, Saved, a
+                       second Spaces, My Referrals, My Stakes, Admin,
+                       Logout, Language). They moved to the slide-in
+                       drawer below: the collapsed menu grew to
+                       1,123 px on a phone and its bottom items could
+                       not be reached (diagnosis 2026-12-05). The
+                       collapse now holds desktop nav only. #}
                 </ul>
 
                 {# Phase 3: nav-centre search (desktop) — one box for
@@ -311,6 +252,139 @@
             </div>
         </div>
     </nav>
+
+    {# Mobile drawer menu (<=991px): Facebook-style slide-in, profile
+       on top, grouped overflow-only sections, its own scroll.
+       Replaces the hamburger collapse, which grew to 1,123 px on a
+       phone with its bottom items unreachable (diagnosis 2026-12-05).
+       The bottom tab bar is the primary mobile nav below 768px, so
+       the drawer holds only what the tab bar does not — except
+       768-991px, where there is no tab bar and the primary links
+       show too (drawer-primary). Desktop (>=992px) never sees it. #}
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Toggle navigation" aria-hidden="true">
+        <div class="drawer-head">
+            <a class="drawer-brand" href="{{ url_for('index') }}">
+                {{ logo_mark(32, 'nav') }}
+                <span class="brand-wordmark">paid<span class="brand-2">2</span>match</span>
+            </a>
+            <button type="button" class="btn-close drawer-close" id="drawerClose" aria-label="Toggle navigation"></button>
+        </div>
+        <div class="drawer-body">
+            {% if current_user.is_authenticated %}
+            <a class="drawer-profile" href="{{ url_for('profile.view') }}">
+                {% if my_profile and my_profile.avatar_url %}
+                <img src="{{ my_profile.avatar_url }}" alt="" class="drawer-avatar">
+                {% else %}
+                <span class="drawer-avatar avatar-placeholder avatar-tone-{{ current_user.id|avatar_tone }}" aria-hidden="true">{{ (current_user.full_name or 'P')[0] | upper }}</span>
+                {% endif %}
+                <span class="drawer-profile-text">
+                    <span class="drawer-profile-name">{{ current_user.full_name }}</span>
+                    <span class="drawer-profile-sub">{{ _('Profile') }}</span>
+                </span>
+            </a>
+            {% else %}
+            <a class="btn btn-primary drawer-login" href="{{ url_for('auth.login') }}">{{ _('Login') }}</a>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+            <div class="drawer-section drawer-primary">
+                <a class="nav-link {{ 'active' if request.endpoint == 'social.feed' and request.args.get('tab', 'following') == 'following' }}" href="{{ url_for('social.feed') }}">
+                    {{ icon('house', 18) }} {{ _('Feed') }}
+                </a>
+                <a class="nav-link {{ 'active' if request.endpoint == 'social.people' }}" href="{{ url_for('social.people') }}">
+                    {{ icon('users', 18) }} {{ _('People') }}
+                </a>
+                <a class="nav-link {{ 'active' if request.endpoint in ('social.spaces', 'social.space_detail') }}" href="{{ url_for('social.spaces') }}">
+                    {{ icon('layers', 18) }} {{ _('Spaces') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('social.search') }}">
+                    {{ icon('search', 18) }} {{ _('Search') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('social.notifications') }}">
+                    {{ icon('bell', 18) }} {{ _('Notifications') }}
+                    {% if unread_notifications %}<span class="badge bg-primary ms-1">{{ unread_notifications if unread_notifications <= 99 else '99+' }}</span>{% endif %}
+                </a>
+                <a class="nav-link" href="{{ url_for('messages.inbox') }}">
+                    {{ icon('message-circle', 18) }} {{ _('Messages') }}
+                    {% if unread_messages %}<span class="badge bg-primary ms-1">{{ unread_messages if unread_messages <= 99 else '99+' }}</span>{% endif %}
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="drawer-section">
+                <a class="nav-link drawer-group-toggle" data-bs-toggle="collapse" href="#drawerOpportunities" role="button" aria-expanded="false" aria-controls="drawerOpportunities">
+                    {{ icon('briefcase', 18) }} {{ _('Opportunities') }}
+                    <span class="drawer-chevron ms-auto">{{ icon('chevron-down', 16) }}</span>
+                </a>
+                <div class="collapse drawer-submenu" id="drawerOpportunities">
+                    <a class="nav-link drawer-sublink" href="{{ url_for('bounties.board') }}">{{ _('All Opportunities') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('bounties.recruitment_board') }}">{{ _('Recruitment') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('bounties.services_board') }}">{{ _('Services') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('social.pledges') }}">{{ _('Human-reviewed hiring pledge') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="drawer-section">
+                <a class="nav-link" href="{{ url_for('referrals.mine') }}">
+                    {{ icon('handshake', 18) }} {{ _('My Referrals') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('staked_vouches.mine') }}">
+                    {{ icon('dollar-sign', 18) }} {{ _('My Stakes') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('payments.payout_dashboard') }}">
+                    {{ icon('wallet', 16) }} {{ _('Payouts') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('social.saved') }}">
+                    {{ icon('bookmark', 18) }} {{ _('Saved') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('social.analytics') }}">
+                    {{ icon('chart-line', 16) }} {{ _('Analytics') }}
+                </a>
+                <a class="nav-link" href="{{ url_for('payments.pro_page') }}">
+                    {{ icon('star', 16) }} {{ _('Pro') }}
+                </a>
+                {% if current_user.role == 'admin' %}
+                <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                    {{ icon('settings', 18) }} {{ _('Admin') }}
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Language switcher — outside the login gate: a logged-out
+               visitor on a phone has no other way to change the
+               language (the desktop globe is hidden below lg). One
+               copy only, for everyone: desktop globe + this one. #}
+            <div class="drawer-section">
+                <a class="nav-link drawer-group-toggle" data-bs-toggle="collapse" href="#drawerLanguage" role="button" aria-expanded="false" aria-controls="drawerLanguage">
+                    {{ icon('globe', 18) }} {{ _('Language') }}
+                    <span class="drawer-chevron ms-auto">{{ icon('chevron-down', 16) }}</span>
+                </a>
+                <div class="collapse drawer-submenu" id="drawerLanguage">
+                    <a class="nav-link drawer-sublink {{ 'active' if current_locale == 'en' }}" href="{{ url_for('set_language', lang='en') }}">English{% if current_locale == 'en' %} {{ icon('check', 16) }}{% endif %}</a>
+                    <a class="nav-link drawer-sublink {{ 'active' if current_locale == 'fr' }}" href="{{ url_for('set_language', lang='fr') }}">Français{% if current_locale == 'fr' %} {{ icon('check', 16) }}{% endif %}</a>
+                    <a class="nav-link drawer-sublink {{ 'active' if current_locale == 'es' }}" href="{{ url_for('set_language', lang='es') }}">Español{% if current_locale == 'es' %} {{ icon('check', 16) }}{% endif %}</a>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="drawer-section">
+                <button type="button" class="nav-link drawer-theme theme-choice" data-theme="light">{{ icon('sun', 16) }} {{ _('Light') }} <span class="theme-check ms-auto" data-theme-check="light">{{ icon('check', 16) }}</span></button>
+                <button type="button" class="nav-link drawer-theme theme-choice" data-theme="dark">{{ icon('moon', 16) }} {{ _('Dark') }} <span class="theme-check ms-auto" data-theme-check="dark">{{ icon('check', 16) }}</span></button>
+                <button type="button" class="nav-link drawer-theme theme-choice" data-theme="system">{{ icon('refresh-cw', 16) }} {{ _('System') }} <span class="theme-check ms-auto" data-theme-check="system">{{ icon('check', 16) }}</span></button>
+            </div>
+
+            <div class="drawer-section drawer-logout">
+                <a class="nav-link" href="{{ url_for('auth.logout') }}">
+                    {{ icon('log-out', 18) }} {{ _('Logout') }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </aside>
 
     {# Mobile-only admin section nav (d-lg-none keeps desktop untouched):
        every admin section one tap away without the avatar menu. #}
