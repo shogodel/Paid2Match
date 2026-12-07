@@ -285,7 +285,6 @@ def _comment_json(comment):
 # ---------------------------------------------------------------- feed
 
 @social_bp.route('/feed')
-@login_required
 def feed():
     """GET /social/feed — user-chosen feeds (Bluesky model): Following
     (default, chronological, people you follow + you), Latest
@@ -294,13 +293,22 @@ def feed():
     pure recent-engagement velocity over the last 7 days — see
     get_trending_feed for how it differs from Top). ?flair= filters by
     post-type taxonomy (discussion / win / ask / need / available /
-    intro). No opaque algorithm: the picker is the feed choice."""
+    intro). No opaque algorithm: the picker is the feed choice.
+    Open front door: logged-out visitors read the Latest tab — the
+    whole network, newest first. Following / Top / Trending need an
+    account, so anonymous visitors are forced onto Latest; the
+    composer, the onboarding checklist and the follow suggestions
+    are hidden for them (the template guards on is_authenticated)."""
+    is_auth = current_user.is_authenticated
     tab = request.args.get('tab', 'following')
     flair = request.args.get('flair') or None
     if flair not in Post.FLAIR_TYPES:
         flair = None
     page = request.args.get('page', 1, type=int)
-    if tab == 'discover':
+    if not is_auth:
+        tab = 'latest'
+        result = get_latest_feed(None, page=page, flair=flair)
+    elif tab == 'discover':
         result = get_discover_feed(current_user.id, page=page, flair=flair)
     elif tab == 'latest':
         result = get_latest_feed(current_user.id, page=page, flair=flair)
@@ -315,9 +323,10 @@ def feed():
     # Phase 1: the in-feed composer needs a blank post form and the
     # user's open bounties (attach-opportunity picker); the rails need
     # top helpers; the cards need author profiles for avatars.
+    # Anonymous visitors have no bounties, suggestions or onboarding.
     my_bounties = Bounty.query.filter_by(
         poster_id=current_user.id, status='open'
-    ).order_by(desc(Bounty.created_at)).limit(10).all()
+    ).order_by(desc(Bounty.created_at)).limit(10).all() if is_auth else []
     # Audit 2026-11-25: the rail reads profile.user per helper —
     # eager-load the users (1 query, not 1 per helper).
     from sqlalchemy.orm import selectinload
@@ -326,16 +335,18 @@ def feed():
     ).filter(
         Profile.helped_count > 0
     ).order_by(desc(Profile.karma)).limit(3).all()
-    suggested = suggested_connections(current_user.id)
+    suggested = suggested_connections(current_user.id) if is_auth else []
     newest = max(
         (item['sort_key'] for item in result['items']),
         default=None,
     )
     # Phase 2 onboarding: the welcome checklist shows until all three
     # steps are done, or the user dismisses it for the session.
-    onboarding_steps = get_onboarding_steps(current_user)
+    # Anonymous visitors get no checklist.
+    onboarding_steps = get_onboarding_steps(current_user) if is_auth else []
     show_onboarding = (
-        any(not step['done'] for step in onboarding_steps)
+        is_auth
+        and any(not step['done'] for step in onboarding_steps)
         and not session.get('onboarding_dismissed')
     )
     return render_template(

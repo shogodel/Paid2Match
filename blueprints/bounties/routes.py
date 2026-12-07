@@ -1,9 +1,11 @@
 """Bounties routes for Paid2Match."""
+import json
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from flask import Blueprint, abort, render_template, request, redirect, url_for, flash, jsonify, current_app
+from flask import Blueprint, abort, render_template, request, redirect, url_for, flash, jsonify, current_app, session
+from flask_babel import gettext as _
 from flask_login import login_required, current_user
 from sqlalchemy import desc, or_
 from sqlalchemy.exc import IntegrityError
@@ -65,6 +67,84 @@ from utils.staged_rewards import (
 
 
 bounties_bp = Blueprint('bounties', __name__)
+
+
+#: Fields carried through the sign-in round-trip when an anonymous
+#: visitor drafts a need (draft-first posting). Plain strings only,
+#: so the draft fits in the signed-cookie session.
+_NEED_DRAFT_FIELDS = (
+    'title', 'bounty_type', 'category', 'bounty_direction',
+    'description', 'reward_amount', 'currency', 'location',
+    'deadline', 'skills', 'success_criteria',
+    'stage_submit_reward', 'stage_interview_reward', 'stage_hire_reward',
+)
+
+#: Cookie ceiling: Flask sessions live in a signed cookie (~4 KB
+#: total, shared with the login state), so a draft that serialises
+#: past this is trimmed before it is stored — the unbounded text
+#: fields only, and the user is told.
+_NEED_DRAFT_MAX_BYTES = 3200
+
+
+def _need_draft_from_form(form):
+    """Snapshot the submitted need form as plain strings for the
+    session. The raw (non-WTForms) extras — the free-need checkbox
+    and the payer radio — ride along too. Returns (draft, trimmed):
+    trimmed is True when the unbounded text fields had to be cut to
+    fit the cookie ceiling."""
+    draft = {}
+    for name in _NEED_DRAFT_FIELDS:
+        value = getattr(form, name).data
+        if value is None:
+            draft[name] = ''
+        elif hasattr(value, 'isoformat'):
+            draft[name] = value.isoformat()
+        else:
+            draft[name] = str(value)
+    draft['is_free'] = bool(request.form.get('is_free'))
+    draft['payer_type'] = request.form.get('payer_type', 'poster')
+    trimmed = False
+    if len(json.dumps(draft)) > _NEED_DRAFT_MAX_BYTES:
+        draft['success_criteria'] = ''
+        trimmed = True
+    if len(json.dumps(draft)) > _NEED_DRAFT_MAX_BYTES:
+        draft['description'] = draft.get('description', '')[:2000]
+        trimmed = True
+    if len(json.dumps(draft)) > _NEED_DRAFT_MAX_BYTES:
+        # Last resort: keep the small fields only — the title, type,
+        # direction, reward and location always survive.
+        draft['description'] = draft.get('description', '')[:500]
+        draft['skills'] = draft.get('skills', '')[:200]
+        trimmed = True
+    return draft, trimmed
+
+
+def _apply_need_draft(form, draft):
+    """Pre-fill a blank need form from a session draft. Returns
+    (is_free, payer_type) for the raw checkbox/radio, which WTForms
+    does not own."""
+    from datetime import date
+    from decimal import Decimal, InvalidOperation
+    for name, value in draft.items():
+        if name in ('is_free', 'payer_type') or value in ('', None):
+            continue
+        field = getattr(form, name, None)
+        if field is None:
+            continue
+        if name == 'deadline':
+            try:
+                field.data = date.fromisoformat(value)
+            except ValueError:
+                pass
+        elif name in ('reward_amount', 'stage_submit_reward',
+                      'stage_interview_reward', 'stage_hire_reward'):
+            try:
+                field.data = Decimal(value)
+            except InvalidOperation:
+                pass
+        else:
+            field.data = value
+    return bool(draft.get('is_free')), draft.get('payer_type', 'poster')
 
 
 @bounties_bp.route('/')
@@ -470,33 +550,71 @@ def edit(id):
 
 
 @bounties_bp.route('/post', methods=['GET', 'POST'])
-@login_required
 def post():
-    """GET /needs/post - Show post form
-    POST /needs/post - Create new bounty
+    """GET /needs/post - Show post form. Anonymous visitors may fill
+    it in too (draft-first): submitting sends them to sign in and
+    the draft is restored when they come back.
+    POST /needs/post - Create new bounty (signed-in), or stash the
+    draft in the session and redirect an anonymous visitor to sign
+    in. Nothing is created and no Stripe session starts until the
+    visitor is signed in — escrow-first is unchanged.
     """
     from models.bounty_payment_agreement import BountyPaymentAgreement
     from models.user import User
-    
+
     form = BountyForm()
+    draft_is_free = False
+    draft_payer_type = 'poster'
+
+    # Draft-first: back from sign-in with ?draft=1, restore what the
+    # visitor wrote. The draft is popped so a refresh does not
+    # resurrect it after the need is posted (or abandoned).
+    if (current_user.is_authenticated
+            and request.args.get('draft') == '1'):
+        draft = session.pop('need_draft', None)
+        if draft:
+            draft_is_free, draft_payer_type = _apply_need_draft(form, draft)
+            flash(_('You are signed in — review your need and publish it.'),
+                  'success')
 
     # The poster's group rate, for the "How the money works" box
     # and the lock-in below: a need posted from a group locks this
     # rate in at posting time (Bounty.referrer_share_pct).
-    post_group = current_user.referred_by_group
+    # Anonymous visitors have no group — the standard rate applies.
+    post_group = (
+        current_user.referred_by_group
+        if current_user.is_authenticated else None
+    )
     group_referrer_share = (
         post_group.referrer_share_pct if post_group is not None
         else None
     )
 
     if request.method == 'POST' and form.validate_on_submit():
+        if not current_user.is_authenticated:
+            # Draft-first: keep what they wrote, send them to sign
+            # in, and bring them back to this form. No bounty is
+            # created and no Stripe session starts here.
+            draft, trimmed = _need_draft_from_form(form)
+            session['need_draft'] = draft
+            if trimmed:
+                flash(_('Sign in to publish your need — your draft was '
+                        'shortened to fit, you can expand it after signing in.'),
+                      'warning')
+            else:
+                flash(_('Sign in to publish your need — what you wrote is kept.'),
+                      'info')
+            return redirect(url_for('auth.login',
+                                    next=url_for('bounties.post', draft=1)))
         bounty_type = form.bounty_type.data
         category = (form.category.data or '').strip() or None
         if category and category not in Bounty.CATEGORIES.get(bounty_type, {}):
             flash('That category does not belong to the chosen vertical.', 'danger')
             return render_template(
                 'bounties/post.html', form=form,
-                group_referrer_share=group_referrer_share)
+                group_referrer_share=group_referrer_share,
+                draft_is_free=draft_is_free,
+                draft_payer_type=draft_payer_type)
         reward = form.reward_amount.data or 0
 
         bounty = Bounty(
@@ -576,7 +694,9 @@ def post():
 
     return render_template(
         'bounties/post.html', form=form,
-        group_referrer_share=group_referrer_share)
+        group_referrer_share=group_referrer_share,
+        draft_is_free=draft_is_free,
+        draft_payer_type=draft_payer_type)
 
 
 @bounties_bp.route('/<id>/payment-link')

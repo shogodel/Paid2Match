@@ -101,9 +101,11 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto align-items-lg-center">
-                    {% if current_user.is_authenticated %}
+                    {# Open front door: Feed, People, Spaces and Needs
+                       are readable without an account — only Post,
+                       Messages and Alerts stay behind sign-in. #}
                     <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.endpoint == 'social.feed' and request.args.get('tab', 'following') == 'following' }}" href="{{ url_for('social.feed') }}">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'social.feed' }}" href="{{ url_for('social.feed') }}">
                             {{ icon('house', 18) }} {{ _('Feed') }}
                         </a>
                     </li>
@@ -115,6 +117,12 @@
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint in ('social.spaces', 'social.space_detail') }}" href="{{ url_for('social.spaces') }}">
                             {{ icon('layers', 18) }} {{ _('Spaces') }}
+                        </a>
+                    </li>
+                    {% if not current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint in ('bounties.board', 'bounties.recruitment_board', 'bounties.services_board', 'bounties.detail') }}" href="{{ url_for('bounties.board') }}">
+                            {{ icon('handshake', 18) }} {{ _('Needs') }}
                         </a>
                     </li>
                     {% endif %}
@@ -304,9 +312,11 @@
             <a class="btn btn-primary drawer-login" href="{{ url_for('auth.login') }}">{{ _('Login') }}</a>
             {% endif %}
 
-            {% if current_user.is_authenticated %}
+            {# Open front door: the primary links (Feed, People,
+               Spaces, Search) are readable without an account;
+               Notifications and Messages stay behind sign-in. #}
             <div class="drawer-section drawer-primary">
-                <a class="nav-link {{ 'active' if request.endpoint == 'social.feed' and request.args.get('tab', 'following') == 'following' }}" href="{{ url_for('social.feed') }}">
+                <a class="nav-link {{ 'active' if request.endpoint == 'social.feed' }}" href="{{ url_for('social.feed') }}">
                     {{ icon('house', 18) }} {{ _('Feed') }}
                 </a>
                 <a class="nav-link {{ 'active' if request.endpoint == 'social.people' }}" href="{{ url_for('social.people') }}">
@@ -315,9 +325,13 @@
                 <a class="nav-link {{ 'active' if request.endpoint in ('social.spaces', 'social.space_detail') }}" href="{{ url_for('social.spaces') }}">
                     {{ icon('layers', 18) }} {{ _('Spaces') }}
                 </a>
+                <a class="nav-link {{ 'active' if request.endpoint in ('bounties.board', 'bounties.recruitment_board', 'bounties.services_board', 'bounties.detail') }}" href="{{ url_for('bounties.board') }}">
+                    {{ icon('handshake', 18) }} {{ _('Needs') }}
+                </a>
                 <a class="nav-link" href="{{ url_for('social.search') }}">
                     {{ icon('search', 18) }} {{ _('Search') }}
                 </a>
+                {% if current_user.is_authenticated %}
                 <a class="nav-link" href="{{ url_for('social.notifications') }}">
                     {{ icon('bell', 18) }} {{ _('Notifications') }}
                     {% if unread_notifications %}<span class="badge bg-primary ms-1">{{ unread_notifications if unread_notifications <= 99 else '99+' }}</span>{% endif %}
@@ -326,8 +340,8 @@
                     {{ icon('message-circle', 18) }} {{ _('Messages') }}
                     {% if unread_messages %}<span class="badge bg-primary ms-1">{{ unread_messages if unread_messages <= 99 else '99+' }}</span>{% endif %}
                 </a>
+                {% endif %}
             </div>
-            {% endif %}
 
             <div class="drawer-section">
                 <a class="nav-link drawer-group-toggle" data-bs-toggle="collapse" href="#drawerOpportunities" role="button" aria-expanded="false" aria-controls="drawerOpportunities">
@@ -515,6 +529,23 @@
         </a>
         <a class="tab-item {{ 'active' if request.endpoint in ('profile.view', 'profile.public_profile') }}" href="{{ url_for('profile.view') }}">
             {{ icon('user', 22) }}<span>{{ _('Profile') }}</span>
+        </a>
+    </nav>
+    {% else %}
+    {# Open front door: anonymous visitors get a slim tab bar —
+       browse only. Post, Alerts and Messages stay behind sign-in. #}
+    <nav class="bottom-tabbar" aria-label="{{ _('Primary') }}">
+        <a class="tab-item {{ 'active' if request.endpoint == 'social.feed' }}" href="{{ url_for('social.feed') }}">
+            {{ icon('house', 22) }}<span>{{ _('Feed') }}</span>
+        </a>
+        <a class="tab-item {{ 'active' if request.endpoint in ('social.spaces', 'social.space_detail') }}" href="{{ url_for('social.spaces') }}">
+            {{ icon('layers', 22) }}<span>{{ _('Spaces') }}</span>
+        </a>
+        <a class="tab-item {{ 'active' if request.endpoint in ('bounties.board', 'bounties.recruitment_board', 'bounties.services_board', 'bounties.detail') }}" href="{{ url_for('bounties.board') }}">
+            {{ icon('handshake', 22) }}<span>{{ _('Needs') }}</span>
+        </a>
+        <a class="tab-item" href="{{ url_for('auth.login') }}">
+            {{ icon('user', 22) }}<span>{{ _('Login') }}</span>
         </a>
     </nav>
     {% endif %}

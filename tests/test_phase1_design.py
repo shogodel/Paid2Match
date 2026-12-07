@@ -328,9 +328,13 @@ class TestNavAndThemeRendering:
         assert 'tab-post' in html
         assert '/social/feed#composer' in html
 
-    def test_bottom_tab_bar_absent_when_anonymous(self, client):
+    def test_bottom_tab_bar_present_when_anonymous(self, client):
+        # Front door (2026-12-06): anonymous visitors get a slim tab bar
+        # (Feed / Spaces / Needs / Login) — browse only, no Post tab.
         html = client.get('/').data.decode()
-        assert 'bottom-tabbar' not in html
+        assert 'bottom-tabbar' in html
+        assert 'Login' in html
+        assert 'tab-post' not in html
 
     def test_theme_toggle_and_antiflash_present(self, client, logged_in_user):
         html = client.get('/').data.decode()

@@ -4,8 +4,10 @@
 {% block content %}
 <div class="container py-4">
     <div class="feed-layout">
-        <!-- Left rail: mini profile card. -->
+        <!-- Left rail: mini profile card (signed-in) or a join card
+             for anonymous visitors (open front door). -->
         <aside class="feed-rail">
+            {% if current_user.is_authenticated %}
             <div class="rail-card text-center">
                 <a href="{{ url_for('profile.view') }}">
                     {% if my_profile and my_profile.avatar_url %}
@@ -28,6 +30,13 @@
                 {% endif %}
                 {% endif %}
             </div>
+            {% else %}
+            <div class="rail-card text-center">
+                <h6 class="mb-2">{{ _('Get social, refer and get paid.') }}</h6>
+                <p class="text-muted small mb-3">{{ _('Sign in to post, refer and get paid.') }}</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">{{ _('Login') }}</a>
+            </div>
+            {% endif %}
         </aside>
 
         <!-- Centre feed. -->
@@ -40,21 +49,31 @@
             {% include 'social/_onboarding.html' %}
             {% endif %}
 
+            {# The composer is for signed-in users only — anonymous
+               visitors read the feed, they do not post from it. #}
+            {% if current_user.is_authenticated %}
             {% include 'social/_composer.html' %}
+            {% endif %}
 
             <ul class="nav nav-tabs mb-3">
+                {# Following / Top / Trending need an account —
+                   anonymous visitors only ever see Latest. #}
+                {% if current_user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link {{ 'active' if tab == 'following' }}" href="{{ url_for('social.feed', tab='following', flair=flair) }}">{{ _('Following') }}</a>
                 </li>
+                {% endif %}
                 <li class="nav-item">
                     <a class="nav-link {{ 'active' if tab == 'latest' }}" href="{{ url_for('social.feed', tab='latest', flair=flair) }}">{{ _('Latest') }}</a>
                 </li>
+                {% if current_user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link {{ 'active' if tab == 'discover' }}" href="{{ url_for('social.feed', tab='discover', flair=flair) }}">{{ _('Top') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ 'active' if tab == 'trending' }}" href="{{ url_for('social.feed', tab='trending', flair=flair) }}">{{ _('Trending') }}</a>
                 </li>
+                {% endif %}
             </ul>
 
             <div class="flair-row" role="group" aria-label="{{ _('Filter by type') }}">
@@ -78,9 +97,13 @@
             </div>
             {% endif %}
 
+            {# The "new posts" pill polls a login-gated endpoint —
+               signed-in users only. #}
+            {% if current_user.is_authenticated %}
             <button type="button" id="new-posts-pill" class="new-posts-pill" data-new-count-url="{{ url_for('social.feed_new_count') }}" data-since="{{ feed_since or '' }}">
                 {{ icon('arrow-up', 16) }} <span id="new-posts-count">0</span> {{ _('new posts') }}
             </button>
+            {% endif %}
 
             <div id="feed-list">
                 {% if feed['items'] %}

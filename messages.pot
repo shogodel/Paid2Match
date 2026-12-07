@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 03:52+0000\n"
+"POT-Creation-Date: 2026-12-07 04:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -174,7 +174,7 @@ msgid "What are you doing?"
 msgstr ""
 
 #: blueprints/bounties/forms.py:45 models/bounty.py:60
-#: templates/bounties/post.html:292
+#: templates/bounties/post.html:298
 #: templates/bounties/recruitment_board.html:32
 #: templates/bounties/recruitment_board.html:34
 #: templates/bounties/services_board.html:32
@@ -183,7 +183,7 @@ msgid "Seeking Opportunity"
 msgstr ""
 
 #: blueprints/bounties/forms.py:46 models/bounty.py:61
-#: templates/bounties/post.html:293
+#: templates/bounties/post.html:299
 #: templates/bounties/recruitment_board.html:33
 #: templates/bounties/services_board.html:33
 msgid "Offering Opportunity"
@@ -252,6 +252,20 @@ msgstr ""
 
 #: blueprints/bounties/forms.py:104
 msgid "Submit Referral"
+msgstr ""
+
+#: blueprints/bounties/routes.py:577
+msgid "You are signed in — review your need and publish it."
+msgstr ""
+
+#: blueprints/bounties/routes.py:601
+msgid ""
+"Sign in to publish your need — your draft was shortened to fit, you can "
+"expand it after signing in."
+msgstr ""
+
+#: blueprints/bounties/routes.py:605
+msgid "Sign in to publish your need — what you wrote is kept."
 msgstr ""
 
 #: blueprints/groups/routes.py:62
@@ -325,7 +339,7 @@ msgstr ""
 msgid "Access denied"
 msgstr ""
 
-#: blueprints/profile/forms.py:13 templates/profile/setup.html:36
+#: blueprints/profile/forms.py:13 templates/profile/setup.html:60
 msgid "Handles use 3–30 lowercase letters, numbers, dots, dashes or underscores."
 msgstr ""
 
@@ -375,32 +389,32 @@ msgid "Website"
 msgstr ""
 
 #: blueprints/profile/forms.py:36 blueprints/profile/forms.py:85
-#: templates/profile/edit.html:70 templates/profile/setup.html:78
+#: templates/profile/edit.html:70 templates/profile/setup.html:102
 msgid "LinkedIn URL"
 msgstr ""
 
 #: blueprints/profile/forms.py:37 blueprints/profile/forms.py:86
-#: templates/profile/edit.html:74 templates/profile/setup.html:82
+#: templates/profile/edit.html:74 templates/profile/setup.html:106
 msgid "GitHub URL"
 msgstr ""
 
 #: blueprints/profile/forms.py:38 blueprints/profile/forms.py:87
-#: templates/profile/edit.html:84 templates/profile/setup.html:92
+#: templates/profile/edit.html:84 templates/profile/setup.html:116
 msgid "Instagram URL"
 msgstr ""
 
 #: blueprints/profile/forms.py:39 blueprints/profile/forms.py:88
-#: templates/profile/edit.html:88 templates/profile/setup.html:96
+#: templates/profile/edit.html:88 templates/profile/setup.html:120
 msgid "Facebook URL"
 msgstr ""
 
 #: blueprints/profile/forms.py:40 blueprints/profile/forms.py:89
-#: templates/profile/edit.html:92 templates/profile/setup.html:100
+#: templates/profile/edit.html:92 templates/profile/setup.html:124
 msgid "TikTok URL"
 msgstr ""
 
 #: blueprints/profile/forms.py:41 blueprints/profile/forms.py:90
-#: templates/profile/edit.html:96 templates/profile/setup.html:104
+#: templates/profile/edit.html:96 templates/profile/setup.html:128
 msgid "YouTube URL"
 msgstr ""
 
@@ -409,7 +423,7 @@ msgid "Twitter Handle"
 msgstr ""
 
 #: blueprints/profile/forms.py:43 blueprints/profile/forms.py:92
-#: templates/profile/edit.html:100 templates/profile/setup.html:108
+#: templates/profile/edit.html:100
 msgid "Profile Picture"
 msgstr ""
 
@@ -583,8 +597,8 @@ msgstr ""
 msgid "Poll options (one per line)"
 msgstr ""
 
-#: blueprints/social/forms.py:44 templates/base.html:155
-#: templates/base.html:505 templates/base.html:506
+#: blueprints/social/forms.py:44 templates/base.html:163
+#: templates/base.html:519 templates/base.html:520
 #: templates/social/_composer.html:97 templates/social/_post_card.html:183
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/post_detail.html:2
@@ -671,77 +685,77 @@ msgstr ""
 msgid "Publish my pledge"
 msgstr ""
 
-#: blueprints/social/routes.py:510
+#: blueprints/social/routes.py:521
 msgid "This paid space has no price set yet — please try again later."
 msgstr ""
 
-#: blueprints/social/routes.py:513 blueprints/tips/routes.py:142
+#: blueprints/social/routes.py:524 blueprints/tips/routes.py:142
 #: templates/payments/pro.html:48
 msgid "Payments are currently unavailable."
 msgstr ""
 
-#: blueprints/social/routes.py:522 blueprints/tips/routes.py:162
+#: blueprints/social/routes.py:533 blueprints/tips/routes.py:162
 msgid "Stripe is not configured — please try again later."
 msgstr ""
 
-#: blueprints/social/routes.py:537
+#: blueprints/social/routes.py:548
 #, python-format
 msgid "Thanks for joining %(name)s — your membership will be active in a moment."
 msgstr ""
 
-#: blueprints/social/routes.py:554 blueprints/social/routes.py:601
+#: blueprints/social/routes.py:565 blueprints/social/routes.py:612
 #, python-format
 msgid "You are already a member of %(name)s."
 msgstr ""
 
-#: blueprints/social/routes.py:575
+#: blueprints/social/routes.py:586
 msgid "You do not have an active subscription to this space."
 msgstr ""
 
-#: blueprints/social/routes.py:578
+#: blueprints/social/routes.py:589
 msgid "Your subscription is already set to cancel at the end of the period."
 msgstr ""
 
-#: blueprints/social/routes.py:583
+#: blueprints/social/routes.py:594
 msgid ""
 "Your subscription will cancel at the end of the current period — you keep"
 " access until then."
 msgstr ""
 
-#: blueprints/social/routes.py:585
+#: blueprints/social/routes.py:596
 #, python-format
 msgid "Could not cancel your subscription: %(error)s"
 msgstr ""
 
-#: blueprints/social/routes.py:611
+#: blueprints/social/routes.py:622
 #, python-format
 msgid "You joined %(name)s."
 msgstr ""
 
-#: blueprints/social/routes.py:634
+#: blueprints/social/routes.py:645
 msgid ""
 "This is a paid space — cancel your subscription to leave. You keep access"
 " until the end of the paid period."
 msgstr ""
 
-#: blueprints/social/routes.py:638
+#: blueprints/social/routes.py:649
 #, python-format
 msgid "You left %(name)s."
 msgstr ""
 
-#: blueprints/social/routes.py:657
+#: blueprints/social/routes.py:668
 msgid "This is a paid space — join it to change notification settings."
 msgstr ""
 
-#: blueprints/social/routes.py:704 blueprints/social/routes.py:962
+#: blueprints/social/routes.py:715 blueprints/social/routes.py:973
 msgid "Please use a PNG, JPG, GIF or WEBP photo."
 msgstr ""
 
-#: blueprints/social/routes.py:723 blueprints/social/routes.py:725
+#: blueprints/social/routes.py:734 blueprints/social/routes.py:736
 msgid "This is a paid space — join it to post here."
 msgstr ""
 
-#: blueprints/social/routes.py:878
+#: blueprints/social/routes.py:889
 msgid "This post is in a paid space — join the space to read it."
 msgstr ""
 
@@ -885,13 +899,13 @@ msgstr ""
 msgid "Video removed."
 msgstr ""
 
-#: models/bounty.py:29 templates/base.html:127 templates/base.html:339
-#: templates/base.html:464 templates/bounties/board.html:30
+#: models/bounty.py:29 templates/base.html:135 templates/base.html:353
+#: templates/base.html:478 templates/bounties/board.html:30
 msgid "Recruitment"
 msgstr ""
 
-#: models/bounty.py:30 templates/base.html:128 templates/base.html:340
-#: templates/base.html:467 templates/bounties/board.html:31
+#: models/bounty.py:30 templates/base.html:136 templates/base.html:354
+#: templates/base.html:481 templates/bounties/board.html:31
 msgid "Services"
 msgstr ""
 
@@ -1064,56 +1078,60 @@ msgstr ""
 msgid "Hired candidate"
 msgstr ""
 
-#: templates/base.html:73 templates/base.html:221
+#: templates/base.html:73 templates/base.html:229
 msgid "Toggle dark mode"
 msgstr ""
 
-#: templates/base.html:83 templates/base.html:227 templates/base.html:380
+#: templates/base.html:83 templates/base.html:235 templates/base.html:394
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:107 templates/base.html:310 templates/base.html:500
-#: templates/social/feed.html:3 templates/social/feed.html:36
-#: tests/test_phase2.py:166
+#: templates/base.html:109 templates/base.html:320 templates/base.html:514
+#: templates/base.html:539 templates/social/feed.html:3
+#: templates/social/feed.html:45 tests/test_phase2.py:166
 msgid "Feed"
 msgstr ""
 
-#: templates/base.html:112 templates/base.html:313
+#: templates/base.html:114 templates/base.html:323
 #: templates/social/people.html:2 templates/social/people.html:5
 #: templates/social/search.html:32 tests/test_phase2.py:167
 #: tests/test_phase2.py:171
 msgid "People"
 msgstr ""
 
-#: templates/base.html:117 templates/base.html:316
+#: templates/base.html:119 templates/base.html:326 templates/base.html:542
 #: templates/social/spaces.html:3 templates/social/spaces.html:6
 msgid "Spaces"
 msgstr ""
 
-#: templates/base.html:123 templates/base.html:334
+#: templates/base.html:125 templates/base.html:329 templates/base.html:545
+msgid "Needs"
+msgstr ""
+
+#: templates/base.html:131 templates/base.html:348
 #: templates/social/search.html:82
 msgid "Opportunities"
 msgstr ""
 
-#: templates/base.html:126 templates/base.html:338
+#: templates/base.html:134 templates/base.html:352
 #: templates/bounties/board.html:4 templates/bounties/board.html:10
 msgid "All Opportunities"
 msgstr ""
 
-#: templates/base.html:129 templates/base.html:341 templates/base.html:470
+#: templates/base.html:137 templates/base.html:355 templates/base.html:484
 #: templates/social/pledges.html:2 templates/social/pledges.html:5
 msgid "Human-reviewed hiring pledge"
 msgstr ""
 
-#: templates/base.html:130 templates/base.html:342 templates/base.html:473
+#: templates/base.html:138 templates/base.html:356 templates/base.html:487
 msgid "Employer pledge register"
 msgstr ""
 
-#: templates/base.html:148
+#: templates/base.html:156
 msgid "Search people, posts, opportunities…"
 msgstr ""
 
-#: templates/base.html:148 templates/base.html:319
+#: templates/base.html:156 templates/base.html:332
 #: templates/bounties/board.html:43
 #: templates/bounties/recruitment_board.html:21
 #: templates/bounties/services_board.html:21 templates/messages/inbox.html:20
@@ -1123,151 +1141,152 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: templates/base.html:169 templates/base.html:178 templates/base.html:322
+#: templates/base.html:177 templates/base.html:186 templates/base.html:336
 #: templates/social/notifications.html:3 templates/social/notifications.html:10
 msgid "Notifications"
 msgstr ""
 
-#: templates/base.html:179 templates/social/notifications.html:14
+#: templates/base.html:187 templates/social/notifications.html:14
 msgid "Mark all read"
 msgstr ""
 
-#: templates/base.html:185 templates/social/notifications.html:48
+#: templates/base.html:193 templates/social/notifications.html:48
 msgid "New"
 msgstr ""
 
-#: templates/base.html:193 templates/social/notifications.html:55
+#: templates/base.html:201 templates/social/notifications.html:55
 msgid "Earlier"
 msgstr ""
 
-#: templates/base.html:201
+#: templates/base.html:209
 msgid "No notifications yet."
 msgstr ""
 
-#: templates/base.html:204
+#: templates/base.html:212
 msgid "View all notifications"
 msgstr ""
 
-#: templates/base.html:208 templates/base.html:326 templates/base.html:513
+#: templates/base.html:216 templates/base.html:340 templates/base.html:527
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
 #: templates/messages/index.html:7
 msgid "Messages"
 msgstr ""
 
-#: templates/auth/login.html:3 templates/base.html:215 templates/base.html:304
+#: templates/auth/login.html:3 templates/base.html:223 templates/base.html:312
+#: templates/base.html:548 templates/social/feed.html:37
 msgid "Login"
 msgstr ""
 
-#: templates/base.html:239
+#: templates/base.html:247
 msgid "Account menu"
 msgstr ""
 
-#: templates/base.html:248 templates/base.html:300 templates/base.html:517
+#: templates/base.html:256 templates/base.html:308 templates/base.html:531
 #: templates/profile/public.html:3 templates/profile/view.html:106
 msgid "Profile"
 msgstr ""
 
-#: templates/base.html:249 templates/base.html:358
+#: templates/base.html:257 templates/base.html:372
 #: templates/social/saved.html:3
 msgid "Saved"
 msgstr ""
 
-#: templates/base.html:250 templates/base.html:349
+#: templates/base.html:258 templates/base.html:363
 msgid "My Referrals"
 msgstr ""
 
-#: templates/base.html:251 templates/base.html:352
+#: templates/base.html:259 templates/base.html:366
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
 msgid "My Stakes"
 msgstr ""
 
-#: templates/base.html:252 templates/base.html:355
+#: templates/base.html:260 templates/base.html:369
 #: templates/social/notifications.html:29
 msgid "Payouts"
 msgstr ""
 
-#: templates/base.html:253 templates/base.html:361
+#: templates/base.html:261 templates/base.html:375
 msgid "Analytics"
 msgstr ""
 
-#: templates/base.html:254 templates/base.html:364
+#: templates/base.html:262 templates/base.html:378
 #: templates/social/analytics.html:105 templates/social/analytics.html:243
 msgid "Pro"
 msgstr ""
 
-#: templates/base.html:256 templates/base.html:368
+#: templates/base.html:264 templates/base.html:382
 msgid "Admin"
 msgstr ""
 
-#: templates/base.html:259
+#: templates/base.html:267
 msgid "Appearance"
 msgstr ""
 
-#: templates/base.html:260 templates/base.html:392
+#: templates/base.html:268 templates/base.html:406
 msgid "Light"
 msgstr ""
 
-#: templates/base.html:261 templates/base.html:393
+#: templates/base.html:269 templates/base.html:407
 msgid "Dark"
 msgstr ""
 
-#: templates/base.html:262 templates/base.html:394
+#: templates/base.html:270 templates/base.html:408
 msgid "System"
 msgstr ""
 
-#: templates/base.html:264 templates/base.html:399
+#: templates/base.html:272 templates/base.html:413
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:456
+#: templates/base.html:470
 msgid "Connecting talent with opportunity across the globe."
 msgstr ""
 
-#: templates/base.html:457 templates/index.html:21
+#: templates/base.html:471 templates/index.html:21
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
 msgstr ""
 
-#: templates/base.html:461
+#: templates/base.html:475
 msgid "Our Opportunities"
 msgstr ""
 
-#: templates/base.html:479
+#: templates/base.html:493
 msgid "Legal"
 msgstr ""
 
-#: templates/auth/settings.html:40 templates/base.html:481
+#: templates/auth/settings.html:40 templates/base.html:495
 #: templates/help.html:3 templates/help.html:9
 msgid "Help"
 msgstr ""
 
-#: templates/base.html:482 templates/legal/privacy.html:3
+#: templates/base.html:496 templates/legal/privacy.html:3
 #: templates/legal/privacy.html:9
 msgid "Privacy Policy"
 msgstr ""
 
-#: templates/base.html:483 templates/legal/terms.html:3
+#: templates/base.html:497 templates/legal/terms.html:3
 #: templates/legal/terms.html:9
 msgid "Terms of Service"
 msgstr ""
 
-#: templates/base.html:484 templates/legal/cookies.html:3
+#: templates/base.html:498 templates/legal/cookies.html:3
 #: templates/legal/cookies.html:9
 msgid "Cookie Policy"
 msgstr ""
 
-#: templates/base.html:490
+#: templates/base.html:504
 msgid "All rights reserved."
 msgstr ""
 
-#: templates/base.html:498
+#: templates/base.html:512 templates/base.html:537
 msgid "Primary"
 msgstr ""
 
-#: templates/base.html:503
+#: templates/base.html:517
 msgid "Discover"
 msgstr ""
 
-#: templates/base.html:509
+#: templates/base.html:523
 msgid "Alerts"
 msgstr ""
 
@@ -1517,7 +1536,7 @@ msgstr ""
 msgid "Be the first to post"
 msgstr ""
 
-#: templates/index.html:88 templates/social/feed.html:153
+#: templates/index.html:88 templates/social/feed.html:176
 msgid "Top Helpers"
 msgstr ""
 
@@ -1525,15 +1544,15 @@ msgstr ""
 msgid "People who completed the most referrals — the heart of the network."
 msgstr ""
 
-#: templates/index.html:99 templates/social/feed.html:22
-#: templates/social/feed.html:158 templates/social/people.html:49
+#: templates/index.html:99 templates/social/feed.html:24
+#: templates/social/feed.html:181 templates/social/people.html:49
 #: templates/social/search.html:58
 msgid "karma"
 msgstr ""
 
 #: templates/index.html:99 templates/profile/public.html:69
 #: templates/profile/view.html:79 templates/social/analytics.html:32
-#: templates/social/feed.html:22 templates/social/people.html:49
+#: templates/social/feed.html:24 templates/social/people.html:49
 #: templates/social/search.html:58
 msgid "Helped"
 msgstr ""
@@ -1607,7 +1626,7 @@ msgid ""
 "days. If a pledger stops answering, their pledge shows as suspended."
 msgstr ""
 
-#: templates/index.html:179 templates/social/feed.html:167
+#: templates/index.html:179 templates/social/feed.html:190
 msgid "See who pledged"
 msgstr ""
 
@@ -1704,7 +1723,7 @@ msgstr ""
 msgid "Top pages"
 msgstr ""
 
-#: templates/admin/dashboard.html:107 templates/social/feed.html:113
+#: templates/admin/dashboard.html:107 templates/social/feed.html:136
 #: templates/social/saved.html:33 templates/social/space_detail.html:85
 msgid "Page"
 msgstr ""
@@ -1775,7 +1794,7 @@ msgstr ""
 
 #: templates/auth/delete_account.html:42 templates/bounties/close.html:93
 #: templates/bounties/close.html:115 templates/bounties/dispute_form.html:31
-#: templates/bounties/edit.html:142 templates/bounties/post.html:274
+#: templates/bounties/edit.html:142 templates/bounties/post.html:280
 #: templates/bounties/rate.html:48
 #: templates/bounties/secure_third_party.html:54
 #: templates/intro_bounties/new.html:47 templates/messages/compose.html:37
@@ -1890,7 +1909,7 @@ msgstr ""
 
 #: templates/bounties/board.html:29
 #: templates/bounties/recruitment_board.html:31
-#: templates/bounties/services_board.html:31 templates/social/feed.html:61
+#: templates/bounties/services_board.html:31 templates/social/feed.html:80
 #: templates/social/notifications.html:24
 msgid "All"
 msgstr ""
@@ -1974,7 +1993,7 @@ msgstr ""
 
 #: templates/bounties/board.html:149
 #: templates/bounties/recruitment_board.html:99
-#: templates/bounties/services_board.html:99 templates/social/feed.html:111
+#: templates/bounties/services_board.html:99 templates/social/feed.html:134
 #: templates/social/notifications.html:68 templates/social/saved.html:31
 #: templates/social/space_detail.html:83
 msgid "Previous"
@@ -1982,7 +2001,7 @@ msgstr ""
 
 #: templates/bounties/board.html:157
 #: templates/bounties/recruitment_board.html:107
-#: templates/bounties/services_board.html:107 templates/social/feed.html:115
+#: templates/bounties/services_board.html:107 templates/social/feed.html:138
 #: templates/social/notifications.html:72 templates/social/saved.html:35
 #: templates/social/space_detail.html:87
 msgid "Next"
@@ -2248,12 +2267,12 @@ msgid ""
 "and you earn the bounty or karma if they're the one who gets hired."
 msgstr ""
 
-#: templates/bounties/detail.html:164 templates/bounties/post.html:306
+#: templates/bounties/detail.html:164 templates/bounties/post.html:312
 #: templates/referrals/refer_form.html:26
 msgid "In this group, the referrer keeps"
 msgstr ""
 
-#: templates/bounties/detail.html:164 templates/bounties/post.html:306
+#: templates/bounties/detail.html:164 templates/bounties/post.html:312
 #: templates/referrals/refer_form.html:26
 msgid ""
 "of what's left after payment fees. The group admin sets this rate; "
@@ -2880,69 +2899,73 @@ msgstr ""
 msgid "Optional message to the payer"
 msgstr ""
 
-#: templates/bounties/post.html:281
-msgid "How it works"
-msgstr ""
-
-#: templates/bounties/post.html:283
-msgid "Pick a vertical"
-msgstr ""
-
-#: templates/bounties/post.html:283
-msgid "recruitment (hire someone) or services (refer a service provider)"
-msgstr ""
-
-#: templates/bounties/post.html:284
-msgid "Choose your direction"
-msgstr ""
-
-#: templates/bounties/post.html:284
-msgid "seeking or offering"
-msgstr ""
-
-#: templates/bounties/post.html:285
-msgid "Fill in the details and set your reward"
-msgstr ""
-
-#: templates/bounties/post.html:286
-msgid "Free needs go live immediately"
+#: templates/bounties/post.html:276
+msgid "Sign in to publish — your draft is kept while you sign in."
 msgstr ""
 
 #: templates/bounties/post.html:287
-msgid "Paid needs need payment before publishing"
+msgid "How it works"
+msgstr ""
+
+#: templates/bounties/post.html:289
+msgid "Pick a vertical"
+msgstr ""
+
+#: templates/bounties/post.html:289
+msgid "recruitment (hire someone) or services (refer a service provider)"
 msgstr ""
 
 #: templates/bounties/post.html:290
-msgid "Direction Guide"
+msgid "Choose your direction"
+msgstr ""
+
+#: templates/bounties/post.html:290
+msgid "seeking or offering"
+msgstr ""
+
+#: templates/bounties/post.html:291
+msgid "Fill in the details and set your reward"
 msgstr ""
 
 #: templates/bounties/post.html:292
-msgid "You're hiring, find me someone"
+msgid "Free needs go live immediately"
 msgstr ""
 
 #: templates/bounties/post.html:293
+msgid "Paid needs need payment before publishing"
+msgstr ""
+
+#: templates/bounties/post.html:296
+msgid "Direction Guide"
+msgstr ""
+
+#: templates/bounties/post.html:298
+msgid "You're hiring, find me someone"
+msgstr ""
+
+#: templates/bounties/post.html:299
 msgid "I have a candidate, pay me"
 msgstr ""
 
-#: templates/bounties/post.html:297 templates/referrals/refer_form.html:18
+#: templates/bounties/post.html:303 templates/referrals/refer_form.html:18
 msgid "How the money works"
 msgstr ""
 
-#: templates/bounties/post.html:304 templates/referrals/refer_form.html:24
+#: templates/bounties/post.html:310 templates/referrals/refer_form.html:24
 msgid ""
 "Stripe holds the money — a paid need goes live only once the money is "
 "held."
 msgstr ""
 
-#: templates/bounties/post.html:308 templates/referrals/refer_form.html:28
+#: templates/bounties/post.html:314 templates/referrals/refer_form.html:28
 msgid "When the hire is confirmed by both sides, the referrer keeps"
 msgstr ""
 
-#: templates/bounties/post.html:308 templates/referrals/refer_form.html:28
+#: templates/bounties/post.html:314 templates/referrals/refer_form.html:28
 msgid "of what's left after payment fees."
 msgstr ""
 
-#: templates/bounties/post.html:310 templates/referrals/refer_form.html:30
+#: templates/bounties/post.html:316 templates/referrals/refer_form.html:30
 msgid "If there's no hire, nothing is ever charged."
 msgstr ""
 
@@ -4271,47 +4294,47 @@ msgstr ""
 msgid "Update your information to keep your profile fresh"
 msgstr ""
 
-#: templates/profile/edit.html:22 templates/profile/setup.html:18
+#: templates/profile/edit.html:22
 msgid "Basic Information"
 msgstr ""
 
-#: templates/profile/edit.html:36 templates/profile/setup.html:44
+#: templates/profile/edit.html:36 templates/profile/setup.html:68
 msgid "e.g. Senior Python Developer | 5+ years experience"
 msgstr ""
 
-#: templates/profile/edit.html:41 templates/profile/setup.html:49
+#: templates/profile/edit.html:41 templates/profile/setup.html:73
 msgid "Tell us about yourself..."
 msgstr ""
 
-#: templates/profile/edit.html:44 templates/profile/setup.html:52
+#: templates/profile/edit.html:44 templates/profile/setup.html:76
 msgid "Location & Company"
 msgstr ""
 
-#: templates/profile/edit.html:48 templates/profile/setup.html:56
+#: templates/profile/edit.html:48 templates/profile/setup.html:80
 msgid "City, Country"
 msgstr ""
 
-#: templates/profile/edit.html:52 templates/profile/setup.html:60
+#: templates/profile/edit.html:52 templates/profile/setup.html:84
 msgid "Your company (optional)"
 msgstr ""
 
-#: templates/profile/edit.html:58 templates/profile/setup.html:66
+#: templates/profile/edit.html:58 templates/profile/setup.html:90
 msgid "e.g. Python, JavaScript, Project Management"
 msgstr ""
 
-#: templates/profile/edit.html:59 templates/profile/setup.html:67
+#: templates/profile/edit.html:59 templates/profile/setup.html:91
 msgid "Separate skills with commas"
 msgstr ""
 
-#: templates/profile/edit.html:62 templates/profile/setup.html:70
+#: templates/profile/edit.html:62 templates/profile/setup.html:94
 msgid "Links & Social"
 msgstr ""
 
-#: templates/profile/edit.html:65 templates/profile/setup.html:73
+#: templates/profile/edit.html:65 templates/profile/setup.html:97
 msgid "https://yourwebsite.com"
 msgstr ""
 
-#: templates/profile/edit.html:78 templates/profile/setup.html:86
+#: templates/profile/edit.html:78 templates/profile/setup.html:110
 msgid "johndoe"
 msgstr ""
 
@@ -4323,11 +4346,11 @@ msgstr ""
 msgid "View current avatar"
 msgstr ""
 
-#: templates/profile/edit.html:107 templates/profile/setup.html:112
+#: templates/profile/edit.html:107 templates/profile/setup.html:26
 msgid "Upload a professional photo (PNG, JPG, GIF - max 16MB)"
 msgstr ""
 
-#: templates/profile/edit.html:110 templates/profile/setup.html:115
+#: templates/profile/edit.html:110 templates/profile/setup.html:132
 msgid "Preferences"
 msgstr ""
 
@@ -4481,21 +4504,21 @@ msgstr ""
 msgid "Joined"
 msgstr ""
 
-#: templates/profile/public.html:46 templates/social/feed.html:141
+#: templates/profile/public.html:46 templates/social/feed.html:164
 #: templates/social/people.html:56 templates/social/people.html:76
 #: templates/social/search.html:65
 msgid "Follow"
 msgstr ""
 
 #: templates/profile/public.html:47 templates/profile/public.html:67
-#: templates/profile/view.html:77 templates/social/feed.html:47
-#: templates/social/feed.html:141 templates/social/follow_list.html:2
+#: templates/profile/view.html:77 templates/social/feed.html:63
+#: templates/social/feed.html:164 templates/social/follow_list.html:2
 #: templates/social/people.html:56 templates/social/people.html:76
 #: templates/social/search.html:65
 msgid "Following"
 msgstr ""
 
-#: templates/profile/public.html:48 templates/social/feed.html:141
+#: templates/profile/public.html:48 templates/social/feed.html:164
 #: templates/social/people.html:56 templates/social/people.html:76
 #: templates/social/search.html:65
 msgid "Unfollow"
@@ -4722,18 +4745,36 @@ msgstr ""
 msgid "Setup Profile"
 msgstr ""
 
-#: templates/profile/setup.html:12
+#: templates/profile/setup.html:9
 msgid "Setup Your Profile"
 msgstr ""
 
-#: templates/profile/setup.html:13
-msgid ""
-"Tell us about yourself to get started. A complete profile gets 5x more "
-"views!"
+#: templates/profile/setup.html:10
+msgid "Three quick steps — the rest is optional."
 msgstr ""
 
-#: templates/profile/setup.html:26
+#: templates/profile/setup.html:17
+msgid "1. Add your photo"
+msgstr ""
+
+#: templates/profile/setup.html:30
+msgid "2. Your display name"
+msgstr ""
+
+#: templates/profile/setup.html:33
 msgid "Your display name"
+msgstr ""
+
+#: templates/profile/setup.html:38
+msgid "3. What are you?"
+msgstr ""
+
+#: templates/profile/setup.html:49
+msgid "Add more (optional)"
+msgstr ""
+
+#: templates/profile/setup.html:53
+msgid "Handle"
 msgstr ""
 
 #: templates/profile/view.html:3
@@ -5654,88 +5695,96 @@ msgid ""
 "with no bounty."
 msgstr ""
 
-#: templates/social/feed.html:27 utils/onboarding.py:43
+#: templates/social/feed.html:29 utils/onboarding.py:43
 msgid "Complete your profile"
 msgstr ""
 
-#: templates/social/feed.html:50
+#: templates/social/feed.html:35
+msgid "Get social, refer and get paid."
+msgstr ""
+
+#: templates/social/feed.html:36
+msgid "Sign in to post, refer and get paid."
+msgstr ""
+
+#: templates/social/feed.html:67
 msgid "Latest"
 msgstr ""
 
-#: templates/social/feed.html:53
+#: templates/social/feed.html:71
 msgid "Top"
 msgstr ""
 
-#: templates/social/feed.html:56
+#: templates/social/feed.html:74
 msgid "Trending"
 msgstr ""
 
-#: templates/social/feed.html:60
+#: templates/social/feed.html:79
 msgid "Filter by type"
 msgstr ""
 
-#: templates/social/feed.html:68
+#: templates/social/feed.html:87
 msgid "Chronological, from people you follow. Nothing hidden, no algorithm."
 msgstr ""
 
-#: templates/social/feed.html:70
+#: templates/social/feed.html:89
 msgid "Chronological, from the whole network. Nothing hidden, no algorithm."
 msgstr ""
 
-#: templates/social/feed.html:73
+#: templates/social/feed.html:92
 msgid "How Top ranks posts:"
 msgstr ""
 
-#: templates/social/feed.html:77
+#: templates/social/feed.html:96
 msgid "How Trending ranks posts:"
 msgstr ""
 
-#: templates/social/feed.html:82
+#: templates/social/feed.html:104
 msgid "new posts"
 msgstr ""
 
-#: templates/social/feed.html:95
+#: templates/social/feed.html:118
 msgid "Nothing here yet — follow some people, or be the first to post."
 msgstr ""
 
-#: templates/social/feed.html:97
+#: templates/social/feed.html:120
 msgid "Nothing posted yet — be the first to post."
 msgstr ""
 
-#: templates/social/feed.html:99
+#: templates/social/feed.html:122
 msgid ""
 "Nothing trending yet — posts with the most likes, comments and shares in "
 "the last 7 days will show up here."
 msgstr ""
 
-#: templates/social/feed.html:101
+#: templates/social/feed.html:124
 msgid "Nothing to discover yet — check back once people start posting."
 msgstr ""
 
-#: templates/social/feed.html:113 templates/social/saved.html:33
+#: templates/social/feed.html:136 templates/social/saved.html:33
 #: templates/social/space_detail.html:85
 msgid "of"
 msgstr ""
 
-#: templates/social/feed.html:125
+#: templates/social/feed.html:148
 msgid "People to follow"
 msgstr ""
 
-#: templates/social/feed.html:146 templates/social/people.html:81
+#: templates/social/feed.html:169 templates/social/people.html:81
 msgid ""
 "No suggestions right now — as the network grows, people in your spaces "
 "and area will show up here."
 msgstr ""
 
-#: templates/social/feed.html:148
+#: templates/social/feed.html:171
 msgid "Browse all people"
 msgstr ""
 
-#: templates/social/feed.html:165
+#: templates/social/feed.html:188
 msgid "Human-reviewed hiring"
 msgstr ""
 
-#: templates/social/feed.html:166
+#: templates/social/feed.html:189
 msgid ""
 "Employers on the register promise: no AI screening, and a human response "
 "to every referral within 5 business days."

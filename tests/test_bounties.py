@@ -127,8 +127,11 @@ class TestBountyDetail:
 
 class TestBountyPost:
     def test_post_requires_login(self, client, sample_bounty):
+        # Front door (2026-12-06): the form opens to logged-out visitors
+        # — sign-in happens on submit, with the draft kept in session.
         r = client.get('/needs/post')
-        assert r.status_code == 302
+        assert r.status_code == 200
+        assert b'Sign in to publish' in r.data
 
     def test_post_page_loads(self, logged_in_user, client):
         r = logged_in_user.get('/needs/post')

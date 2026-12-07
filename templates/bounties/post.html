@@ -239,21 +239,21 @@
                             </div>
                         </div>
                         <div class="form-check mt-3">
-                            <input type="checkbox" name="is_free" id="is_free" class="form-check-input" value="1">
+                            <input type="checkbox" name="is_free" id="is_free" class="form-check-input" value="1"{% if draft_is_free %} checked{% endif %}>
                             <label for="is_free" class="form-check-label">{{ _('This is a free need (no reward payment required)') }}</label>
                         </div>
                         
                         <div id="payerSection" class="mt-4">
                             <h6>{{ _('Who will pay the referral reward?') }}</h6>
                             <div class="form-check mb-2 p-3 border rounded">
-                                <input type="radio" class="form-check-input" name="payer_type" value="poster" id="payerPoster" checked>
+                                <input type="radio" class="form-check-input" name="payer_type" value="poster" id="payerPoster"{% if draft_payer_type != 'third_party' %} checked{% endif %}>
                                 <label class="form-check-label" for="payerPoster">
                                     <strong>{{ _('I will pay') }}</strong>
                                     <p class="text-muted mb-0 small">{{ _('You secure the payment with your card') }}</p>
                                 </label>
                             </div>
                             <div class="form-check mb-2 p-3 border rounded">
-                                <input type="radio" class="form-check-input" name="payer_type" value="third_party" id="payerThirdParty">
+                                <input type="radio" class="form-check-input" name="payer_type" value="third_party" id="payerThirdParty"{% if draft_payer_type == 'third_party' %} checked{% endif %}>
                                 <label class="form-check-label" for="payerThirdParty">
                                     <strong>{{ _('Invite someone to pay') }}</strong>
                                     <p class="text-muted mb-0 small">{{ _('They must accept the agreement before paying') }}</p>
@@ -269,6 +269,12 @@
                     </div>
                 </div>
 
+                {# Draft-first (front door): an anonymous visitor fills
+                   this form in and signs in to publish — one line
+                   saying so, above the buttons. #}
+                {% if not current_user.is_authenticated %}
+                <div class="alert alert-info mt-3 mb-0">{{ _('Sign in to publish — your draft is kept while you sign in.') }}</div>
+                {% endif %}
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-lg">{{ form.submit.text }}</button>
                     <a href="{{ url_for('bounties.board') }}" class="btn btn-outline-secondary btn-lg">{{ _('Cancel') }}</a>
