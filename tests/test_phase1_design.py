@@ -342,6 +342,12 @@ class TestNavAndThemeRendering:
         html = client.get('/').data.decode()
         assert 'paid<span class="brand-2">$</span>match' in html
 
+    def test_stripe_trust_row_on_homepage(self, client):
+        html = client.get('/').data.decode()
+        assert 'Payments secured by Stripe' in html
+        assert 'payouts sent by Stripe Connect' in html
+        assert 'icon-lock' in html
+
     def test_feed_layout_and_composer_present(self, client, logged_in_user):
         html = client.get('/social/feed').data.decode()
         assert 'feed-layout' in html

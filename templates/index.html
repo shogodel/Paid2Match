@@ -17,6 +17,9 @@
             <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">{{ _('Join the network') }}</a>
             <a href="{{ url_for('social.feed') }}" class="btn btn-outline-gold btn-lg">{{ _('Explore the Feed') }}</a>
         </div>
+        <div class="mt-4 d-flex justify-content-center">
+            <span class="d-inline-flex align-items-center gap-2 fw-semibold text-muted"><span style="color: var(--p2m-primary);">{{ icon('lock', 16) }}</span>{{ _('Payments secured by Stripe — payouts sent by Stripe Connect') }}</span>
+        </div>
     </div>
 </section>
 

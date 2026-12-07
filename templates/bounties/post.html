@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ _('Post a Referral Need') }} - Paid2Match{% endblock %}
 
@@ -13,6 +14,13 @@
         {% endfor %}
     {% endif %}
     {% endwith %}
+
+    {# Trust box: the money is held by Stripe, not by us — said up
+       front, before the poster fills in the form. #}
+    <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
+        {{ icon('lock', 18) }}
+        <span>{{ _('Your money is held by Stripe, not by us. The need goes live only once Stripe holds the reward. When both sides confirm the hire, Stripe Connect pays the referrer.') }}</span>
+    </div>
 
     <form method="POST" action="{{ url_for('bounties.post') }}" novalidate>
         {{ form.hidden_tag() }}
