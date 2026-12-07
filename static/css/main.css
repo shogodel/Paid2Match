@@ -20,6 +20,14 @@
        terracotta, dark ink on the lighter dark-mode terracotta (white
        on #F26B4A fails contrast). */
     --p2m-on-primary: #FFFFFF;
+    /* Buttons get their own "go" colour (2026-12-07): terracotta reads as
+       an alert on a button, green reads as go. Brand, links and accents
+       stay terracotta; --p2m-action is buttons only. White on #198754
+       is ~4.6:1, so it passes in both themes. */
+    --p2m-action: #198754;
+    --p2m-action-hover: #146C43;
+    --p2m-action-ring: rgba(25, 135, 84, 0.25);
+    --p2m-on-action: #FFFFFF;
     --p2m-accent: #D9A441;
     --p2m-accent-soft: #FBF3E2;
     /* -- Brand palette (2026-11-28): terracotta stays for logo + hero;
@@ -107,6 +115,11 @@
     --p2m-primary-soft: rgba(242, 107, 74, 0.14);
     --p2m-primary-rgb: 242, 107, 74;
     --p2m-on-primary: #221410;
+    /* Same go-green as light mode: white on #198754 passes in dark too. */
+    --p2m-action: #198754;
+    --p2m-action-hover: #146C43;
+    --p2m-action-ring: rgba(25, 135, 84, 0.35);
+    --p2m-on-action: #FFFFFF;
     --p2m-accent: #E4B95C;
     --p2m-accent-soft: rgba(228, 185, 92, 0.14);
     --p2m-secondary: #7FA393;
@@ -858,36 +871,36 @@ input[type="password"]::placeholder {
 .btn:active { transform: scale(0.98); }
 
 .btn-primary {
-    background-color: var(--p2m-primary);
-    border-color: var(--p2m-primary);
-    color: var(--p2m-on-primary);
+    background-color: var(--p2m-action);
+    border-color: var(--p2m-action);
+    color: var(--p2m-on-action);
 }
 
 .btn-primary:hover,
 .btn-primary:focus,
 .btn-primary:active {
-    background-color: var(--p2m-primary-hover);
-    border-color: var(--p2m-primary-hover);
-    color: var(--p2m-on-primary);
+    background-color: var(--p2m-action-hover);
+    border-color: var(--p2m-action-hover);
+    color: var(--p2m-on-action);
 }
 
 .btn-primary:focus-visible {
-    box-shadow: 0 0 0 3px var(--p2m-focus-ring);
+    box-shadow: 0 0 0 3px var(--p2m-action-ring);
 }
 
 /* Bootstrap 5.3 compiles button-variant colours as static hex, so the
    --bs-primary override above does not reach them — override explicitly. */
 .btn-outline-primary {
-    color: var(--p2m-primary);
-    border-color: var(--p2m-primary);
+    color: var(--p2m-action);
+    border-color: var(--p2m-action);
 }
 
 .btn-outline-primary:hover,
 .btn-outline-primary:focus,
 .btn-outline-primary:active {
-    color: var(--p2m-on-primary);
-    background-color: var(--p2m-primary);
-    border-color: var(--p2m-primary);
+    color: var(--p2m-on-action);
+    background-color: var(--p2m-action);
+    border-color: var(--p2m-action);
 }
 
 .btn-outline-secondary {

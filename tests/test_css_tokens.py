@@ -51,3 +51,30 @@ def test_multilayer_shadow_tokens_used_whole(app):
                 "box-shadow uses a multi-layer --p2m-shadow-N token "
                 f"mid-declaration (invalid, dropped by the browser): {value}"
             )
+
+
+def test_buttons_use_go_green_not_terracotta(app):
+    """Buttons are green (2026-12-07): terracotta reads as an alert.
+
+    --p2m-action is defined in both themes and is what .btn-primary and
+    .btn-outline-primary consume. Terracotta stays the brand colour:
+    --p2m-primary is still #D9481C in the light block.
+    """
+    css = _css_text(app)
+    assert css.count('--p2m-action: #198754;') == 2, (
+        'expected --p2m-action: #198754 in both light and dark blocks')
+    assert '--p2m-action-hover: #146C43;' in css
+    assert '--p2m-on-action: #FFFFFF;' in css
+
+    primary = re.search(r'\.btn-primary\s*\{([^}]+)\}', css)
+    assert primary, '.btn-primary rule missing'
+    assert 'var(--p2m-action)' in primary.group(1)
+    assert 'var(--p2m-primary)' not in primary.group(1)
+
+    outline = re.search(r'\.btn-outline-primary\s*\{([^}]+)\}', css)
+    assert outline, '.btn-outline-primary rule missing'
+    assert 'var(--p2m-action)' in outline.group(1)
+    assert 'var(--p2m-primary)' not in outline.group(1)
+
+    assert '--p2m-primary: #D9481C;' in css, (
+        'terracotta must stay the brand primary')
