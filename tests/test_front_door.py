@@ -71,6 +71,16 @@ class TestDraftFirstPosting:
         assert 'name="title"' in html
         assert _bounty_count(app) == 0
 
+    def test_how_it_works_sidebar_is_theme_aware(self, client):
+        # The "How it works" sidebar used a hardcoded bg-light card, which
+        # rendered light-on-light (unreadable) in dark mode. .card alone
+        # uses the theme-aware --p2m-surface background.
+        r = client.get('/needs/post')
+        assert r.status_code == 200
+        html = r.data.decode()
+        assert 'How it works' in html
+        assert 'card bg-light' not in html
+
     def test_anonymous_post_valid_draft_redirects_to_login(self, client, app):
         r = client.post('/needs/post', data=FREE_NEED, follow_redirects=False)
         assert r.status_code == 302
