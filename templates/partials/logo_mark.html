@@ -1,12 +1,13 @@
 {# Paid2Match mark — the handshake traced from the original logo,
    served from the shared sprite (static/img/icons.svg, symbol
    #p2m-mark) so the 28 KB of path data ships once, not once per
-   use. currentColor, so it follows the theme (primary terracotta in
-   light mode, light terracotta in dark mode — set via CSS `color`
-   on the parent). The mark is WIDE (723:360, about 2:1): `size` is
+   use. Fixed brand colours since 2026-12-06 (brown + pinkish hands,
+   blue + red sleeves) — the mark no longer follows the theme, and
+   the CSS `color` on the parent is inert for it. The mark is WIDE
+   (723:360, about 2:1): `size` is
    the HEIGHT in px and the width follows from the aspect ratio.
    `uid` is kept only so existing calls don't break — there is no
    mask id to uniquify any more (the trace has real finger gaps).
    Usage: {% from 'partials/logo_mark.html' import logo_mark %}
    then {{ logo_mark(32, 'nav') }} — 32px tall, ~64px wide. #}
-{% macro logo_mark(size=32, uid='mark', class='') %}<svg class="brand-mark {{ class }}" width="{{ (size * 723 / 360)|round|int }}" height="{{ size }}" fill="currentColor" role="img" aria-label="Paid2Match"><use href="{{ url_for('static', filename='img/icons.svg') }}#p2m-mark"></use></svg>{% endmacro %}
+{% macro logo_mark(size=32, uid='mark', class='') %}<svg class="brand-mark {{ class }}" width="{{ (size * 723 / 360)|round|int }}" height="{{ size }}" fill="currentColor" role="img" aria-label="Paid$Match"><use href="{{ url_for('static', filename='img/icons.svg') }}#p2m-mark"></use></svg>{% endmacro %}

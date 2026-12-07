@@ -340,7 +340,7 @@ class TestNavAndThemeRendering:
 
     def test_live_text_wordmark(self, client):
         html = client.get('/').data.decode()
-        assert 'paid<span class="brand-2">2</span>match' in html
+        assert 'paid<span class="brand-2">$</span>match' in html
 
     def test_feed_layout_and_composer_present(self, client, logged_in_user):
         html = client.get('/social/feed').data.decode()

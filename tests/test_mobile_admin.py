@@ -148,7 +148,7 @@ class TestAdminMobileCss:
     def test_service_worker_cache_bumped(self, client):
         r = client.get('/sw.js')
         assert r.status_code == 200
-        assert 'p2m-v13' in r.data.decode()
+        assert 'p2m-v14' in r.data.decode()
 
 
 class TestAdminLinkInMobileMenu:
