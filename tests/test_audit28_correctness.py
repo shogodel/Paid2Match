@@ -48,7 +48,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'group_referrer_share'
+            ).scalar() == 'protected_deals_phase4_group_buy'
             flask_migrate.downgrade(revision='perf_audit25_indexes')
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
@@ -62,7 +62,7 @@ class TestMigrationRoundTrip:
             flask_migrate.upgrade()
             assert db.session.execute(
                 text('SELECT version_num FROM alembic_version')
-            ).scalar() == 'group_referrer_share'
+            ).scalar() == 'protected_deals_phase4_group_buy'
             assert 'tips' in inspect(db.engine).get_table_names()
 
 

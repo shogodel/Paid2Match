@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Protected Deals') }} - Paid2Match{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ _('Protected Deals') }}</h1>
+            <p class="text-muted">{{ _('Gigs, sales, deposits, group buys and referrals with the money held by Stripe until both sides confirm.') }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('deals.post') }}" class="btn btn-primary">{{ _('Post a deal') }}</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('deals.board') }}" class="row g-2 mb-4">
+        <div class="col-md-2">
+            <select name="kind" class="form-select">
+                <option value="">{{ _('All kinds') }}</option>
+                {% for k in kinds %}
+                <option value="{{ k }}" {{ 'selected' if kind == k }}>{{ kind_labels[k] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="category" class="form-select">
+                <option value="">{{ _('All categories') }}</option>
+                {% if kind and categories.get(kind) %}
+                {% for key, label in categories[kind].items() %}
+                <option value="{{ key }}" {{ 'selected' if category == key }}>{{ label }}</option>
+                {% endfor %}
+                {% endif %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input name="place" class="form-control" placeholder="{{ _('Place') }}" value="{{ place or '' }}">
+        </div>
+        <div class="col-md-2">
+            <input name="min_price" type="number" min="0" step="1" class="form-control" placeholder="{{ _('Min price') }}" value="{{ min_price if min_price is not none }}">
+        </div>
+        <div class="col-md-2">
+            <input name="max_price" type="number" min="0" step="1" class="form-control" placeholder="{{ _('Max price') }}" value="{{ max_price if max_price is not none }}">
+        </div>
+        <div class="col-md-2">
+            <input name="q" class="form-control" placeholder="{{ _('Search') }}" value="{{ search_q or '' }}">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-primary w-100" type="submit">{{ _('Filter') }}</button>
+        </div>
+    </form>
+
+    {% if deals %}
+    <div class="row g-3">
+        {% for deal in deals %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                {% if deal.photos %}
+                <a href="{{ url_for('deals.detail', slug_code=deal.url_slug) }}"><img src="{{ deal.photos[0].photo_url }}" class="card-img-top" alt="{{ deal.title }}"></a>
+                {% endif %}
+                <div class="card-body">
+                    <span class="badge bg-secondary">{{ deal.kind_label }}</span>
+                    {% if deal.category_label %}<span class="badge bg-light text-dark">{{ deal.category_label }}</span>{% endif %}
+                    <h5 class="card-title mt-2">
+                        <a href="{{ url_for('deals.detail', slug_code=deal.url_slug) }}">{{ deal.title }}</a>
+                    </h5>
+                    <p class="card-text text-muted">{{ deal.description[:160] }}</p>
+                    <p class="mb-1"><strong>{{ deal.price|money(deal.currency) if deal.price else _('Free') }}</strong>{% if deal.kind == 'group_buy' %} <span class="text-muted small">{{ _('per person') }}</span>{% endif %}</p>
+                    {% if deal.kind == 'group_buy' %}<p class="text-muted small mb-0">{{ _('Participants') }}: {{ participant_counts.get(deal.id, 0) }}{% if deal.max_participants %} / {{ deal.max_participants }}{% endif %}</p>{% endif %}
+                    {% if deal.kind == 'deposit' and deal.event_date %}<p class="text-muted small mb-0">{{ _('Booking date') }}: {{ deal.event_date|dateformat('medium') }}{% if deal.event_time_display %} {{ deal.event_time_display }}{% endif %}</p>{% endif %}
+                    {% if deal.kind in ('sale', 'group_buy') and deal.pickup_location %}<p class="text-muted small mb-0">{{ _('Pickup') }}: {{ deal.pickup_location }}</p>{% endif %}
+                    {% if deal.location %}<p class="text-muted small mb-0">{{ deal.location }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">{{ _('No deals yet — be the first to post one.') }}</p>
+    {% endif %}
+</div>
+{% endblock %}

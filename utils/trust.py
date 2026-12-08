@@ -304,7 +304,14 @@ def ratings_summary(user_id, reviews=None):
     the caller already loaded them (the public profile page does —
     otherwise this re-queries the same rows)."""
     if reviews is None:
-        reviews = revealed_reviews_for_user(user_id)
+        # Phase 0: revealed deal reviews count alongside revealed
+        # match reviews — a completed deal is a completed
+        # transaction, same as a completed referral.
+        from models.deal_review import revealed_deal_reviews_for_user
+        reviews = (
+            revealed_reviews_for_user(user_id)
+            + revealed_deal_reviews_for_user(user_id)
+        )
     if not reviews:
         return None, 0, None
     averages = [(r.rating_primary + r.rating_secondary) / 2 for r in reviews]

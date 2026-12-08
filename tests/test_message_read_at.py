@@ -136,15 +136,13 @@ def test_migration_backfills_read_at(tmp_path):
         ), {'id': unread_id}).one()
         assert unread_row.read_at is None
 
-        # And through the model: read_at round-trips as a datetime
-        # equal to created_at for the read row, None for the unread.
-        from models.message import Message
-        read_msg = db.session.get(Message, read_id)
-        assert read_msg.read_at == read_created
-        assert read_msg.to_dict()['read_at'] == read_created.isoformat()
-        unread_msg = db.session.get(Message, unread_id)
-        assert unread_msg.read_at is None
-        assert unread_msg.to_dict()['read_at'] is None
+        # The model round-trip lives in test_new_message_read_at_
+        # defaults_none (full upgrade to head): at this partial
+        # revision the ORM Message now also selects messages.deal_id
+        # (protected_deals_phase0, later in the chain), which this
+        # table does not have yet — the same reason _make_users above
+        # inserts with raw SQL. The SQL checks above already prove
+        # the backfill; the datetime round-trip is covered there.
 
 
 def test_new_message_read_at_defaults_none(tmp_path):

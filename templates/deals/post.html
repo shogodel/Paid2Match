@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from 'partials/icon.html' import icon %}
+
+{% block title %}{{ _('Post a Deal') }} - Paid2Match{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-3">{{ _('Post a Deal') }}</h1>
+
+    <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
+        {{ icon('lock', 18) }}
+        <span>{{ _('Stripe holds the money — it is not charged yet. Both sides confirm, then Stripe releases it. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+    </div>
+
+    {# No-show rules are deposit-only. No-JS fallback: the alert
+       renders only once the deposit kind is selected (GET
+       ?kind=deposit, a deposit draft round-trip, or a deposit
+       POST-back with validation errors) — never on a gig/sale/
+       referral post. With JS, the toggle below shows/hides the
+       same alert live when the kind select changes, without a
+       round-trip: the div is always in the DOM (hidden by inline
+       style unless deposit is selected) and the translated rules
+       text rides in data attributes so the script can build the
+       alert when the server did not render it. The data
+       attributes deliberately carry the body without the
+       "no-show rules" heading phrase, so a plain GET still
+       contains no rules heading in its HTML. #}
+    <div id="deposit-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'deposit' %} style="display:none"{% endif %} data-rules-title="{{ _('Booking deposits') }}" data-rules-body="{{ _('If the provider doesn\'t show up, you get your deposit back (open a dispute and the admin refunds it). If you don\'t show up, the provider keeps the deposit — they held the slot for you.') }}" data-rules-foot="{{ _('The deposit is held by Stripe until both sides confirm or 48 hours pass.') }}">
+        {% if form.kind.data == 'deposit' %}
+        {{ icon('calendar', 18) }}
+        <span><strong>{{ _('Booking deposits: no-show rules') }}</strong> — {{ _('If the provider doesn\'t show up, you get your deposit back (open a dispute and the admin refunds it). If you don\'t show up, the provider keeps the deposit — they held the slot for you.') }} {{ _('The deposit is held by Stripe until both sides confirm or 48 hours pass.') }}</span>
+        {% endif %}
+    </div>
+    <script>
+    (function () {
+        var kind = document.getElementById('deal-kind');
+        var alert = document.getElementById('deposit-rules-alert');
+        if (!kind || !alert) { return; }
+        function build() {
+            // The server rendered the alert already (deposit was
+            // pre-selected) — nothing to build.
+            if (alert.textContent.trim()) { return; }
+            var span = document.createElement('span');
+            var strong = document.createElement('strong');
+            strong.textContent = alert.dataset.rulesTitle;
+            span.appendChild(strong);
+            span.appendChild(document.createTextNode(
+                ' \u2014 ' + alert.dataset.rulesBody + ' ' +
+                alert.dataset.rulesFoot));
+            alert.appendChild(span);
+        }
+        function toggle() {
+            if (kind.value === 'deposit') {
+                build();
+                alert.style.display = '';
+            } else {
+                alert.style.display = 'none';
+            }
+        }
+        kind.addEventListener('change', toggle);
+        toggle();
+    })();
+    </script>
+
+    <form method="POST" action="{{ url_for('deals.post') }}" novalidate enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">{{ form.kind.label }}</label>
+                {{ form.kind(class="form-select", id="deal-kind") }}
+                {% for error in form.kind.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.category.label }}</label>
+                {{ form.category(class="form-select") }}
+                {% for error in form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+                <label class="form-label">{{ form.title.label }}</label>
+                {{ form.title(class="form-control") }}
+                {% for error in form.title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+                <label class="form-label">{{ form.description.label }}</label>
+                {{ form.description(class="form-control", rows=4) }}
+                {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">{{ form.price.label }}</label>
+                {{ form.price(class="form-control") }}
+                <div class="form-text">{{ _('Sales: at least $5. Group buys: at least $5 per person. Gigs: at least $20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free booking). Referrals: at least $50 (or $0 for free).') }}</div>
+                {% for error in form.price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">{{ form.max_participants.label }}</label>
+                {{ form.max_participants(class="form-control") }}
+                <div class="form-text">{{ _('For group buys: the most people who can join. Leave blank for unlimited.') }}</div>
+                {% for error in form.max_participants.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+                <label class="form-label">{{ form.photos.label }}</label>
+                {{ form.photos(class="form-control", multiple=True) }}
+                <div class="form-text">{{ _('For sales: at least one photo is required, up to 5. PNG, JPG, GIF or WEBP.') }}</div>
+                {% for error in form.photos.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">{{ form.referral_reward.label }}</label>
+                {{ form.referral_reward(class="form-control") }}
+                <div class="form-text">{{ _('For gigs: paid to whoever refers the seller who takes the gig. For referral deals, this is not used — the price is the reward.') }}</div>
+                {% for error in form.referral_reward.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">{{ form.currency.label }}</label>
+                {{ form.currency(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.location.label }}</label>
+                {{ form.location(class="form-control") }}
+                <div class="form-text">{{ _('For gigs: the place where the work happens. For deposits: where the booking happens.') }}</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.pickup_location.label }}</label>
+                {{ form.pickup_location(class="form-control") }}
+                <div class="form-text">{{ _('For sales and group buys: where the buyer picks the item up.') }}</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.event_date.label }}</label>
+                {{ form.event_date(class="form-control") }}
+                <div class="form-text">{{ _('For gigs: the day the work happens. For deposits: the booking date.') }}</div>
+                {% for error in form.event_date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.event_time.label }}</label>
+                {{ form.event_time(class="form-control") }}
+                <div class="form-text">{{ _('For deposits: the time of the booking (optional).') }}</div>
+                {% for error in form.event_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">{{ form.deadline.label }}</label>
+                {{ form.deadline(class="form-control") }}
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    {{ form.attestation(class="form-check-input") }}
+                    <label class="form-check-label">{{ form.attestation.label.text }}</label>
+                    {% for error in form.attestation.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+                <p class="text-muted small">{{ _('Prohibited: weapons, firearms, ammunition, explosives, stolen goods, counterfeit goods, illegal drugs, prescription drugs, adult services, escort services, illegal services, forged documents, money laundering.') }}</p>
+            </div>
+            <div class="col-12">
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

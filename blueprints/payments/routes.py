@@ -1,11 +1,13 @@
 """Payments routes — Stripe Connect onboarding + payout dashboard (M2),
 bump/boost purchases + Pro subscriptions (M3)."""
-from flask import flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import login_required, current_user
 
 from blueprints.payments import payments_bp
 from extensions import db, get_or_404
 from models import ConnectAccount, Payout
+from models.deal import Deal
+from models.deal_payout import DealPayout
 from models.bump import (
     BOOST_MAX_DAYS,
     BOOST_PRICE_PER_DAY_CENTS,
@@ -23,6 +25,7 @@ from utils.bumps import (
     pack_bump_balance,
 )
 from utils.earnings import get_earnings_summary
+from utils.deals import release_deal_escrow
 from utils.payments import (
     create_account_link,
     create_checkout_session,
@@ -140,11 +143,21 @@ def payout_dashboard():
         .order_by(Payout.created_at.desc())
         .all()
     )
+    # Protected Deals: the current user's deal payouts live on the
+    # same page, clearly labeled as deal payouts — a failed deal
+    # payout is retried from here, so it must be listed here.
+    deal_payouts = (
+        DealPayout.query
+        .filter_by(recipient_id=current_user.id)
+        .order_by(DealPayout.created_at.desc())
+        .all()
+    )
     account = ConnectAccount.query.filter_by(user_id=current_user.id).first()
     earnings = get_earnings_summary(current_user.id)
     return render_template(
         'payments/payouts.html',
         payouts=payouts,
+        deal_payouts=deal_payouts,
         account=account,
         total_paid=earnings['total_paid'],
         total_pending=earnings['total_pending'],
@@ -157,8 +170,17 @@ def payout_dashboard():
 def retry_payout(payout_id):
     """POST /payments/payouts/<payout_id>/retry - The referrer retries
     a failed or pending payout (e.g. after finishing Connect
-    onboarding)."""
-    payout = get_or_404(Payout, payout_id)
+    onboarding). A DealPayout id resolves to its deal and retries
+    the deal release instead of the bounty release."""
+    payout = db.session.get(Payout, payout_id)
+    if payout is None:
+        # Protected Deals: a DealPayout id retries the deal release
+        # (NOT the bounty release) — the bounty path below is
+        # untouched for Payout rows.
+        deal_payout = db.session.get(DealPayout, payout_id)
+        if deal_payout is None:
+            abort(404)
+        return _retry_deal_payout(deal_payout)
     if payout.referrer_id != current_user.id:
         flash('Access denied', 'danger')
         return redirect(url_for('payments.payout_dashboard'))
@@ -169,6 +191,33 @@ def retry_payout(payout_id):
         flash('This payout is already in progress.', 'info')
         return redirect(url_for('payments.payout_dashboard'))
     ok, msg = release_escrow(payout.match)
+    db.session.commit()
+    if ok:
+        flash(f'Payout retry started: {msg}', 'success')
+    else:
+        flash(f'Payout could not be released: {msg}', 'warning')
+    return redirect(url_for('payments.payout_dashboard'))
+
+
+def _retry_deal_payout(deal_payout):
+    """Retry a failed or pending DealPayout: resolve its deal and
+    re-run the deal release (NOT the bounty release). The release
+    runs with require_both=False — the payout row only exists
+    because a release was already attempted, so the confirmation
+    gate already passed (dual confirmation or auto-release)."""
+    if deal_payout.recipient_id != current_user.id:
+        flash('Access denied', 'danger')
+        return redirect(url_for('payments.payout_dashboard'))
+    if deal_payout.status == 'completed':
+        flash('This payout is already completed.', 'info')
+        return redirect(url_for('payments.payout_dashboard'))
+    if deal_payout.status == 'processing':
+        flash('This payout is already in progress.', 'info')
+        return redirect(url_for('payments.payout_dashboard'))
+    deal = db.session.get(Deal, deal_payout.deal_id)
+    if deal is None:
+        abort(404)
+    ok, msg = release_deal_escrow(deal, require_both=False)
     db.session.commit()
     if ok:
         flash(f'Payout retry started: {msg}', 'success')

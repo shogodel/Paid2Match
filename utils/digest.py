@@ -177,19 +177,93 @@ def build_digest(user):
     lines.append('— The Paid2Match team')
     lines.append(
         'You get this email because you have a verified Paid2Match '
-        'account. (There is no unsubscribe yet — reply to this email '
-        'and we will stop sending it.)'
+        'account.'
+    )
+    lines.append(
+        'Stop these emails: '
+        f"{url_for('digest_unsubscribe', token=digest_unsubscribe_token(user), _external=True)}"
     )
     return ('Your week on Paid2Match', '\n'.join(lines))
 
 
+#: Digest unsubscribe links expire after 30 days — a link that
+#: never expires lets anyone who finds an old inbox unsubscribe
+#: the owner forever.
+DIGEST_UNSUBSCRIBE_TOKEN_MAX_AGE = 30 * 24 * 3600
+
+
+def digest_unsubscribe_token(user):
+    """A signed, per-user unsubscribe token for the digest footer.
+    No database column for the token itself — the signature is the
+    proof, and the opt-out flag lives on the user (see
+    unsubscribe_digest). Timed: the token expires after
+    DIGEST_UNSUBSCRIBE_TOKEN_MAX_AGE."""
+    from flask import current_app
+    from itsdangerous import URLSafeTimedSerializer
+    serializer = URLSafeTimedSerializer(
+        current_app.config['SECRET_KEY'], salt='digest-unsubscribe')
+    return serializer.dumps(user.id)
+
+
+def verify_digest_unsubscribe_token(token):
+    """The user id a digest unsubscribe token was issued for, or
+    None when the token is invalid / tampered with / expired."""
+    from flask import current_app
+    from itsdangerous import URLSafeTimedSerializer, BadSignature
+    serializer = URLSafeTimedSerializer(
+        current_app.config['SECRET_KEY'], salt='digest-unsubscribe')
+    try:
+        return serializer.loads(
+            token, max_age=DIGEST_UNSUBSCRIBE_TOKEN_MAX_AGE)
+    except (BadSignature, ValueError, TypeError):
+        return None
+
+
+def digest_unsubscribe_token_expired(token):
+    """True when the token's signature is valid but it is older than
+    DIGEST_UNSUBSCRIBE_TOKEN_MAX_AGE — so the route can tell the
+    user the link expired instead of just refusing it. (Tokens from
+    before the timed serializer carry no timestamp and fail the
+    signature check instead, so they read as tampered, not
+    expired.)"""
+    from flask import current_app
+    from itsdangerous import (
+        URLSafeTimedSerializer, BadSignature, SignatureExpired,
+    )
+    serializer = URLSafeTimedSerializer(
+        current_app.config['SECRET_KEY'], salt='digest-unsubscribe')
+    try:
+        serializer.loads(token, max_age=DIGEST_UNSUBSCRIBE_TOKEN_MAX_AGE)
+        return False
+    except SignatureExpired:
+        return True
+    except (BadSignature, ValueError, TypeError):
+        return False
+
+
+def unsubscribe_digest(token):
+    """Honor a digest unsubscribe token: set the user's opt-out flag
+    and return the user, or None when the token is invalid. Does not
+    commit — the caller commits."""
+    user_id = verify_digest_unsubscribe_token(token)
+    if user_id is None:
+        return None
+    user = db.session.get(User, user_id)
+    if user is None:
+        return None
+    user.digest_unsubscribed = True
+    return user
+
+
 def digest_recipients():
-    """Active users with a verified email — the digest never goes to
-    unverified addresses."""
+    """Active users with a verified email who have not unsubscribed
+    — the digest never goes to unverified addresses, and an
+    unsubscribed user never gets it again."""
     return User.query.filter(
         User.is_active == True,  # noqa: E712
         User.is_deleted == False,  # noqa: E712
         User.email_verified == True,  # noqa: E712
+        User.digest_unsubscribed == False,  # noqa: E712
     ).all()
 
 

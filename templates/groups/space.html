@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} — {{ _('Group Space') }} - Paid2Match{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1>{{ group.name }}</h1>
+    <p class="text-muted">{{ _('Group space — deals, members and earnings for this group.') }}</p>
+
+    <h2 class="h4 mt-4">{{ _('Deals') }}</h2>
+    {% if deals %}
+    <div class="row g-3">
+        {% for deal in deals %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-secondary">{{ deal.kind_label }}</span>
+                    <h5 class="card-title mt-2">
+                        <a href="{{ url_for('deals.detail', slug_code=deal.url_slug) }}">{{ deal.title }}</a>
+                    </h5>
+                    <p class="card-text text-muted">{{ deal.description[:160] }}</p>
+                    <p class="mb-0"><strong>{{ deal.price|money(deal.currency) if deal.price else _('Free') }}</strong></p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">{{ _('No deals in this group yet.') }}</p>
+    {% endif %}
+
+    {% if is_admin %}
+    <hr class="my-5">
+    <h2 class="h4">{{ _('Admin dashboard') }}</h2>
+    <p><strong>{{ _('Earnings from completed deal payouts') }}:</strong> {{ earnings|money('CAD') if earnings is not none else '—' }}</p>
+
+    <h3 class="h5 mt-4">{{ _('Members') }}</h3>
+    {% if members %}
+    <ul>
+        {% for member in members %}
+        <li>{{ member.full_name }} ({{ member.email }})</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted">{{ _('No members yet.') }}</p>
+    {% endif %}
+
+    <h3 class="h5 mt-4">{{ _('Dispute queue') }}</h3>
+    {% if disputes %}
+    <ul class="list-group">
+        {% for dispute in disputes %}
+        <li class="list-group-item">
+            <strong>{{ dispute.status }}</strong> — {{ dispute.reason }}
+            {% if dispute.status in ('open', 'under_review') and can_resolve_map.get(dispute.id) %}
+            <form method="POST" action="{{ url_for('deals.resolve_dispute_route', dispute_id=dispute.id) }}" class="mt-2 d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="outcome" class="form-select w-auto">
+                    <option value="" selected>{{ _('Choose an outcome') }}</option>
+                    <option value="upheld">{{ _('Upheld — refund') }}</option>
+                    <option value="dismissed">{{ _('Dismissed — continue') }}</option>
+                </select>
+                <input name="resolution" class="form-control" placeholder="{{ _('Resolution (optional)') }}">
+                <button class="btn btn-primary btn-sm" type="submit">{{ _('Resolve') }}</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted">{{ _('No disputes.') }}</p>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -158,7 +158,78 @@
             </div>
         </div>
     </div>
-    {% else %}
+    {% endif %}
+
+    {% if deal_payouts %}
+    <h3 class="mt-5 mb-3">{{ _('Deal payouts') }}</h3>
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{ _('Deal') }}</th>
+                            <th>{{ _('Kind') }}</th>
+                            <th>{{ _('Reward') }}</th>
+                            <th>{{ _('Platform fee') }}</th>
+                            <th>{{ _('You receive') }}</th>
+                            <th>{{ _('Method') }}</th>
+                            <th>{{ _('Status') }}</th>
+                            <th>{{ _('Date') }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payout in deal_payouts %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('deals.detail', slug_code=payout.deal.url_slug) }}">
+                                    {{ payout.deal.title if payout.deal else '—' }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if payout.kind == 'seller' %}
+                                <span class="badge bg-secondary">{{ _('Seller') }}</span>
+                                {% elif payout.kind == 'group_admin' %}
+                                <span class="badge bg-warning text-dark">{{ _('Group admin') }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ _('Referral') }}</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ "{:,.2f}".format(payout.gross_amount) }}</td>
+                            <td>${{ "{:,.2f}".format(payout.platform_fee) }}</td>
+                            <td><strong>${{ "{:,.2f}".format(payout.amount) }} CAD</strong></td>
+                            <td>{{ payout.method|title }}</td>
+                            <td>
+                                <span class="badge bg-{{ {'pending': 'warning', 'processing': 'info', 'completed': 'success', 'failed': 'danger'}.get(payout.status, 'secondary') }}">
+                                    {{ payout.status|title }}
+                                </span>
+                                {% if payout.failure_reason %}
+                                <div class="small text-muted">{{ payout.failure_reason }}</div>
+                                {% endif %}
+                                {% if payout.manual_reference %}
+                                <div class="small text-muted">{{ _('Ref:') }} {{ payout.manual_reference }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ payout.created_at.strftime('%Y-%m-%d') if payout.created_at else '—' }}</td>
+                            <td>
+                                {% if payout.status in ('pending', 'failed') and payout.method == 'stripe' %}
+                                <form method="POST" action="{{ url_for('payments.retry_payout', payout_id=payout.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">{{ _('Retry') }}</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not payouts and not deal_payouts %}
     <div class="alert alert-info">
         {{ _('No payouts yet. When a referral you made is confirmed by both sides, your payout will appear here.') }}
     </div>

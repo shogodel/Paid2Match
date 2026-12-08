@@ -62,6 +62,12 @@ class Group(db.Model):
     bounties = db.relationship(
         'Bounty', backref='group',
         foreign_keys='Bounty.group_id', lazy='dynamic')
+    # Phase 0 Protected Deals: the group's deals (the group space
+    # board) — Group views, not a Space row. viewonly: Deal already
+    # defines its own `group` relationship.
+    deals = db.relationship(
+        'Deal', foreign_keys='Deal.group_id', lazy='dynamic',
+        viewonly=True)
 
     def __repr__(self):
         return f'<Group {self.name} {self.code}>'

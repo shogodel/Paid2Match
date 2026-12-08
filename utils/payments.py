@@ -46,6 +46,8 @@ from extensions import db
 from models import (
     AdminSettings,
     ConnectAccount,
+    DealContribution,
+    DealPayout,
     Dispute,
     Group,
     Match,
@@ -527,13 +529,20 @@ def refresh_connect_account(connect):
 # PaymentIntent capture / cancel / refund
 # ---------------------------------------------------------------------------
 
-def ensure_captured(payment_intent_id):
+def ensure_captured(payment_intent_id, amount_to_capture=None):
     """Capture a PaymentIntent if it is still awaiting capture.
     Returns (ok, error). A PI that is already captured (pre-M2
     immediate-capture payments) counts as success. Loads the API
     key first — earlier versions relied on whatever key a previous
     call in the same process had set, so in a fresh worker the
-    capture failed even with keys configured."""
+    capture failed even with keys configured.
+
+    ``amount_to_capture`` (cents) is a PARTIAL capture: Stripe
+    captures only that much of the authorized amount and the
+    remainder auto-releases on Stripe's clock. Phase 1 deals use
+    it — a rewarded gig with no referrer captures only the price,
+    never the reward. None (the default) captures in full, which
+    is the bounty behaviour and stays unchanged."""
     if not _set_api_key():
         return False, 'Stripe is not configured.'
     try:
@@ -546,7 +555,12 @@ def ensure_captured(payment_intent_id):
     if status != 'requires_capture':
         return False, f'Payment is {status!r} — it cannot be captured.'
     try:
-        stripe.PaymentIntent.capture(payment_intent_id)
+        if amount_to_capture is not None:
+            stripe.PaymentIntent.capture(
+                payment_intent_id,
+                amount_to_capture=int(amount_to_capture))
+        else:
+            stripe.PaymentIntent.capture(payment_intent_id)
     except stripe.error.StripeError as exc:
         return False, str(exc)
     return True, None
@@ -1295,6 +1309,13 @@ def on_connect_ready(connect):
     # utils.payments, so a top-level import would be circular).
     from utils.paid_spaces import retry_pending_space_payouts
     retry_pending_space_payouts(connect.user_id)
+    # Protected Deals: a deal payout that waited as 'pending' while
+    # this user had no Connect account is released now that
+    # onboarding is complete (same hook as the retries above; lazy
+    # import — utils.deals imports utils.payments, so a top-level
+    # import would be circular).
+    from utils.deals import retry_deal_payouts
+    retry_deal_payouts(connect.user_id)
 
 
 def handle_account_updated(account_obj):
@@ -1312,6 +1333,84 @@ def handle_account_updated(account_obj):
     return connect
 
 
+def _handle_deal_transfer_event(event_type, payout):
+    """``transfer.paid`` / ``transfer.failed`` / ``transfer.reversed``
+    for a DealPayout — the same transitions as for a match Payout.
+    Completing the last outstanding payout of a deal completes the
+    deal (see utils.deals._maybe_complete_deal); a FAILED payout
+    does not — the deal stays in awaiting_confirmation so the
+    sweep or a manual retry from the payouts page can pay it out.
+    A failure that lands AFTER the deal already completed (a
+    transfer reported paid, then failed/reversed — the money never
+    arrived) REOPENS the deal to awaiting_confirmation and returns
+    the group-buy share to held, so the sweep/retry can actually
+    re-release it; otherwise the failed payout would be stranded
+    on a terminal deal no retry path touches. The failure
+    notification tells the recipient to retry it from their payouts
+    page, which lists DealPayouts and retries them
+    (see payments.retry_payout). Idempotent: a duplicate event is
+    a no-op because the status is already there. Does not commit."""
+    from flask_babel import gettext as _
+    from utils.deals import _maybe_complete_deal
+    if event_type == 'transfer.paid':
+        if payout.status != 'completed':
+            payout.set_status('completed')
+            payout.failure_reason = None
+            notify(
+                payout.recipient_id,
+                'payment_released',
+                _('Your payout was sent'),
+                _('Your payout of $%(amount)s CAD is on its way to your '
+                  'Stripe account.', amount=f'{payout.amount:,.2f}'),
+                link_url='/payments/payouts',
+            )
+            deal = payout.deal
+            if deal is not None:
+                _maybe_complete_deal(deal)
+    elif event_type in ('transfer.failed', 'transfer.reversed'):
+        if payout.status != 'failed':
+            payout.set_status('failed')
+            payout.failure_reason = (
+                f'Stripe transfer {event_type.split(".")[1]}.'
+            )
+            notify(
+                payout.recipient_id,
+                'payout_failed',
+                _('Your payout failed'),
+                _('Stripe could not send your payout. Please check your '
+                  'payout details, then retry it from your payouts page.'),
+                link_url='/payments/payouts',
+            )
+            deal = payout.deal
+            if deal is not None:
+                # A group-buy share whose transfer failed goes back
+                # to held: the money was captured but never left,
+                # so the retry must be able to release it again —
+                # otherwise the share would sit 'released' with a
+                # failed payout forever.
+                if payout.contribution_id:
+                    contribution = db.session.get(
+                        DealContribution, payout.contribution_id)
+                    if (contribution is not None
+                            and contribution.status == 'released'):
+                        contribution.status = 'held'
+                if deal.status == 'completed':
+                    # The transfer was reported paid, the deal
+                    # completed — and now Stripe says the money
+                    # never arrived. Reopen the deal so the
+                    # payout is retryable (the sweep and
+                    # retry_deal_payouts both skip completed
+                    # deals); the money is still captured, so the
+                    # payment goes back to 'secured'. The
+                    # auto-release deadline already passed, so
+                    # the sweep retries on its next run.
+                    deal.set_status('awaiting_confirmation')
+                    deal.payment_status = 'secured'
+                _maybe_complete_deal(deal)
+    # transfer.created: the payout is already 'processing' — nothing to do.
+    return payout
+
+
 def handle_transfer_event(event_type, transfer_obj):
     """``transfer.created`` / ``transfer.paid`` / ``transfer.failed`` /
     ``transfer.reversed``. Marks the payout (and its match) completed
@@ -1320,8 +1419,16 @@ def handle_transfer_event(event_type, transfer_obj):
     transfer_id = _stripe_get(transfer_obj, 'id')
     payout = Payout.query.filter_by(stripe_transfer_id=transfer_id).first()
     if payout is None:
-        logger.info('transfer event %s for unknown transfer %s', event_type, transfer_id)
-        return None
+        # Protected Deals: the transfer may be a DealPayout, not a
+        # match Payout — same paid → completed / failed|reversed →
+        # failed transitions, and completing the last outstanding
+        # payout of a deal completes the deal.
+        deal_payout = DealPayout.query.filter_by(
+            stripe_transfer_id=transfer_id).first()
+        if deal_payout is None:
+            logger.info('transfer event %s for unknown transfer %s', event_type, transfer_id)
+            return None
+        return _handle_deal_transfer_event(event_type, deal_payout)
     if event_type == 'transfer.paid':
         if payout.status != 'completed':
             payout.set_status('completed')

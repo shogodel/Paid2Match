@@ -39,6 +39,13 @@ from .profile_view import ProfileView
 from .connect_account import ConnectAccount
 from .payout import Payout
 from .review import Review, maybe_reveal_reviews, revealed_reviews_for_user
+from .deal import Deal, MIN_GIG_PRICE_CAD, MIN_REFERRAL_DEAL_CAD, MIN_SALE_PRICE_CAD, DEAL_PLATFORM_SHARE_PERCENT
+from .deal_photo import DealPhoto
+from .deal_dispute import DealDispute
+from .deal_review import DealReview, maybe_reveal_deal_reviews, revealed_deal_reviews_for_user
+from .deal_payout import DealPayout
+from .deal_milestone import DealMilestone
+from .deal_contribution import DealContribution
 from .verification import VerificationRequest
 from .bump import Bump, BumpPackPurchase, Boost, RecurringBump
 from .subscription import ProSubscription
@@ -96,6 +103,19 @@ __all__ = [
     'Review',
     'maybe_reveal_reviews',
     'revealed_reviews_for_user',
+    'Deal',
+    'MIN_GIG_PRICE_CAD',
+    'MIN_REFERRAL_DEAL_CAD',
+    'MIN_SALE_PRICE_CAD',
+    'DEAL_PLATFORM_SHARE_PERCENT',
+    'DealPhoto',
+    'DealDispute',
+    'DealReview',
+    'maybe_reveal_deal_reviews',
+    'revealed_deal_reviews_for_user',
+    'DealPayout',
+    'DealMilestone',
+    'DealContribution',
     'VerificationRequest',
     'Bump',
     'BumpPackPurchase',

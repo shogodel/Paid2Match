@@ -307,6 +307,7 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
     from blueprints.tips import tips_bp
     from blueprints.wins import wins_bp
     from blueprints.groups import groups_bp
+    from blueprints.deals import deals_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(bounties_bp, url_prefix='/needs')
@@ -325,6 +326,7 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
     app.register_blueprint(tips_bp)
     app.register_blueprint(wins_bp, url_prefix='/wins')
     app.register_blueprint(groups_bp, url_prefix='/join')
+    app.register_blueprint(deals_bp, url_prefix='/deals')
 
     # Security headers on every response. The nginx config in
     # APP_STRUCTURE.txt documents the same headers, but the app
@@ -410,6 +412,16 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
                   + ', '.join(s.slug for s in created))
         else:
             print('Spaces already seeded — nothing to do.')
+
+    # Phase 0 Protected Deals: auto-release due deals (see
+    # utils/deals.py auto_release_sweep). Run on a schedule — the
+    # cron line lives in DEPLOYMENT.md.
+    @app.cli.command('release-due-deals')
+    def release_due_deals_command():
+        from utils.deals import auto_release_sweep
+        released = auto_release_sweep()
+        db.session.commit()
+        print(f'Auto-released {len(released)} deal(s).')
 
     # Phase 3: weekly digest email (utils/digest.py). Recipients are
     # active users with a verified email. Mail goes through Resend
@@ -581,6 +593,30 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
         """Public help page — sign-in recovery and support contact."""
         return render_template('help.html')
 
+    @app.route('/digest/unsubscribe')
+    def digest_unsubscribe():
+        """GET /digest/unsubscribe?token=… — honor a digest
+        unsubscribe link (one click, no sign-in: the signed token is
+        the proof). A bad token is a plain 400, never a stack trace."""
+        from flask_babel import gettext as _
+        from utils.digest import (
+            digest_unsubscribe_token_expired, unsubscribe_digest,
+        )
+        token = request.args.get('token', '')
+        user = unsubscribe_digest(token)
+        if user is None:
+            if digest_unsubscribe_token_expired(token):
+                flash(_('That unsubscribe link has expired — links last '
+                        '30 days. Use the link in a recent weekly digest '
+                        'email instead.'),
+                      'warning')
+            abort(400)
+        db.session.commit()
+        flash(_('You are unsubscribed from the weekly digest. You can '
+                'still use Paid2Match — only the weekly email stops.'),
+              'success')
+        return redirect(url_for('index'))
+
     @app.route('/privacy')
     def privacy():
         """Public privacy policy page."""
@@ -705,6 +741,10 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
                           share_form=ShareForm())
 
     # Error handlers
+    @app.errorhandler(400)
+    def bad_request_error(error):
+        return render_template('errors/400.html'), 400
+
     @app.errorhandler(403)
     def forbidden_error(error):
         return render_template('errors/403.html'), 403

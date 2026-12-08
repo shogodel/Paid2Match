@@ -50,6 +50,10 @@ class User(db.Model, UserMixin):
     # grandfathered as verified by the M0 migration.
     email_verified = db.Column(db.Boolean, default=False)
     email_verified_at = db.Column(db.DateTime, nullable=True)
+    # Weekly digest opt-out (Phase 0): set via the tokenized
+    # unsubscribe link in the digest itself. Default False — users
+    # are in until they opt out.
+    digest_unsubscribed = db.Column(db.Boolean, default=False, nullable=False, server_default='0')
     # Founding referrer (M2): admin-set flag. Founding referrers pay a
     # 15% platform fee instead of the standard 20% for 12 months.
     founding_referrer = db.Column(db.Boolean, default=False)

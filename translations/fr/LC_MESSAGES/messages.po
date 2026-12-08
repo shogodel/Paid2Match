@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Paid2Match\n"
 "Report-Msgid-Bugs-To: support@paid2match.com\n"
-"POT-Creation-Date: 2026-12-07 04:42+0000\n"
+"POT-Creation-Date: 2026-12-08 11:58+0000\n"
 "PO-Revision-Date: 2024-04-24 12:00+0000\n"
 "Last-Translator: \n"
 "Language: fr_CA\n"
@@ -15,6 +15,22 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: app.py:609
+msgid ""
+"That unsubscribe link has expired — links last 30 days. Use the link in a"
+" recent weekly digest email instead."
+msgstr ""
+"Ce lien de désinscription a expiré — les liens sont valables 30 jours. "
+"Utilisez le lien dans un courriel hebdomadaire récent."
+
+#: app.py:615
+msgid ""
+"You are unsubscribed from the weekly digest. You can still use Paid2Match"
+" — only the weekly email stops."
+msgstr ""
+"Vous êtes désabonné de l’infolettre hebdomadaire. Vous pouvez toujours "
+"utiliser Paid2Match — seul l’e-mail hebdomadaire s’arrête."
 
 #: blueprints/intro_bounties.py:37
 msgid "Who do you want to be introduced to?"
@@ -36,8 +52,8 @@ msgstr "Montant de la récompense"
 msgid "The reward must be more than zero."
 msgstr "La récompense doit être supérieure à zéro."
 
-#: blueprints/bounties/forms.py:59 blueprints/intro_bounties.py:62
-#: templates/partials/staked_vouch_form.html:19
+#: blueprints/bounties/forms.py:59 blueprints/deals/forms.py:135
+#: blueprints/intro_bounties.py:62 templates/partials/staked_vouch_form.html:19
 #: templates/partials/tip_button.html:39 templates/tips/new.html:20
 msgid "Currency"
 msgstr "Devise"
@@ -159,15 +175,17 @@ msgstr ""
 "Votre histoire est maintenant sur le mur des victoires. Merci de l’avoir "
 "partagée !"
 
-#: blueprints/bounties/forms.py:29 blueprints/social/forms.py:88
+#: blueprints/bounties/forms.py:29 blueprints/deals/forms.py:120
+#: blueprints/social/forms.py:88
 msgid "Title"
 msgstr "Titre"
 
-#: blueprints/bounties/forms.py:35 templates/payments/payouts.html:176
+#: blueprints/bounties/forms.py:35 templates/payments/payouts.html:247
 msgid "Vertical"
 msgstr "Secteur"
 
-#: blueprints/bounties/forms.py:41 templates/bounties/board.html:60
+#: blueprints/bounties/forms.py:41 blueprints/deals/forms.py:118
+#: templates/bounties/board.html:60
 msgid "Category"
 msgstr "Catégorie"
 
@@ -196,7 +214,8 @@ msgstr "En recherche d’opportunité"
 msgid "Offering Opportunity"
 msgstr "Offre d’opportunité"
 
-#: blueprints/bounties/forms.py:48 templates/bounties/detail.html:68
+#: blueprints/bounties/forms.py:48 blueprints/deals/forms.py:124
+#: templates/bounties/detail.html:68
 msgid "Description"
 msgstr "Description"
 
@@ -225,16 +244,16 @@ msgstr ""
 "Les besoins payants exigent une prime d’au moins %(floor)s $ — ou "
 "publiez-le comme besoin communautaire gratuit (0 $)."
 
-#: blueprints/bounties/forms.py:88 blueprints/profile/forms.py:32
-#: blueprints/profile/forms.py:81 blueprints/social/forms.py:32
-#: blueprints/social/forms.py:92 templates/bounties/board.html:77
-#: templates/bounties/board.html:78
+#: blueprints/bounties/forms.py:88 blueprints/deals/forms.py:138
+#: blueprints/profile/forms.py:32 blueprints/profile/forms.py:81
+#: blueprints/social/forms.py:32 blueprints/social/forms.py:92
+#: templates/bounties/board.html:77 templates/bounties/board.html:78
 #: templates/bounties/recruitment_board.html:38
 #: templates/bounties/services_board.html:38 templates/social/people.html:14
 msgid "Location"
 msgstr "Lieu"
 
-#: blueprints/bounties/forms.py:91
+#: blueprints/bounties/forms.py:91 blueprints/deals/forms.py:149
 msgid "Deadline"
 msgstr "Échéance"
 
@@ -281,11 +300,363 @@ msgstr ""
 "Connectez-vous pour publier votre besoin — ce que vous avez écrit "
 "estconservé."
 
-#: blueprints/groups/routes.py:62
+#: blueprints/deals/forms.py:113
+msgid "What kind of deal is this?"
+msgstr "Quel type de transaction est-ce ?"
+
+#: blueprints/deals/forms.py:115
+msgid "Please select a kind"
+msgstr "Veuillez choisir un type"
+
+#: blueprints/deals/forms.py:121
+msgid "Title is required"
+msgstr "Le titre est requis"
+
+#: blueprints/deals/forms.py:122
+msgid "Title must be between 10 and 200 characters"
+msgstr "Le titre doit contenir entre 10 et 200 caractères"
+
+#: blueprints/deals/forms.py:125
+msgid "Description is required"
+msgstr "La description est requise"
+
+#: blueprints/deals/forms.py:126
+msgid "Please provide at least 20 characters"
+msgstr "Veuillez fournir au moins 20 caractères"
+
+#: blueprints/deals/forms.py:128
+msgid "Price (CAD)"
+msgstr "Prix (CAD)"
+
+#: blueprints/deals/forms.py:129
+msgid "Price must be between $0 and $100,000"
+msgstr "Le prix doit être entre 0 $ et 100 000 $"
+
+#: blueprints/deals/forms.py:131
+msgid "Photos"
+msgstr "Photos"
+
+#: blueprints/deals/forms.py:132
+msgid "Referral reward (optional, CAD)"
+msgstr "Récompense de recommandation (facultatif, CAD)"
+
+#: blueprints/deals/forms.py:133
+msgid "Referral reward must be between $0 and $100,000"
+msgstr "La récompense de parrainage doit être entre 0 $ et 100 000 $"
+
+#: blueprints/deals/forms.py:139
+msgid "Location must be under 200 characters"
+msgstr "Le lieu doit contenir moins de 200 caractères"
+
+#: blueprints/deals/forms.py:141
+msgid "Pickup location"
+msgstr "Lieu de cueillette"
+
+#: blueprints/deals/forms.py:142
+msgid "Pickup location must be under 200 characters"
+msgstr "Le lieu de ramassage doit contenir moins de 200 caractères"
+
+#: blueprints/deals/forms.py:144 templates/deals/detail.html:45
+msgid "Service date"
+msgstr "Date du service"
+
+#: blueprints/deals/forms.py:148 templates/deals/detail.html:51
+msgid "Booking time"
+msgstr "Heure de la réservation"
+
+#: blueprints/deals/forms.py:154
+msgid "Maximum participants (optional)"
+msgstr "Nombre maximum de participants (facultatif)"
+
+#: blueprints/deals/forms.py:157
+msgid "Maximum participants must be between 1 and 1000"
+msgstr "Le nombre maximum de participants doit être entre 1 et 1000"
+
+#: blueprints/deals/forms.py:160
+msgid ""
+"I confirm this deal does not contain any prohibited item or service "
+"(weapons, drugs, stolen or counterfeit goods, illegal services, adult "
+"services)."
+msgstr ""
+"Je confirme que cette transaction ne contient aucun article ou service "
+"interdit (armes, drogues, biens volés ou contrefaits, services illégaux, "
+"services pour adultes)."
+
+#: blueprints/deals/forms.py:163
+msgid "Please confirm your deal contains nothing prohibited"
+msgstr "Veuillez confirmer que votre offre ne contient rien d’interdit"
+
+#: blueprints/deals/forms.py:165
+msgid "Post Deal"
+msgstr "Publier la transaction"
+
+#: blueprints/deals/forms.py:171 blueprints/deals/forms.py:180
+#, python-format
+msgid ""
+"This deal mentions something prohibited (%(item)s) — prohibited items and"
+" services cannot be posted."
+msgstr ""
+"Cette transaction mentionne quelque chose d’interdit (%(item)s) — les "
+"articles et services interdits ne peuvent pas être publiés."
+
+#: blueprints/deals/forms.py:188
+msgid "The service date cannot be in the past."
+msgstr "La date du service ne peut pas être dans le passé."
+
+#: blueprints/deals/forms.py:200 blueprints/social/routes.py:715
+#: blueprints/social/routes.py:973
+msgid "Please use a PNG, JPG, GIF or WEBP photo."
+msgstr "Veuillez utiliser une photo PNG, JPG, GIF ou WEBP."
+
+#: blueprints/deals/forms.py:204
+#, python-format
+msgid "A listing can have at most %(max)s photos."
+msgstr "Une annonce peut contenir au maximum %(max)s photos."
+
+#: blueprints/deals/forms.py:209
+msgid ""
+"A sale listing needs at least one photo — buyers need to see what they "
+"are buying."
+msgstr ""
+"Une annonce de vente doit contenir au moins une photo — les acheteurs "
+"doivent voir ce qu’ils achètent."
+
+#: blueprints/deals/forms.py:220 blueprints/deals/forms.py:225
+#: blueprints/deals/routes.py:660
+#, python-format
+msgid "A sale needs a price of at least $%(floor)s."
+msgstr "Une vente doit avoir un prix d’au moins %(floor)s $."
+
+#: blueprints/deals/forms.py:236 blueprints/deals/forms.py:242
+#: blueprints/deals/routes.py:681
+#, python-format
+msgid "A group buy needs a per-person share of at least $%(floor)s."
+msgstr "Un achat groupé nécessite une part d’au moins %(floor)s $ par personne."
+
+#: blueprints/deals/forms.py:251
+#, python-format
+msgid ""
+"A paid gig needs a price of at least $%(floor)s — or post it as a free "
+"deal ($0)."
+msgstr ""
+"Un petit boulot payant doit coûter au moins %(floor)s $ — ou publiez-le "
+"comme transaction gratuite (0 $)."
+
+#: blueprints/deals/forms.py:261
+#, python-format
+msgid ""
+"A paid deposit needs a price of at least $%(floor)s — or post it as a "
+"free deal ($0)."
+msgstr ""
+"Un dépôt payant doit coûter au moins %(floor)s $ — ou publiez-le comme "
+"transaction gratuite (0 $)."
+
+#: blueprints/deals/forms.py:267
+#, python-format
+msgid ""
+"A paid referral deal needs a price of at least $%(floor)s — or post it as"
+" a free deal ($0)."
+msgstr ""
+"Une transaction de recommandation payante doit coûter au moins %(floor)s "
+"$ — ou publiez-la comme transaction gratuite (0 $)."
+
+#: blueprints/deals/forms.py:281
+msgid "A referral reward can only be attached to a referral or gig deal."
+msgstr ""
+"Une récompense de parrainage ne peut être jointe qu’à une offre de "
+"parrainage ou à un gig."
+
+#: blueprints/deals/forms.py:289 blueprints/deals/routes.py:672
+#: utils/deals.py:354
+msgid ""
+"A referral reward needs a paid deal — a free deal cannot carry a referral"
+" reward."
+msgstr ""
+"Une récompense de parrainage exige une offre payante — une offre gratuite"
+" ne peut pas en offrir."
+
+#: blueprints/deals/forms.py:296
+#, python-format
+msgid "A referral reward needs to be at least $%(floor)s."
+msgstr "Une récompense de recommandation doit être d’au moins %(floor)s $."
+
+#: blueprints/deals/forms.py:303
+msgid "What went wrong?"
+msgstr "Qu’est-ce qui s’est mal passé ?"
+
+#: blueprints/deals/forms.py:304
+msgid "Please explain what went wrong"
+msgstr "Veuillez expliquer ce qui s’est mal passé."
+
+#: blueprints/deals/forms.py:305
+msgid "Please explain in 20 to 2000 characters"
+msgstr "Veuillez expliquer en 20 à 2000 caractères"
+
+#: blueprints/deals/forms.py:307
+msgid "Open Dispute"
+msgstr "Ouvrir un litige"
+
+#: blueprints/deals/forms.py:312 templates/bounties/detail.html:314
+#: templates/bounties/detail.html:316 templates/messages/compose.html:31
+#: templates/profile/public.html:51
+msgid "Message"
+msgstr "Message"
+
+#: blueprints/deals/forms.py:313
+msgid "Write a message first"
+msgstr "Écrivez d’abord un message."
+
+#: blueprints/deals/forms.py:314
+msgid "Message must be under 5000 characters"
+msgstr "Le message doit contenir moins de 5000 caractères"
+
+#: blueprints/deals/forms.py:316 templates/messages/compose.html:36
+msgid "Send"
+msgstr "Envoyer"
+
+#: blueprints/deals/routes.py:612
+msgid "You are signed in — review your deal and publish it."
+msgstr "Vous êtes connecté — vérifiez votre transaction et publiez-la."
+
+#: blueprints/deals/routes.py:634
+msgid ""
+"Sign in to publish your deal — your draft was shortened to fit, you can "
+"expand it after signing in."
+msgstr ""
+"Connectez-vous pour publier votre transaction — votre brouillon a été "
+"raccourci pour tenir, vous pourrez le compléter après la connexion."
+
+#: blueprints/deals/routes.py:638
+msgid "Sign in to publish your deal — what you wrote is kept."
+msgstr ""
+"Connectez-vous pour publier votre transaction — ce que vous avez écrit "
+"est conservé."
+
+#: blueprints/deals/routes.py:643
+msgid "Your photos were not kept — add them again after signing in."
+msgstr ""
+"Vos photos n’ont pas été conservées — ajoutez-les de nouveau après vous "
+"être connecté."
+
+#: blueprints/deals/routes.py:650
+msgid "That category does not belong to the chosen kind."
+msgstr "Cette catégorie ne correspond pas au type choisi."
+
+#: blueprints/deals/routes.py:729 blueprints/deals/routes.py:739
+msgid "Your photos could not be saved — please try posting again."
+msgstr ""
+"Vos photos n’ont pas pu être enregistrées — veuillez essayer de publier "
+"de nouveau."
+
+#: blueprints/deals/routes.py:752
+msgid "Listing posted!"
+msgstr "Annonce publiée !"
+
+#: blueprints/deals/routes.py:758
+msgid "Group buy posted!"
+msgstr "Achat groupé publié !"
+
+#: blueprints/deals/routes.py:777
+msgid "Deal posted!"
+msgstr "Transaction publiée !"
+
+#: blueprints/deals/routes.py:779
+msgid "Deal created! Secure the payment to publish it."
+msgstr "Transaction créée ! Sécurisez le paiement pour la publier."
+
+#: blueprints/deals/routes.py:805
+msgid "Group buys are funded by the participants — use the Join button."
+msgstr ""
+"Les achats groupés sont financés par les participants — utilisez le "
+"bouton Rejoindre."
+
+#: blueprints/deals/routes.py:809 utils/deals.py:339
+msgid "You cannot buy your own listing."
+msgstr "Vous ne pouvez pas acheter votre propre annonce."
+
+#: blueprints/deals/routes.py:812
+msgid "This listing is no longer available."
+msgstr "Cette annonce n’est plus disponible."
+
+#: blueprints/deals/routes.py:816 blueprints/deals/routes.py:915
+#: blueprints/messages/routes.py:624 blueprints/messages/routes.py:642
+msgid "Access denied"
+msgstr "Accès refusé"
+
+#: blueprints/deals/routes.py:819
+msgid "Payment already secured"
+msgstr "Paiement déjà sécurisé"
+
+#: blueprints/deals/routes.py:822
+msgid "This deal is free — no payment needed"
+msgstr "Cette transaction est gratuite — aucun paiement requis"
+
+#: blueprints/deals/routes.py:825
+msgid ""
+"Payments are currently unavailable — this deal cannot be secured right "
+"now."
+msgstr ""
+"Les paiements sont actuellement indisponibles — cette transaction ne peut"
+" pas être sécurisée pour l’instant."
+
+#: blueprints/deals/routes.py:840 blueprints/deals/routes.py:939
+msgid "Could not start the payment — please try again."
+msgstr "Impossible de lancer le paiement — veuillez réessayer."
+
+#: blueprints/deals/routes.py:878
+msgid "You joined the group buy — now pay your share to secure it."
+msgstr ""
+"Vous avez rejoint l’achat groupé — payez maintenant votre part pour la "
+"sécuriser."
+
+#: blueprints/deals/routes.py:918 utils/deals.py:653 utils/deals.py:684
+msgid "This share was already paid or cancelled."
+msgstr "Cette part a déjà été payée ou annulée."
+
+#: blueprints/deals/routes.py:921
+msgid "This group buy is no longer open."
+msgstr "Cet achat groupé n’est plus ouvert."
+
+#: blueprints/deals/routes.py:924
+msgid ""
+"Payments are currently unavailable — this share cannot be secured right "
+"now."
+msgstr ""
+"Les paiements sont indisponibles pour le moment — cette part ne peut pas "
+"être sécurisée."
+
+#: blueprints/deals/routes.py:989
+msgid "Please explain what went wrong."
+msgstr "Veuillez expliquer ce qui s’est mal passé."
+
+#: blueprints/deals/routes.py:997
+msgid "Dispute opened — the payment is frozen until it is resolved."
+msgstr "Litige ouvert — le paiement est gelé jusqu’à sa résolution."
+
+#: blueprints/deals/routes.py:1037
+msgid "Only the two sides of this deal can message here."
+msgstr ""
+"Seules les deux parties de cette transaction peuvent échanger des "
+"messages ici."
+
+#: blueprints/deals/routes.py:1041 blueprints/messages/routes.py:182
+msgid "Write a message first."
+msgstr "Écrivez d’abord un message."
+
+#: blueprints/deals/routes.py:1048
+msgid "Nobody has taken this deal yet."
+msgstr "Personne n’a encore pris cette transaction."
+
+#: blueprints/deals/routes.py:1057
+#, python-format
+msgid "New message about \"%(title)s\""
+msgstr "Nouveau message au sujet de « %(title)s »"
+
+#: blueprints/groups/routes.py:71
 msgid "Enter a whole number from 0 to 95."
 msgstr "Entrez un nombre entier de 0 à 95."
 
-#: blueprints/groups/routes.py:67
+#: blueprints/groups/routes.py:76
 #, python-format
 msgid ""
 "Saved — referrers in %(name)s now keep %(value)s percent of what's left "
@@ -295,10 +666,6 @@ msgstr ""
 "Enregistré — les recommandeurs de %(name)s gardent maintenant %(value)s "
 "pour cent de ce qui reste après les frais de paiement, et vous gardez "
 "%(admin)s pour cent. Paid2Match garde 5 pour cent."
-
-#: blueprints/messages/routes.py:182
-msgid "Write a message first."
-msgstr "Écrivez d’abord un message."
 
 #: blueprints/messages/routes.py:185
 #, python-format
@@ -350,10 +717,6 @@ msgstr "Nouveau message de %(name)s"
 #: blueprints/messages/routes.py:610
 msgid "Message sent!"
 msgstr "Message envoyé !"
-
-#: blueprints/messages/routes.py:624 blueprints/messages/routes.py:642
-msgid "Access denied"
-msgstr "Accès refusé"
 
 #: blueprints/profile/forms.py:13 templates/profile/setup.html:60
 msgid "Handles use 3–30 lowercase letters, numbers, dots, dashes or underscores."
@@ -615,8 +978,8 @@ msgstr "Prime ($)"
 msgid "Poll options (one per line)"
 msgstr "Options du sondage (une par ligne)"
 
-#: blueprints/social/forms.py:44 templates/base.html:163
-#: templates/base.html:519 templates/base.html:520
+#: blueprints/social/forms.py:44 templates/base.html:164
+#: templates/base.html:524 templates/base.html:525
 #: templates/social/_composer.html:97 templates/social/_post_card.html:183
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/post_detail.html:2
@@ -643,7 +1006,7 @@ msgid "Share"
 msgstr "Partager"
 
 #: blueprints/social/forms.py:84 templates/payments/payouts.html:103
-#: templates/social/bump.html:100
+#: templates/payments/payouts.html:172 templates/social/bump.html:100
 msgid "Kind"
 msgstr "Type"
 
@@ -680,6 +1043,8 @@ msgid "Scam"
 msgstr "Arnaque"
 
 #: blueprints/social/forms.py:115 models/bounty.py:44 models/bounty.py:52
+#: models/deal.py:131 models/deal.py:138 models/deal.py:149 models/deal.py:159
+#: models/deal.py:168 models/deal.py:171 models/deal.py:174 models/deal.py:177
 msgid "Other"
 msgstr "Autre"
 
@@ -772,10 +1137,6 @@ msgid "This is a paid space — join it to change notification settings."
 msgstr ""
 "C’est un espace payant — rejoignez-le pour modifier vos paramètres de "
 "notification."
-
-#: blueprints/social/routes.py:715 blueprints/social/routes.py:973
-msgid "Please use a PNG, JPG, GIF or WEBP photo."
-msgstr "Veuillez utiliser une photo PNG, JPG, GIF ou WEBP."
 
 #: blueprints/social/routes.py:734 blueprints/social/routes.py:736
 msgid "This is a paid space — join it to post here."
@@ -933,13 +1294,13 @@ msgstr "Votre témoignage vidéo est en ligne."
 msgid "Video removed."
 msgstr "Vidéo supprimée."
 
-#: models/bounty.py:29 templates/base.html:135 templates/base.html:353
-#: templates/base.html:478 templates/bounties/board.html:30
+#: models/bounty.py:29 templates/base.html:135 templates/base.html:357
+#: templates/base.html:483 templates/bounties/board.html:30
 msgid "Recruitment"
 msgstr "Recrutement"
 
-#: models/bounty.py:30 templates/base.html:136 templates/base.html:354
-#: templates/base.html:481 templates/bounties/board.html:31
+#: models/bounty.py:30 templates/base.html:136 templates/base.html:358
+#: templates/base.html:486 templates/bounties/board.html:31
 msgid "Services"
 msgstr "Services"
 
@@ -967,7 +1328,7 @@ msgstr "Ventes"
 msgid "Tech"
 msgstr "Tech"
 
-#: models/bounty.py:47
+#: models/bounty.py:47 models/deal.py:123 models/deal.py:141 models/deal.py:152
 msgid "Home services"
 msgstr "Services à domicile"
 
@@ -975,7 +1336,7 @@ msgstr "Services à domicile"
 msgid "Creative & design"
 msgstr "Création et design"
 
-#: models/bounty.py:49
+#: models/bounty.py:49 models/deal.py:130 models/deal.py:148 models/deal.py:158
 msgid "Professional services"
 msgstr "Services professionnels"
 
@@ -1025,6 +1386,100 @@ msgstr ""
 "Apparaît sur TOUS les tableaux, section vedette de l’accueil, placement "
 "en haut"
 
+#: models/deal.py:70 templates/messages/inbox.html:43
+#: templates/payments/payouts.html:127 templates/payments/payouts.html:196
+#: templates/referrals/detail.html:2 templates/referrals/detail.html:9
+msgid "Referral"
+msgstr "Recommandation"
+
+#: models/deal.py:71
+msgid "Gig"
+msgstr "Petit boulot"
+
+#: models/deal.py:72
+msgid "Sale"
+msgstr "Vente"
+
+#: models/deal.py:73
+msgid "Deposit"
+msgstr "Dépôt"
+
+#: models/deal.py:74
+msgid "Group buy"
+msgstr "Achat groupé"
+
+#: models/deal.py:75
+msgid "Milestone job"
+msgstr "Travail par étapes"
+
+#: models/deal.py:76
+msgid "Event"
+msgstr "Événement"
+
+#: models/deal.py:77
+msgid "Collection"
+msgstr "Collecte"
+
+#: models/deal.py:124 models/deal.py:142
+msgid "Trades"
+msgstr "Métiers"
+
+#: models/deal.py:125 models/deal.py:143 models/deal.py:153
+msgid "Auto"
+msgstr "Auto"
+
+#: models/deal.py:126 models/deal.py:144 models/deal.py:154
+msgid "Moving"
+msgstr "Déménagement"
+
+#: models/deal.py:127 models/deal.py:145 models/deal.py:155
+msgid "Cleaning"
+msgstr "Nettoyage"
+
+#: models/deal.py:128 models/deal.py:146 models/deal.py:156
+msgid "Tutoring"
+msgstr "Tutorat"
+
+#: models/deal.py:129 models/deal.py:147 models/deal.py:157
+msgid "Creative"
+msgstr "Créatif"
+
+#: models/deal.py:134 models/deal.py:164
+msgid "Electronics"
+msgstr "Électronique"
+
+#: models/deal.py:135 models/deal.py:165
+msgid "Home & garden"
+msgstr "Maison et jardin"
+
+#: models/deal.py:136 models/deal.py:166
+msgid "Vehicles"
+msgstr "Véhicules"
+
+#: models/deal.py:137 models/deal.py:167
+msgid "Clothing"
+msgstr "Vêtements"
+
+#: models/deal_review.py:30 models/review.py:34
+msgid "Communication & speed"
+msgstr "Communication et rapidité"
+
+#: models/deal_review.py:30 models/review.py:34
+msgid "Payment reliability"
+msgstr "Fiabilité du paiement"
+
+#: models/deal_review.py:31
+msgid "Quality of work"
+msgstr "Qualité du travail"
+
+#: models/deal_review.py:31 models/deal_review.py:32 models/review.py:33
+msgid "Communication"
+msgstr "Communication"
+
+#: models/deal_review.py:32 models/review.py:33
+msgid "Referral quality"
+msgstr "Qualité de la recommandation"
+
 #: models/post.py:25 models/post.py:26 templates/social/_composer.html:94
 msgid "Referral need"
 msgstr "Besoin de recommandation"
@@ -1056,22 +1511,6 @@ msgstr "Téléchargez une photo"
 #: models/profile.py:128
 msgid "Add skills"
 msgstr "Ajoutez vos compétences"
-
-#: models/review.py:33
-msgid "Referral quality"
-msgstr "Qualité de la recommandation"
-
-#: models/review.py:33
-msgid "Communication"
-msgstr "Communication"
-
-#: models/review.py:34
-msgid "Communication & speed"
-msgstr "Communication et rapidité"
-
-#: models/review.py:34
-msgid "Payment reliability"
-msgstr "Fiabilité du paiement"
 
 #: models/space.py:120 templates/social/space_detail.html:43
 msgid "All posts"
@@ -1114,216 +1553,221 @@ msgstr "Recommandeur"
 msgid "Hired candidate"
 msgstr "Personne embauchée"
 
-#: templates/base.html:73 templates/base.html:229
+#: templates/base.html:73 templates/base.html:230
 msgid "Toggle dark mode"
 msgstr "Basculer en mode sombre"
 
-#: templates/base.html:83 templates/base.html:235 templates/base.html:394
+#: templates/base.html:83 templates/base.html:236 templates/base.html:399
 msgid "Language"
 msgstr "Langue"
 
-#: templates/base.html:109 templates/base.html:320 templates/base.html:514
-#: templates/base.html:539 templates/social/feed.html:3
+#: templates/base.html:109 templates/base.html:321 templates/base.html:519
+#: templates/base.html:544 templates/social/feed.html:3
 #: templates/social/feed.html:45 tests/test_phase2.py:166
 msgid "Feed"
 msgstr "Fil"
 
-#: templates/base.html:114 templates/base.html:323
+#: templates/base.html:114 templates/base.html:324
 #: templates/social/people.html:2 templates/social/people.html:5
 #: templates/social/search.html:32 tests/test_phase2.py:167
 #: tests/test_phase2.py:171
 msgid "People"
 msgstr "Personnes"
 
-#: templates/base.html:119 templates/base.html:326 templates/base.html:542
+#: templates/base.html:119 templates/base.html:327 templates/base.html:547
 #: templates/social/spaces.html:3 templates/social/spaces.html:6
 msgid "Spaces"
 msgstr "Espaces"
 
-#: templates/base.html:125 templates/base.html:329 templates/base.html:545
+#: templates/base.html:125 templates/base.html:330 templates/base.html:550
 msgid "Needs"
 msgstr "Besoins"
 
-#: templates/base.html:131 templates/base.html:348
+#: templates/base.html:131 templates/base.html:352
 #: templates/social/search.html:82
 msgid "Opportunities"
 msgstr "Opportunités"
 
-#: templates/base.html:134 templates/base.html:352
+#: templates/base.html:134 templates/base.html:356
 #: templates/bounties/board.html:4 templates/bounties/board.html:10
 msgid "All Opportunities"
 msgstr "Toutes les opportunités"
 
-#: templates/base.html:137 templates/base.html:355 templates/base.html:484
+#: templates/base.html:137 templates/base.html:333 templates/base.html:359
+#: templates/groups/space.html:10
+msgid "Deals"
+msgstr "Transactions"
+
+#: templates/base.html:138 templates/base.html:360 templates/base.html:489
 #: templates/social/pledges.html:2 templates/social/pledges.html:5
 msgid "Human-reviewed hiring pledge"
 msgstr "Engagement d’embauche révisée par des humains"
 
-#: templates/base.html:138 templates/base.html:356 templates/base.html:487
+#: templates/base.html:139 templates/base.html:361 templates/base.html:492
 msgid "Employer pledge register"
 msgstr "Registre des engagements employeurs"
 
-#: templates/base.html:156
+#: templates/base.html:157
 msgid "Search people, posts, opportunities…"
 msgstr "Rechercher des personnes, des publications, des opportunités…"
 
-#: templates/base.html:156 templates/base.html:332
+#: templates/base.html:157 templates/base.html:336
 #: templates/bounties/board.html:43
 #: templates/bounties/recruitment_board.html:21
-#: templates/bounties/services_board.html:21 templates/messages/inbox.html:20
-#: templates/social/people.html:17 templates/social/search.html:3
-#: templates/social/search.html:9 templates/social/search.html:12
-#: templates/social/search.html:13
+#: templates/bounties/services_board.html:21 templates/deals/board.html:46
+#: templates/messages/inbox.html:20 templates/social/people.html:17
+#: templates/social/search.html:3 templates/social/search.html:9
+#: templates/social/search.html:12 templates/social/search.html:13
 msgid "Search"
 msgstr "Rechercher"
 
-#: templates/base.html:177 templates/base.html:186 templates/base.html:336
+#: templates/base.html:178 templates/base.html:187 templates/base.html:340
 #: templates/social/notifications.html:3 templates/social/notifications.html:10
 msgid "Notifications"
 msgstr "Notifications"
 
-#: templates/base.html:187 templates/social/notifications.html:14
+#: templates/base.html:188 templates/social/notifications.html:14
 msgid "Mark all read"
 msgstr "Tout marquer comme lu"
 
-#: templates/base.html:193 templates/social/notifications.html:48
+#: templates/base.html:194 templates/social/notifications.html:48
 msgid "New"
 msgstr "Nouveau"
 
-#: templates/base.html:201 templates/social/notifications.html:55
+#: templates/base.html:202 templates/social/notifications.html:55
 msgid "Earlier"
 msgstr "Plus tôt"
 
-#: templates/base.html:209
+#: templates/base.html:210
 msgid "No notifications yet."
 msgstr "Aucune notification pour l’instant."
 
-#: templates/base.html:212
+#: templates/base.html:213
 msgid "View all notifications"
 msgstr "Voir toutes les notifications"
 
-#: templates/base.html:216 templates/base.html:340 templates/base.html:527
+#: templates/base.html:217 templates/base.html:344 templates/base.html:532
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
 #: templates/messages/index.html:7
 msgid "Messages"
 msgstr "Messages"
 
-#: templates/auth/login.html:3 templates/base.html:223 templates/base.html:312
-#: templates/base.html:548 templates/social/feed.html:37
+#: templates/auth/login.html:3 templates/base.html:224 templates/base.html:313
+#: templates/base.html:553 templates/social/feed.html:37
 msgid "Login"
 msgstr "Connexion"
 
-#: templates/base.html:247
+#: templates/base.html:248
 msgid "Account menu"
 msgstr "Menu du compte"
 
-#: templates/base.html:256 templates/base.html:308 templates/base.html:531
+#: templates/base.html:257 templates/base.html:309 templates/base.html:536
 #: templates/profile/public.html:3 templates/profile/view.html:106
 msgid "Profile"
 msgstr "Profil"
 
-#: templates/base.html:257 templates/base.html:372
+#: templates/base.html:258 templates/base.html:377
 #: templates/social/saved.html:3
 msgid "Saved"
 msgstr "Enregistrés"
 
-#: templates/base.html:258 templates/base.html:363
+#: templates/base.html:259 templates/base.html:368
 msgid "My Referrals"
 msgstr "Mes recommandations"
 
-#: templates/base.html:259 templates/base.html:366
+#: templates/base.html:260 templates/base.html:371
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
 msgid "My Stakes"
 msgstr "Mes mises"
 
-#: templates/base.html:260 templates/base.html:369
+#: templates/base.html:261 templates/base.html:374
 #: templates/social/notifications.html:29
 msgid "Payouts"
 msgstr "Paiements"
 
-#: templates/base.html:261 templates/base.html:375
+#: templates/base.html:262 templates/base.html:380
 msgid "Analytics"
 msgstr "Statistiques"
 
-#: templates/base.html:262 templates/base.html:378
+#: templates/base.html:263 templates/base.html:383
 #: templates/social/analytics.html:105 templates/social/analytics.html:243
 msgid "Pro"
 msgstr "Pro"
 
-#: templates/base.html:264 templates/base.html:382
+#: templates/base.html:265 templates/base.html:387
 msgid "Admin"
 msgstr "Admin"
 
-#: templates/base.html:267
+#: templates/base.html:268
 msgid "Appearance"
 msgstr "Apparence"
 
-#: templates/base.html:268 templates/base.html:406
+#: templates/base.html:269 templates/base.html:411
 msgid "Light"
 msgstr "Clair"
 
-#: templates/base.html:269 templates/base.html:407
+#: templates/base.html:270 templates/base.html:412
 msgid "Dark"
 msgstr "Sombre"
 
-#: templates/base.html:270 templates/base.html:408
+#: templates/base.html:271 templates/base.html:413
 msgid "System"
 msgstr "Système"
 
-#: templates/base.html:272 templates/base.html:413
+#: templates/base.html:273 templates/base.html:418
 msgid "Logout"
 msgstr "Déconnexion"
 
-#: templates/base.html:470
+#: templates/base.html:475
 msgid "Connecting talent with opportunity across the globe."
 msgstr "Connecter les talents aux opportunités, partout dans le monde."
 
-#: templates/base.html:471 templates/index.html:21
+#: templates/base.html:476 templates/index.html:21
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
 msgstr "Paiements sécurisés par Stripe — versements envoyés par Stripe Connect"
 
-#: templates/base.html:475
+#: templates/base.html:480
 msgid "Our Opportunities"
 msgstr "Nos opportunités"
 
-#: templates/base.html:493
+#: templates/base.html:498
 msgid "Legal"
 msgstr "Légal"
 
 # Navigation
-#: templates/auth/settings.html:40 templates/base.html:495
+#: templates/auth/settings.html:40 templates/base.html:500
 #: templates/help.html:3 templates/help.html:9
 msgid "Help"
 msgstr "Aide"
 
-#: templates/base.html:496 templates/legal/privacy.html:3
+#: templates/base.html:501 templates/legal/privacy.html:3
 #: templates/legal/privacy.html:9
 msgid "Privacy Policy"
 msgstr "Politique de confidentialité"
 
-#: templates/base.html:497 templates/legal/terms.html:3
+#: templates/base.html:502 templates/legal/terms.html:3
 #: templates/legal/terms.html:9
 msgid "Terms of Service"
 msgstr "Conditions d’utilisation"
 
-#: templates/base.html:498 templates/legal/cookies.html:3
+#: templates/base.html:503 templates/legal/cookies.html:3
 #: templates/legal/cookies.html:9
 msgid "Cookie Policy"
 msgstr "Politique sur les cookies"
 
-#: templates/base.html:504
+#: templates/base.html:509
 msgid "All rights reserved."
 msgstr "Tous droits réservés."
 
-#: templates/base.html:512 templates/base.html:537
+#: templates/base.html:517 templates/base.html:542
 msgid "Primary"
 msgstr "Principal"
 
-#: templates/base.html:517
+#: templates/base.html:522
 msgid "Discover"
 msgstr "Découvrir"
 
-#: templates/base.html:523
+#: templates/base.html:528
 msgid "Alerts"
 msgstr "Alertes"
 
@@ -1538,11 +1982,79 @@ msgstr ""
 "La récompense minimale est de 50 $. Toutes les récompenses sont en "
 "dollars canadiens (CAD)."
 
+#: templates/help.html:46
+msgid "PROTECTED DEALS — GIGS, SALES AND REFERRALS"
+msgstr "TRANSACTIONS PROTÉGÉES — PETITS BOULOTS, VENTES ET RECOMMANDATIONS"
+
+#: templates/help.html:47
+msgid ""
+"Protected Deals work the same way as referral needs, for gigs, sales and "
+"referrals."
+msgstr ""
+"Les transactions protégées fonctionnent comme les besoins de "
+"recommandation, pour les petits boulots, les ventes et les "
+"recommandations."
+
+#: templates/deals/detail.html:70 templates/deals/post.html:12
+#: templates/help.html:48
+msgid ""
+"Stripe holds the money — it is not charged yet. Both sides confirm, then "
+"Stripe releases it. If anything goes wrong, a dispute freezes the money "
+"and an admin arbitrates."
+msgstr ""
+"Stripe retient l’argent — il n’est pas encore débité. Les deux parties "
+"confirment, puis Stripe le libère. En cas de problème, un litige gèle "
+"l’argent et un administrateur tranche."
+
+#: templates/help.html:49
+msgid ""
+"On a $100 gig: Stripe takes its fee ($3.20), leaving $96.80. Paid2Match "
+"keeps 5 percent of what is left ($4.84) and the person who did the work "
+"keeps $91.96."
+msgstr ""
+"Pour un petit boulot de 100 $ : Stripe prend ses frais (3,20 $), il reste"
+" 96,80 $. Paid2Match garde 5 pour cent de ce qui reste (4,84 $) et la "
+"personne qui a fait le travail garde 91,96 $."
+
 #: templates/help.html:50
+msgid ""
+"A paid gig needs a price of at least $20. A paid referral deal needs at "
+"least $50. Free deals ($0) are always allowed."
+msgstr ""
+"Un petit boulot payant doit coûter au moins 20 $. Une transaction de "
+"recommandation payante doit coûter au moins 50 $. Les transactions "
+"gratuites (0 $) sont toujours autorisées."
+
+#: templates/help.html:51
+msgid "WHAT YOU CANNOT POST"
+msgstr "CE QUE VOUS NE POUVEZ PAS PUBLIER"
+
+#: templates/help.html:52
+msgid ""
+"Weapons, firearms, ammunition and explosives. Stolen goods and "
+"counterfeit goods. Illegal drugs and prescription drugs. Adult services, "
+"escort services and illegal services. Forged documents and money "
+"laundering. A deal that mentions any of these is refused."
+msgstr ""
+"Armes, armes à feu, munitions et explosifs. Biens volés et contrefaits. "
+"Drogues illégales et médicaments d’ordonnance. Services pour adultes, "
+"services d’escorte et services illégaux. Faux documents et blanchiment "
+"d’argent. Une transaction qui mentionne l’un de ces éléments est refusée."
+
+#: templates/help.html:53
+msgid ""
+"Deals auto-release if nobody disputes them in time: 3 days for gigs, 48 "
+"hours for goods pickup and group-buy delivery."
+msgstr ""
+"Les transactions sont libérées automatiquement si personne ne les "
+"conteste à temps : 3 jours pour les petits boulots, 48 heures pour la "
+"cueillette de biens et la livraison des achats groupés."
+
+#: templates/help.html:59
 msgid "Contact support"
 msgstr "Contacter l'assistance"
 
-#: templates/help.html:51
+#: templates/help.html:60
 msgid "We reply within a few business days."
 msgstr "Nous répondons sous quelques jours ouvrables."
 
@@ -1669,9 +2181,10 @@ msgstr ""
 #: templates/bounties/recruitment_board.html:69
 #: templates/bounties/recruitment_board.html:79
 #: templates/bounties/services_board.html:69
-#: templates/bounties/services_board.html:79 templates/index.html:130
-#: templates/index.html:143 templates/social/_composer.html:77
-#: templates/social/_post_card.html:103
+#: templates/bounties/services_board.html:79 templates/deals/board.html:68
+#: templates/deals/detail.html:17 templates/groups/space.html:22
+#: templates/index.html:130 templates/index.html:143
+#: templates/social/_composer.html:77 templates/social/_post_card.html:103
 msgid "Free"
 msgstr "Gratuit"
 
@@ -1798,6 +2311,7 @@ msgid "Daily traffic"
 msgstr "Trafic quotidien"
 
 #: templates/admin/dashboard.html:96 templates/payments/payouts.html:109
+#: templates/payments/payouts.html:178
 msgid "Date"
 msgstr "Date"
 
@@ -2032,7 +2546,7 @@ msgstr "Tout afficher"
 msgid "More filters"
 msgstr "Plus de filtres"
 
-#: templates/bounties/board.html:62
+#: templates/bounties/board.html:62 templates/deals/board.html:28
 msgid "All categories"
 msgstr "Toutes les catégories"
 
@@ -2055,7 +2569,7 @@ msgstr "Récompense max."
 
 #: templates/bounties/board.html:89
 #: templates/bounties/recruitment_board.html:50
-#: templates/bounties/services_board.html:50
+#: templates/bounties/services_board.html:50 templates/deals/board.html:49
 msgid "Filter"
 msgstr "Filtrer"
 
@@ -2431,6 +2945,7 @@ msgid "Human-Reviewed"
 msgstr "Examiné par un humain"
 
 #: templates/bounties/detail.html:225 templates/payments/payouts.html:104
+#: templates/payments/payouts.html:173
 msgid "Reward"
 msgstr "Récompense"
 
@@ -2474,11 +2989,6 @@ msgstr "Rép. : %(score)s pts"
 #, python-format
 msgid "Referred %(date)s"
 msgstr "Recommandé le %(date)s"
-
-#: templates/bounties/detail.html:314 templates/bounties/detail.html:316
-#: templates/messages/compose.html:31 templates/profile/public.html:51
-msgid "Message"
-msgstr "Message"
 
 #: templates/bounties/detail.html:322 templates/bounties/detail.html:328
 msgid "Awaiting Your Confirm"
@@ -3364,6 +3874,484 @@ msgstr "Passer et voir le besoin"
 msgid "You can upgrade anytime from the need detail page."
 msgstr "Vous pouvez améliorer à tout moment depuis la page de détail du besoin."
 
+#: templates/deals/board.html:3 templates/deals/board.html:9
+msgid "Protected Deals"
+msgstr "Transactions protégées"
+
+#: templates/deals/board.html:10
+msgid ""
+"Gigs, sales, deposits, group buys and referrals with the money held by "
+"Stripe until both sides confirm."
+msgstr ""
+"Missions, ventes, acomptes, achats groupés et références, avec l’argent "
+"retenu par Stripe jusqu’à confirmation des deux parties."
+
+#: templates/deals/board.html:13
+msgid "Post a deal"
+msgstr "Publier une transaction"
+
+#: templates/deals/board.html:20
+msgid "All kinds"
+msgstr "Tous les types"
+
+#: templates/deals/board.html:37 templates/deals/detail.html:28
+#: templates/deals/detail.html:37 templates/deals/detail.html:46
+#: templates/deals/detail.html:52
+msgid "Place"
+msgstr "Lieu"
+
+#: templates/deals/board.html:40
+msgid "Min price"
+msgstr "Prix min."
+
+#: templates/deals/board.html:43
+msgid "Max price"
+msgstr "Prix max."
+
+#: templates/deals/board.html:68 templates/deals/detail.html:17
+msgid "per person"
+msgstr "par personne"
+
+#: templates/deals/board.html:69 templates/deals/detail.html:95
+msgid "Participants"
+msgstr "Participants"
+
+#: templates/deals/board.html:70 templates/deals/detail.html:50
+msgid "Booking date"
+msgstr "Date de la réservation"
+
+#: templates/deals/board.html:71 templates/deals/detail.html:27
+#: templates/deals/detail.html:36
+msgid "Pickup"
+msgstr "Ramassage"
+
+#: templates/deals/board.html:79
+msgid "No deals yet — be the first to post one."
+msgstr "Aucune transaction pour l’instant — soyez le premier à en publier une."
+
+#: templates/deals/detail.html:5
+msgid "Free deal"
+msgstr "Transaction gratuite"
+
+#: templates/deals/detail.html:6
+msgid "Payment held in escrow by Stripe"
+msgstr "Paiement retenu en garantie par Stripe"
+
+#: templates/deals/detail.html:6
+msgid "Protected deal on Paid2Match."
+msgstr "Transaction protégée sur Paid2Match."
+
+#: templates/deals/detail.html:15
+msgid "Payment secured"
+msgstr "Paiement sécurisé"
+
+#: templates/deals/detail.html:32
+msgid "Meet in person, inspect the item, confirm only if it matches the listing."
+msgstr ""
+"Rencontrez-vous en personne, inspectez l’article et confirmez seulement "
+"s’il correspond à l’annonce."
+
+#: templates/deals/detail.html:41
+msgid ""
+"Each participant pays their share + 3% — Stripe holds it until the "
+"organizer marks the buy delivered and 48 hours pass with no dispute. If "
+"the buy is cancelled, every held share is refunded."
+msgstr ""
+"Chaque participant paie sa part + 3 % — Stripe la retient jusqu’à ce que "
+"l’organisateur marque l’achat comme livré et que 48 heures passent sans "
+"litige. Si l’achat est annulé, chaque part retenue est remboursée."
+
+#: templates/deals/detail.html:56 templates/deals/post.html:31
+msgid "Booking deposits: no-show rules"
+msgstr "Dépôts de réservation : règles en cas d’absence"
+
+#: templates/deals/detail.html:56 templates/deals/post.html:28
+#: templates/deals/post.html:31
+msgid ""
+"If the provider doesn't show up, you get your deposit back (open a "
+"dispute and the admin refunds it). If you don't show up, the provider "
+"keeps the deposit — they held the slot for you."
+msgstr ""
+"Si le prestataire ne se présente pas, vous récupérez votre dépôt (ouvrez "
+"un litige et l’admin vous rembourse). Si c’est vous qui ne vous présentez"
+" pas, le prestataire garde le dépôt — il avait réservé le créneau pour "
+"vous."
+
+#: templates/deals/detail.html:56 templates/deals/post.html:28
+#: templates/deals/post.html:31
+msgid "The deposit is held by Stripe until both sides confirm or 48 hours pass."
+msgstr ""
+"Le dépôt est retenu par Stripe jusqu’à confirmation des deux parties ou "
+"pendant 48 heures."
+
+#: templates/deals/detail.html:61
+msgid ""
+"The provider says the buyer didn't show up. The deposit releases to the "
+"provider in 48 hours unless the buyer disputes it — use the deal thread "
+"to show what happened."
+msgstr ""
+"Le prestataire dit que l’acheteur ne s’est pas présenté. Le dépôt est "
+"versé au prestataire dans 48 heures, sauf si l’acheteur ouvre un litige —"
+" utilisez le fil de discussion de la transaction pour montrer ce qui "
+"s’est passé."
+
+#: templates/deals/detail.html:76 templates/deals/detail.html:83
+msgid "How the money splits"
+msgstr "Comment l’argent est partagé"
+
+#: templates/deals/detail.html:77
+msgid "Per-person share"
+msgstr "Part par personne"
+
+#: templates/deals/detail.html:77 templates/deals/detail.html:84
+msgid "Price"
+msgstr "Prix"
+
+#: templates/deals/detail.html:77
+msgid "Platform fee (5% after Stripe)"
+msgstr "Frais de la plateforme (5 % après Stripe)"
+
+#: templates/deals/detail.html:77
+msgid "Organizer keeps"
+msgstr "L’organisateur garde"
+
+#: templates/deals/detail.html:77
+msgid "Payee keeps"
+msgstr "Le bénéficiaire garde"
+
+#: templates/deals/detail.html:84
+msgid "Referrer keeps"
+msgstr "Le parrain garde"
+
+#: templates/deals/detail.html:84
+msgid "Group admin keeps"
+msgstr "L’admin du groupe garde"
+
+#: templates/deals/detail.html:84
+msgid "Platform keeps"
+msgstr "La plateforme garde"
+
+#: templates/deals/detail.html:96
+msgid "Total collected"
+msgstr "Total collecté"
+
+#: templates/deals/detail.html:97 templates/deals/detail.html:104
+msgid "Joined — payment pending"
+msgstr "Inscrit — paiement en attente"
+
+#: templates/deals/detail.html:102 templates/social/analytics.html:221
+#: templates/social/spaces.html:24
+msgid "Paid"
+msgstr "Payés"
+
+#: templates/deals/detail.html:106
+msgid "Released to the organizer"
+msgstr "Versée à l’organisateur"
+
+#: templates/deals/detail.html:108 templates/deals/detail.html:163
+msgid "Refunded"
+msgstr "Remboursé"
+
+#: templates/deals/detail.html:113
+msgid "No participants yet — be the first to join."
+msgstr "Aucun participant pour l’instant — soyez le premier à rejoindre."
+
+#: templates/deals/detail.html:124
+msgid "Referral reward"
+msgstr "Récompense de parrainage"
+
+#: templates/deals/detail.html:126
+#, python-format
+msgid "Referred by %(name)s"
+msgstr "Recommandé par %(name)s"
+
+#: templates/deals/detail.html:126
+#, python-format
+msgid "they earn %(amount)s when this gig is done."
+msgstr "ils gagnent %(amount)s quand ce gig est terminé."
+
+#: templates/deals/detail.html:128
+#, python-format
+msgid ""
+"Referral reward %(amount)s — paid to %(name)s if you take this gig "
+"through their link."
+msgstr ""
+"Récompense de parrainage de %(amount)s — versée à %(name)s si vous "
+"acceptez ce gig par son lien."
+
+#: templates/deals/detail.html:130
+#, python-format
+msgid "Referral reward %(amount)s — paid to whoever refers the seller."
+msgstr ""
+"Récompense de parrainage de %(amount)s — versée à la personne qui réfère "
+"le prestataire."
+
+#: templates/deals/detail.html:142
+msgid "Share & earn"
+msgstr "Partager et gagner"
+
+#: templates/deals/detail.html:143
+msgid ""
+"Share this gig — if someone takes it through your link, you earn the "
+"referral reward."
+msgstr ""
+"Partagez ce gig — si quelqu’un accepte ce gig par votre lien, vous gagnez"
+" la récompense de parrainage."
+
+#: templates/deals/detail.html:145
+msgid "Share link"
+msgstr "Lien de partage"
+
+#: templates/deals/detail.html:146 templates/social/_post_card.html:52
+msgid "Copy link"
+msgstr "Copier le lien"
+
+#: templates/deals/detail.html:155 templates/payments/payouts.html:108
+#: templates/payments/payouts.html:177 templates/social/pledges.html:28
+msgid "Status"
+msgstr "Statut"
+
+#: templates/deals/detail.html:157
+msgid "Posted"
+msgstr "Publié"
+
+#: templates/deals/detail.html:158
+msgid "Payment secured (held by Stripe)"
+msgstr "Paiement sécurisé (retenu par Stripe)"
+
+#: templates/deals/detail.html:159
+msgid "Bought — payment held"
+msgstr "Acheté — paiement retenu"
+
+#: templates/deals/detail.html:159
+msgid "Taken"
+msgstr "Pris"
+
+#: templates/deals/detail.html:160
+msgid "Marked delivered — shares release in 48 hours unless someone disputes"
+msgstr ""
+"Marqué comme livré — les parts seront versées dans 48 heures sauf en cas "
+"de litige"
+
+#: templates/deals/detail.html:160
+msgid "Marked done — waiting for both sides to confirm"
+msgstr "Marqué comme terminé — en attente de confirmation des deux parties"
+
+#: templates/deals/detail.html:161
+msgid "Completed — payment released"
+msgstr "Terminé — paiement libéré"
+
+#: templates/deals/detail.html:162
+msgid "Disputed — payment frozen"
+msgstr "Contesté — paiement gelé"
+
+#: templates/deals/detail.html:164 templates/intro_bounties/detail.html:18
+msgid "Cancelled"
+msgstr "Annulée"
+
+#: templates/deals/detail.html:173
+msgid "Secure payment"
+msgstr "Sécuriser le paiement"
+
+#: templates/deals/detail.html:176
+msgid "Buy"
+msgstr "Acheter"
+
+#: templates/deals/detail.html:179
+msgid "Take this gig"
+msgstr "Accepter ce gig"
+
+#: templates/deals/detail.html:179
+msgid "Take this deal"
+msgstr "Prendre cette transaction"
+
+#: templates/deals/detail.html:182
+msgid "Join this group buy"
+msgstr "Rejoindre cet achat groupé"
+
+#: templates/deals/detail.html:185
+msgid "Pay your share"
+msgstr "Payer votre part"
+
+#: templates/deals/detail.html:188
+msgid "Leave this group buy"
+msgstr "Quitter cet achat groupé"
+
+#: templates/deals/detail.html:191
+msgid "Mark delivered"
+msgstr "Marquer comme livré"
+
+#: templates/deals/detail.html:194
+msgid "Handed over"
+msgstr "Remis"
+
+#: templates/deals/detail.html:194
+msgid "Mark service done"
+msgstr "Marquer le service comme terminé"
+
+#: templates/deals/detail.html:194
+msgid "Mark done"
+msgstr "Marquer comme terminé"
+
+#: templates/deals/detail.html:197
+msgid "Buyer didn't show"
+msgstr "L’acheteur ne s’est pas présenté"
+
+#: templates/deals/detail.html:200
+msgid "Received as described"
+msgstr "Reçu comme décrit"
+
+#: templates/deals/detail.html:200
+msgid "Confirm service done"
+msgstr "Confirmer que le service est fait"
+
+#: templates/deals/detail.html:200
+msgid "Confirm"
+msgstr "Confirmer"
+
+#: templates/deals/detail.html:203 templates/deals/detail.html:212
+msgid "Open a dispute"
+msgstr "Ouvrir un litige"
+
+#: templates/deals/detail.html:206
+msgid "Cancel deal"
+msgstr "Annuler la transaction"
+
+#: templates/deals/detail.html:213
+msgid "Opening a dispute freezes the payment until an admin resolves it."
+msgstr ""
+"Ouvrir un litige gèle le paiement jusqu’à ce qu’un administrateur le "
+"résolve."
+
+#: templates/deals/detail.html:231 templates/deals/detail.html:247
+msgid "Dispute open"
+msgstr "Litige ouvert"
+
+#: templates/deals/detail.html:235 templates/deals/detail.html:251
+#: templates/groups/space.html:58
+msgid "Choose an outcome"
+msgstr "Choisissez une décision"
+
+#: templates/deals/detail.html:236 templates/deals/detail.html:252
+#: templates/groups/space.html:59
+msgid "Upheld — refund"
+msgstr "Confirmé — rembourser"
+
+#: templates/deals/detail.html:237 templates/deals/detail.html:253
+#: templates/groups/space.html:60
+msgid "Dismissed — continue"
+msgstr "Rejeté — continuer"
+
+#: templates/deals/detail.html:239 templates/deals/detail.html:255
+#: templates/groups/space.html:62
+msgid "Resolution (optional)"
+msgstr "Résolution (facultatif)"
+
+#: templates/deals/detail.html:240 templates/deals/detail.html:256
+#: templates/groups/space.html:63
+msgid "Resolve"
+msgstr "Résoudre"
+
+#: templates/deals/detail.html:266
+msgid "Deal thread"
+msgstr "Fil de la transaction"
+
+#: templates/deals/detail.html:268 templates/messages/_message.html:6
+msgid "You"
+msgstr "Vous"
+
+#: templates/deals/detail.html:270 templates/messages/inbox.html:55
+msgid "No messages yet."
+msgstr "Aucun message pour l’instant."
+
+#: templates/deals/post.html:4 templates/deals/post.html:8
+msgid "Post a Deal"
+msgstr "Publier une transaction"
+
+#: templates/deals/post.html:28
+msgid "Booking deposits"
+msgstr "Acomptes de réservation"
+
+#: templates/deals/post.html:91
+msgid ""
+"Sales: at least $5. Group buys: at least $5 per person. Gigs: at least "
+"$20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free "
+"booking). Referrals: at least $50 (or $0 for free)."
+msgstr ""
+"Ventes : au moins 5 $. Achats groupés : au moins 5 $ par personne. "
+"Missions : au moins 20 $ (ou 0 $ pour une mission gratuite). Acomptes : "
+"au moins 20 $ (ou 0 $ pour une réservation gratuite). Références : au "
+"moins 50 $ (ou 0 $ pour gratuit)."
+
+#: templates/deals/post.html:97
+msgid "For group buys: the most people who can join. Leave blank for unlimited."
+msgstr ""
+"Pour les achats groupés : le nombre maximum de participants. Laissez vide"
+" pour illimité."
+
+#: templates/deals/post.html:103
+msgid "For sales: at least one photo is required, up to 5. PNG, JPG, GIF or WEBP."
+msgstr ""
+"Pour les ventes : au moins une photo est requise, jusqu’à 5. PNG, JPG, "
+"GIF ou WEBP."
+
+#: templates/deals/post.html:109
+msgid ""
+"For gigs: paid to whoever refers the seller who takes the gig. For "
+"referral deals, this is not used — the price is the reward."
+msgstr ""
+"Pour les gigs : versée à la personne qui réfère le prestataire qui "
+"accepte le gig. Pour les offres de parrainage, ce champ ne sert pas — le "
+"prix est la récompense."
+
+#: templates/deals/post.html:119
+msgid ""
+"For gigs: the place where the work happens. For deposits: where the "
+"booking happens."
+msgstr ""
+"Pour les tâches : l’endroit où le travail se fait. Pour les dépôts : "
+"l’endroit où la réservation a lieu."
+
+#: templates/deals/post.html:124
+msgid "For sales and group buys: where the buyer picks the item up."
+msgstr ""
+"Pour les ventes et les achats groupés : l’endroit où l’acheteur récupère "
+"l’article."
+
+#: templates/deals/post.html:129
+msgid "For gigs: the day the work happens. For deposits: the booking date."
+msgstr ""
+"Pour les tâches : le jour où le travail se fait. Pour les dépôts : la "
+"date de la réservation."
+
+#: templates/deals/post.html:135
+msgid "For deposits: the time of the booking (optional)."
+msgstr "Pour les dépôts : l’heure de la réservation (facultatif)."
+
+#: templates/deals/post.html:148
+msgid ""
+"Prohibited: weapons, firearms, ammunition, explosives, stolen goods, "
+"counterfeit goods, illegal drugs, prescription drugs, adult services, "
+"escort services, illegal services, forged documents, money laundering."
+msgstr ""
+"Interdit : armes, armes à feu, munitions, explosifs, biens volés, "
+"contrefaits, drogues illégales, médicaments d’ordonnance, services pour "
+"adultes, services d’escorte, services illégaux, faux documents, "
+"blanchiment d’argent."
+
+#: templates/errors/400.html:3 templates/errors/400.html:10
+msgid "Bad Request"
+msgstr "Requête incorrecte"
+
+#: templates/errors/400.html:11
+msgid "The link you followed isn't valid."
+msgstr "Le lien que vous avez suivi n’est pas valide."
+
+#: templates/errors/400.html:12 templates/errors/403.html:12
+#: templates/errors/404.html:12 templates/errors/500.html:12
+msgid "Go Home"
+msgstr "Accueil"
+
 #: templates/errors/403.html:3 templates/errors/403.html:10
 msgid "Forbidden"
 msgstr "Interdit"
@@ -3371,11 +4359,6 @@ msgstr "Interdit"
 #: templates/errors/403.html:11
 msgid "You don't have permission to do that."
 msgstr "Vous n'avez pas la permission de faire cela."
-
-#: templates/errors/403.html:12 templates/errors/404.html:12
-#: templates/errors/500.html:12
-msgid "Go Home"
-msgstr "Accueil"
 
 #: templates/errors/404.html:3 templates/errors/404.html:10
 #: tests/test_phase2.py:245 tests/test_phase2.py:252
@@ -3448,6 +4431,42 @@ msgstr "Enregistrer"
 msgid "Back to my profile"
 msgstr "Retour à mon profil"
 
+#: templates/groups/space.html:3
+msgid "Group Space"
+msgstr "Espace de groupe"
+
+#: templates/groups/space.html:8
+msgid "Group space — deals, members and earnings for this group."
+msgstr "Espace de groupe — transactions, membres et revenus de ce groupe."
+
+#: templates/groups/space.html:29
+msgid "No deals in this group yet."
+msgstr "Aucune transaction dans ce groupe pour l’instant."
+
+#: templates/groups/space.html:34
+msgid "Admin dashboard"
+msgstr "Tableau de bord admin"
+
+#: templates/groups/space.html:35
+msgid "Earnings from completed deal payouts"
+msgstr "Revenus des paiements de transactions terminées"
+
+#: templates/groups/space.html:37
+msgid "Members"
+msgstr "Membres"
+
+#: templates/groups/space.html:45
+msgid "No members yet."
+msgstr "Aucun membre pour l’instant."
+
+#: templates/groups/space.html:48
+msgid "Dispute queue"
+msgstr "File des litiges"
+
+#: templates/groups/space.html:70
+msgid "No disputes."
+msgstr "Aucun litige."
+
 #: templates/intro_bounties/detail.html:2
 msgid "Intro bounty"
 msgstr "Prime d’introduction"
@@ -3463,10 +4482,6 @@ msgstr "Réclamée"
 #: templates/intro_bounties/detail.html:16 templates/referrals/detail.html:15
 msgid "Completed"
 msgstr "Terminée"
-
-#: templates/intro_bounties/detail.html:18
-msgid "Cancelled"
-msgstr "Annulée"
 
 #: templates/intro_bounties/detail.html:24
 msgid ""
@@ -3639,10 +4654,6 @@ msgstr "Responsabilité"
 msgid "Changes"
 msgstr "Modifications"
 
-#: templates/messages/_message.html:6
-msgid "You"
-msgstr "Vous"
-
 #: templates/messages/_message.html:11 templates/referrals/detail.html:44
 msgid "Seen"
 msgstr "Vu"
@@ -3680,10 +4691,6 @@ msgstr "Ou envoyez par courriel :"
 msgid "To (Email)"
 msgstr "À (courriel)"
 
-#: templates/messages/compose.html:36
-msgid "Send"
-msgstr "Envoyer"
-
 #: templates/messages/compose.html:63
 msgid "No matches found."
 msgstr "Aucun résultat."
@@ -3709,18 +4716,9 @@ msgstr "Rechercher des messages"
 msgid "Clear"
 msgstr "Effacer"
 
-#: templates/messages/inbox.html:43 templates/payments/payouts.html:127
-#: templates/referrals/detail.html:2 templates/referrals/detail.html:9
-msgid "Referral"
-msgstr "Recommandation"
-
 #: templates/messages/inbox.html:46
 msgid "You:"
 msgstr "Vous :"
-
-#: templates/messages/inbox.html:55
-msgid "No messages yet."
-msgstr "Aucun message pour l’instant."
 
 #: templates/messages/read.html:3
 msgid "Read Message"
@@ -4279,7 +5277,7 @@ msgstr ""
 "ont rejoint via le lien de votre groupe Facebook — la part que vous fixez"
 " pour chaque groupe."
 
-#: templates/payments/payouts.html:69 templates/payments/payouts.html:177
+#: templates/payments/payouts.html:69 templates/payments/payouts.html:248
 #: templates/profile/public.html:174 templates/profile/public.html:207
 #: templates/profile/view.html:126 templates/social/analytics.html:59
 #: templates/social/analytics.html:221 templates/social/bump.html:100
@@ -4296,26 +5294,23 @@ msgstr "%(matches)s correspondances · %(completed)s terminées"
 msgid "Earned from referrals"
 msgstr "Gagné grâce aux recommandations"
 
-#: templates/payments/payouts.html:102 templates/payments/payouts.html:175
+#: templates/payments/payouts.html:102 templates/payments/payouts.html:246
 #: templates/social/analytics.html:221 templates/wins/new.html:11
 msgid "Need"
 msgstr "Besoin"
 
-#: templates/payments/payouts.html:105 utils/money_trail.py:52
+#: templates/payments/payouts.html:105 templates/payments/payouts.html:174
+#: utils/money_trail.py:52
 msgid "Platform fee"
 msgstr "Frais de plateforme"
 
-#: templates/payments/payouts.html:106
+#: templates/payments/payouts.html:106 templates/payments/payouts.html:175
 msgid "You receive"
 msgstr "Vous recevez"
 
-#: templates/payments/payouts.html:107
+#: templates/payments/payouts.html:107 templates/payments/payouts.html:176
 msgid "Method"
 msgstr "Méthode"
-
-#: templates/payments/payouts.html:108 templates/social/pledges.html:28
-msgid "Status"
-msgstr "Statut"
 
 #: templates/payments/payouts.html:123
 msgid "Your cut for a share that led to a hire"
@@ -4329,19 +5324,31 @@ msgstr "Part de chaîne"
 msgid "Your share of a hire from your Facebook group"
 msgstr "Votre part d'une embauche de votre groupe Facebook"
 
-#: templates/payments/payouts.html:125
+#: templates/payments/payouts.html:125 templates/payments/payouts.html:194
 msgid "Group admin"
 msgstr "Admin de groupe"
 
-#: templates/payments/payouts.html:142
+#: templates/payments/payouts.html:142 templates/payments/payouts.html:211
 msgid "Ref:"
 msgstr "Réf. :"
 
-#: templates/payments/payouts.html:150
+#: templates/payments/payouts.html:150 templates/payments/payouts.html:219
 msgid "Retry"
 msgstr "Réessayer"
 
-#: templates/payments/payouts.html:163
+#: templates/payments/payouts.html:164
+msgid "Deal payouts"
+msgstr "Paiements des transactions"
+
+#: templates/payments/payouts.html:171
+msgid "Deal"
+msgstr "Transaction"
+
+#: templates/payments/payouts.html:192
+msgid "Seller"
+msgstr "Vendeur"
+
+#: templates/payments/payouts.html:234
 msgid ""
 "No payouts yet. When a referral you made is confirmed by both sides, your"
 " payout will appear here."
@@ -4349,16 +5356,16 @@ msgstr ""
 "Aucun versement pour l’instant. Quand une recommandation que vous avez "
 "faite est confirmée par les deux parties, votre versement apparaîtra ici."
 
-#: templates/payments/payouts.html:168
+#: templates/payments/payouts.html:239
 msgid "Per-need stats"
 msgstr "Statistiques par besoin"
 
-#: templates/payments/payouts.html:178 templates/profile/public.html:211
+#: templates/payments/payouts.html:249 templates/profile/public.html:211
 #: templates/profile/view.html:168
 msgid "Matches"
 msgstr "Matches"
 
-#: templates/payments/payouts.html:179 templates/wins/wall.html:16
+#: templates/payments/payouts.html:250 templates/wins/wall.html:16
 msgid "Earned"
 msgstr "Gagné"
 
@@ -5540,10 +6547,6 @@ msgstr "Niveau de confiance"
 msgid "bumped"
 msgstr "a relancé"
 
-#: templates/social/_post_card.html:52
-msgid "Copy link"
-msgstr "Copier le lien"
-
 #: templates/social/_post_card.html:56
 msgid "Turn into a referral"
 msgstr "Transformer en recommandation"
@@ -5858,10 +6861,6 @@ msgstr "Recommandations faites :"
 #: templates/social/analytics.html:218
 msgid "Paid:"
 msgstr "Payés :"
-
-#: templates/social/analytics.html:221 templates/social/spaces.html:24
-msgid "Paid"
-msgstr "Payés"
 
 #: templates/social/analytics.html:244
 msgid ""
@@ -6772,6 +7771,672 @@ msgstr "Vous n’avez plus de relances gratuites."
 msgid "You have no pack bumps left."
 msgstr "Vous n’avez plus de relances de pack."
 
+#: utils/deals.py:332
+msgid "A group buy is funded by its participants — join it instead."
+msgstr "Un achat groupé est financé par ses participants — rejoignez-le."
+
+#: utils/deals.py:337
+msgid "Only a sale can be funded by a buyer."
+msgstr "Seule une vente peut être financée par un acheteur."
+
+#: utils/deals.py:360
+#, python-format
+msgid "Deal posted: \"%(title)s\""
+msgstr "Offre publiée : « %(title)s »"
+
+#: utils/deals.py:361
+msgid "Your free deal is live on the board."
+msgstr "Votre offre gratuite est en ligne sur le tableau."
+
+#: utils/deals.py:474 utils/deals.py:776
+#, python-format
+msgid "Payment secured for \"%(title)s\""
+msgstr "Paiement garanti pour « %(title)s »"
+
+#: utils/deals.py:475
+msgid "Stripe is holding the money — the buyer paid. Arrange the pickup."
+msgstr "Stripe retient l’argent — l’acheteur a payé. Organisez le ramassage."
+
+#: utils/deals.py:478
+msgid "Stripe is holding the money — your deal is now live on the board."
+msgstr ""
+"Stripe retient l’argent — votre offre est maintenant en ligne sur le "
+"tableau."
+
+#: utils/deals.py:574
+msgid "Only a group buy can be joined."
+msgstr "Seul un achat groupé peut être rejoint."
+
+#: utils/deals.py:576
+msgid "This group buy is no longer open to join."
+msgstr "Cet achat groupé n’est plus ouvert aux inscriptions."
+
+#: utils/deals.py:578
+msgid "The organizer doesn't join their own group buy."
+msgstr "L’organisateur ne rejoint pas son propre achat groupé."
+
+#: utils/deals.py:580
+msgid "This account cannot join a group buy."
+msgstr "Ce compte ne peut pas rejoindre un achat groupé."
+
+#: utils/deals.py:600
+msgid "You already joined this group buy."
+msgstr "Vous avez déjà rejoint cet achat groupé."
+
+#: utils/deals.py:606 utils/deals.py:624
+msgid "This group buy is full."
+msgstr "Cet achat groupé est complet."
+
+#: utils/deals.py:627
+#, python-format
+msgid "Someone joined your group buy: \"%(title)s\""
+msgstr "Quelqu’un a rejoint votre achat groupé : « %(title)s »"
+
+#: utils/deals.py:628
+#, python-format
+msgid "%(name)s joined your group buy."
+msgstr "%(name)s a rejoint votre achat groupé."
+
+#: utils/deals.py:643
+msgid "Only a group buy can be left."
+msgstr "Seul un achat groupé peut être quitté."
+
+#: utils/deals.py:645
+msgid "This share was not found."
+msgstr "Cette part est introuvable."
+
+#: utils/deals.py:647
+msgid "You can only leave your own group buy join."
+msgstr "Vous ne pouvez quitter que votre propre participation à cet achat groupé."
+
+#: utils/deals.py:651
+msgid "A paid share cannot be left — open a dispute if something is wrong."
+msgstr ""
+"Une part payée ne peut pas être quittée — ouvrez un litige si quelque "
+"chose ne va pas."
+
+#: utils/deals.py:657
+#, python-format
+msgid "Someone left your group buy: \"%(title)s\""
+msgstr "Quelqu’un a quitté votre achat groupé : « %(title)s »"
+
+#: utils/deals.py:658
+#, python-format
+msgid "%(name)s left your group buy before paying — their share is open again."
+msgstr ""
+"%(name)s a quitté votre achat groupé avant de payer — sa part est de "
+"nouveau disponible."
+
+#: utils/deals.py:663
+msgid "You left the group buy — your unpaid share was cancelled."
+msgstr "Vous avez quitté l’achat groupé — votre part impayée a été annulée."
+
+#: utils/deals.py:682
+msgid "Only a group buy contribution can be funded this way."
+msgstr "Seule une part d’achat groupé peut être financée de cette façon."
+
+#: utils/deals.py:777
+#, python-format
+msgid "Stripe is holding %(name)s's share — the money is held until delivery."
+msgstr ""
+"Stripe retient la part de %(name)s — l’argent est retenu jusqu’à la "
+"livraison."
+
+#: utils/deals.py:796
+msgid "Only a group buy can be marked delivered."
+msgstr "Seul un achat groupé peut être marqué comme livré."
+
+#: utils/deals.py:798
+msgid "Only the organizer can mark a group buy delivered."
+msgstr "Seul l’organisateur peut marquer un achat groupé comme livré."
+
+#: utils/deals.py:800
+msgid "This group buy is not in progress."
+msgstr "Cet achat groupé n’est pas en cours."
+
+#: utils/deals.py:804
+msgid "Nobody has paid in yet — there is nothing to deliver."
+msgstr "Personne n’a encore payé — il n’y a rien à livrer."
+
+#: utils/deals.py:811
+#, python-format
+msgid "Group buy closed to new payments: \"%(title)s\""
+msgstr "Achat groupé fermé aux nouveaux paiements : « %(title)s »"
+
+#: utils/deals.py:813
+msgid ""
+"The organizer marked the group buy delivered before your share was paid, "
+"so your unpaid share was cancelled — you were not charged."
+msgstr ""
+"L’organisateur a marqué l’achat groupé comme livré avant que votre part "
+"soit payée, donc votre part impayée a été annulée — vous n’avez pas été "
+"facturé."
+
+#: utils/deals.py:825
+#, python-format
+msgid "Group buy delivered: \"%(title)s\""
+msgstr "Achat groupé livré : « %(title)s »"
+
+#: utils/deals.py:826
+#, python-format
+msgid ""
+"%(name)s marked the group buy delivered — the shares release in 48 hours "
+"unless someone disputes."
+msgstr ""
+"%(name)s a marqué l’achat groupé comme livré — les parts seront versées "
+"dans 48 heures sauf en cas de litige."
+
+#: utils/deals.py:831
+msgid "Marked delivered — the shares release in 48 hours unless someone disputes."
+msgstr ""
+"Marqué comme livré — les parts seront versées dans 48 heures sauf en cas "
+"de litige."
+
+#: utils/deals.py:912 utils/deals.py:1665
+msgid "This deal can no longer be paid out."
+msgstr "Cette offre ne peut plus être payée."
+
+#: utils/deals.py:919
+msgid "This group buy has not been marked delivered yet."
+msgstr "Cet achat groupé n’a pas encore été marqué comme livré."
+
+#: utils/deals.py:925 utils/deals.py:991 utils/deals.py:1072
+#: utils/deals.py:1816
+msgid "Payout completed."
+msgstr "Versement effectué."
+
+#: utils/deals.py:945
+msgid "A payout is still waiting — the release did not complete."
+msgstr "Un paiement est toujours en attente — le versement n’a pas abouti."
+
+#: utils/deals.py:947
+msgid "No held shares to release."
+msgstr "Aucune part retenue à verser."
+
+#: utils/deals.py:957
+msgid "Every held share is frozen by an open dispute."
+msgstr "Chaque part retenue est gelée par un litige ouvert."
+
+#: utils/deals.py:963 utils/deals.py:1741 utils/paid_spaces.py:246
+msgid "Payments are currently disabled."
+msgstr "Les paiements sont actuellement désactivés."
+
+#: utils/deals.py:976
+msgid "Your group buy payout is waiting on payout setup"
+msgstr "Votre paiement d’achat groupé attend la configuration des paiements"
+
+#: utils/deals.py:977
+msgid ""
+"Your group buy was delivered, but your payout is on hold until you finish"
+" setting up Stripe payouts."
+msgstr ""
+"Votre achat groupé a été livré, mais votre paiement est en attente "
+"jusqu’à ce que vous terminiez la configuration des paiements Stripe."
+
+#: utils/deals.py:981
+msgid "The organizer has not completed payout setup yet."
+msgstr "L’organisateur n’a pas encore terminé la configuration des paiements."
+
+#: utils/deals.py:992 utils/deals.py:1707
+msgid "Payout already in progress."
+msgstr "Versement déjà en cours."
+
+#: utils/deals.py:1024
+#, python-format
+msgid "Your group buy share was cancelled: \"%(title)s\""
+msgstr "Votre part de l’achat groupé a été annulée : « %(title)s »"
+
+#: utils/deals.py:1026
+msgid ""
+"The payment hold expired before the delivery was released, so your share "
+"was cancelled and you were not charged."
+msgstr ""
+"La retenue de paiement a expiré avant le versement de la livraison, donc "
+"votre part a été annulée et vous n’avez pas été facturé."
+
+#: utils/deals.py:1066 utils/deals.py:1810 utils/paid_spaces.py:278
+#, python-format
+msgid "Transfer failed: %(error)s"
+msgstr "Échec du transfert : %(error)s"
+
+#: utils/deals.py:1082
+#, python-format
+msgid "Your group buy share was released: \"%(title)s\""
+msgstr "Votre part de l’achat groupé a été versée : « %(title)s »"
+
+#: utils/deals.py:1084
+msgid "Your share was released to the organizer."
+msgstr "Votre part a été versée à l’organisateur."
+
+#: utils/deals.py:1088 utils/deals.py:1822
+msgid "Payout in progress."
+msgstr "Versement en cours."
+
+#: utils/deals.py:1100 utils/deals.py:1156
+msgid "This share is not held."
+msgstr "Cette part n’est pas retenue."
+
+#: utils/deals.py:1110 utils/deals.py:2011
+msgid ""
+"Could not reach Stripe to check the payment — nothing was refunded. Try "
+"again."
+msgstr ""
+"Impossible de joindre Stripe pour vérifier le paiement — rien n’a été "
+"remboursé. Réessayez."
+
+#: utils/deals.py:1118 utils/deals.py:1975 utils/deals.py:2022
+#, python-format
+msgid "Refund failed: %(error)s"
+msgstr "Échec du remboursement : %(error)s"
+
+#: utils/deals.py:1122 utils/deals.py:1980 utils/deals.py:2026
+#, python-format
+msgid "Could not release the hold: %(error)s"
+msgstr "Impossible de libérer la retenue : %(error)s"
+
+#: utils/deals.py:1162
+#, python-format
+msgid "Your group buy share was refunded: \"%(title)s\""
+msgstr "Votre part de l’achat groupé a été remboursée : « %(title)s »"
+
+#: utils/deals.py:1164
+msgid "Your share was refunded in full."
+msgstr "Votre part a été remboursée en totalité."
+
+#: utils/deals.py:1170
+#, python-format
+msgid "A group buy share was refunded: \"%(title)s\""
+msgstr "Une part de l’achat groupé a été remboursée : « %(title)s »"
+
+#: utils/deals.py:1172
+msgid "One participant's share was refunded."
+msgstr "La part d’un participant a été remboursée."
+
+#: utils/deals.py:1177
+msgid "Share refunded."
+msgstr "Part remboursée."
+
+#: utils/deals.py:1235
+msgid "To buy this item, use the Buy button — paying secures it."
+msgstr ""
+"Pour acheter cet article, utilisez le bouton Acheter — le paiement le "
+"réserve."
+
+#: utils/deals.py:1237
+msgid "To join this group buy, use the Join button — paying secures your share."
+msgstr ""
+"Pour rejoindre cet achat groupé, utilisez le bouton Rejoindre — le "
+"paiement sécurise votre part."
+
+#: utils/deals.py:1239
+msgid "This deal is not open to take."
+msgstr "Cette offre n’est plus ouverte."
+
+#: utils/deals.py:1241
+msgid "You cannot take your own deal."
+msgstr "Vous ne pouvez pas accepter votre propre offre."
+
+#: utils/deals.py:1255
+msgid "This deal already has someone on it."
+msgstr "Cette offre a déjà trouvé preneur."
+
+#: utils/deals.py:1266
+#, python-format
+msgid "Deal taken: \"%(title)s\""
+msgstr "Offre acceptée : « %(title)s »"
+
+#: utils/deals.py:1267
+#, python-format
+msgid "%(name)s took your deal."
+msgstr "%(name)s a accepté votre offre."
+
+#: utils/deals.py:1270
+msgid "Deal taken."
+msgstr "Offre acceptée."
+
+#: utils/deals.py:1299
+msgid "This deal is not in progress."
+msgstr "Cette offre n’est pas en cours."
+
+#: utils/deals.py:1301
+msgid "Only the two sides of this deal can mark it done."
+msgstr "Seules les deux parties de cette offre peuvent la marquer comme terminée."
+
+#: utils/deals.py:1307
+msgid "Mark a group buy delivered from its page instead."
+msgstr "Marquez plutôt un achat groupé comme livré depuis sa page."
+
+#: utils/deals.py:1309
+msgid "Only the seller can mark a sale handed over."
+msgstr "Seul le vendeur peut marquer une vente comme remise."
+
+#: utils/deals.py:1311
+msgid "A buyer no-show can only be marked on a deposit."
+msgstr "Une absence de l’acheteur ne peut être signalée que pour un dépôt."
+
+#: utils/deals.py:1318
+msgid "Only the provider can mark a deposit done."
+msgstr "Seul le prestataire peut marquer une réservation comme terminée."
+
+#: utils/deals.py:1323
+msgid ""
+"The booking hasn't happened yet — you can mark it done after the booking "
+"date and time."
+msgstr ""
+"La réservation n'a pas encore eu lieu — vous pourrez marquer la "
+"réservation comme terminée après la date et l'heure de la réservation."
+
+#: utils/deals.py:1336
+#, python-format
+msgid "Buyer no-show: \"%(title)s\""
+msgstr "Acheteur absent : « %(title)s »"
+
+#: utils/deals.py:1337
+#, python-format
+msgid ""
+"%(name)s marked the buyer as a no-show — the deposit releases in 48 hours"
+" unless the buyer disputes it."
+msgstr ""
+"%(name)s a signalé l’absence de l’acheteur — le dépôt est versé dans 48 "
+"heures, sauf si l’acheteur ouvre un litige."
+
+#: utils/deals.py:1342
+msgid ""
+"Marked buyer no-show — the deposit releases to the provider in 48 hours "
+"unless the buyer disputes it."
+msgstr ""
+"Absence de l’acheteur signalée — le dépôt est versé au prestataire dans "
+"48 heures, sauf si l’acheteur ouvre un litige."
+
+#: utils/deals.py:1346
+#, python-format
+msgid "Deal marked done: \"%(title)s\""
+msgstr "Offre marquée comme terminée : « %(title)s »"
+
+#: utils/deals.py:1347
+#, python-format
+msgid "%(name)s marked the deal done — please confirm it."
+msgstr "%(name)s a marqué l’offre comme terminée — veuillez la confirmer."
+
+#: utils/deals.py:1352
+msgid "Handed over — waiting for the buyer to confirm receipt."
+msgstr "Remis — en attente de la confirmation de réception par l’acheteur."
+
+#: utils/deals.py:1353
+msgid "Marked done — waiting for both sides to confirm."
+msgstr "Marqué comme terminé — en attente de confirmation des deux parties."
+
+#: utils/deals.py:1364
+msgid ""
+"Group buys release automatically 48 hours after delivery — there is "
+"nothing to confirm."
+msgstr ""
+"Les achats groupés sont versés automatiquement 48 heures après la "
+"livraison — rien à confirmer."
+
+#: utils/deals.py:1367
+msgid "This deal is not waiting for confirmation."
+msgstr "Cette offre n’attend pas de confirmation."
+
+#: utils/deals.py:1373
+msgid "Only the two sides of this deal can confirm it."
+msgstr "Seules les deux parties de cette offre peuvent la confirmer."
+
+#: utils/deals.py:1379 utils/deals.py:1390
+#, python-format
+msgid "Deal confirmed: \"%(title)s\""
+msgstr "Offre confirmée : « %(title)s »"
+
+#: utils/deals.py:1380
+msgid "Both sides confirmed — the payment is being released."
+msgstr "Les deux parties ont confirmé — le paiement est en cours de libération."
+
+#: utils/deals.py:1391
+msgid ""
+"Both sides confirmed — the payout is waiting on payout setup and will go "
+"out once that is done."
+msgstr ""
+"Les deux parties ont confirmé — le paiement attend la configuration des "
+"versements et sera envoyé une fois celle-ci terminée."
+
+#: utils/deals.py:1398
+#, python-format
+msgid "Deal confirmed by one side: \"%(title)s\""
+msgstr "Offre confirmée par une partie : « %(title)s »"
+
+#: utils/deals.py:1399
+#, python-format
+msgid "%(name)s confirmed the deal — waiting for the other side."
+msgstr "%(name)s a confirmé l’offre — en attente de l’autre partie."
+
+#: utils/deals.py:1403
+msgid "Confirmed — waiting for the other side."
+msgstr "Confirmé — en attente de l’autre partie."
+
+#: utils/deals.py:1503
+#, python-format
+msgid "Group buy paid out: \"%(title)s\""
+msgstr "Achat groupé payé : « %(title)s »"
+
+#: utils/deals.py:1504
+msgid "The held shares were released to the organizer."
+msgstr "Les parts retenues ont été versées à l’organisateur."
+
+#: utils/deals.py:1517
+#, python-format
+msgid "Deal paid out: \"%(title)s\""
+msgstr "Offre payée : « %(title)s »"
+
+#: utils/deals.py:1518
+msgid "The held payment was released."
+msgstr "Le paiement retenu a été libéré."
+
+#: utils/deals.py:1657
+msgid "Deal is not confirmed by both sides yet."
+msgstr "L’offre n’est pas encore confirmée par les deux parties."
+
+#: utils/deals.py:1678 utils/deals.py:1690
+msgid ""
+"This deal has an open dispute — the payout is on hold until the dispute "
+"is resolved."
+msgstr ""
+"Cette offre fait l’objet d’un litige ouvert — le versement est suspendu "
+"jusqu’à la résolution du litige."
+
+#: utils/deals.py:1698
+msgid "Free deal — nothing to pay out."
+msgstr "Offre gratuite — rien à verser."
+
+#: utils/deals.py:1706
+msgid "Payout already completed."
+msgstr "Versement déjà effectué."
+
+#: utils/deals.py:1726
+msgid "Your deal payout is waiting on payout setup"
+msgstr "Le versement de votre offre attend la configuration des versements"
+
+#: utils/deals.py:1727
+msgid ""
+"Your deal was confirmed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
+msgstr ""
+"Votre offre a été confirmée, mais votre versement est suspendu jusqu’à ce"
+" que vous terminiez la configuration des versements Stripe."
+
+#: utils/deals.py:1736
+msgid "Recipients have not completed payout setup yet."
+msgstr ""
+"Les bénéficiaires n’ont pas encore terminé la configuration des "
+"versements."
+
+#: utils/deals.py:1746
+msgid "No payment was secured for this deal."
+msgstr "Aucun paiement n’a été garanti pour cette offre."
+
+#: utils/deals.py:1766 utils/deals.py:1984
+#, python-format
+msgid "Deal cancelled: \"%(title)s\""
+msgstr "Offre annulée : « %(title)s »"
+
+#: utils/deals.py:1767 utils/deals.py:1770
+msgid "The payment could no longer be captured, so the deal was cancelled."
+msgstr "Le paiement n'a plus pu être capturé, donc la transaction a été annulée."
+
+#: utils/deals.py:1772
+#, python-format
+msgid "Payment capture failed: %(error)s"
+msgstr "Échec de la capture du paiement : %(error)s"
+
+#: utils/deals.py:1819
+msgid "Payout in progress. Some shares are waiting on their payout setup."
+msgstr ""
+"Versement en cours. Certaines parts attendent la configuration des "
+"versements."
+
+#: utils/deals.py:1900
+msgid "This deal can no longer be cancelled."
+msgstr "Cette offre ne peut plus être annulée."
+
+#: utils/deals.py:1902
+msgid "Only the poster can cancel this deal."
+msgstr "Seul l’auteur de l’offre peut l’annuler."
+
+#: utils/deals.py:1918
+msgid ""
+"This group buy can no longer be cancelled — some shares have already been"
+" paid out."
+msgstr ""
+"Cet achat groupé ne peut plus être annulé — certaines parts ont déjà été "
+"versées."
+
+#: utils/deals.py:1944
+msgid "Cancelled — the share was refunded."
+msgstr "Annulé — la part a été remboursée."
+
+#: utils/deals.py:1952
+#, python-format
+msgid "Group buy cancelled: \"%(title)s\""
+msgstr "Achat groupé annulé : « %(title)s »"
+
+#: utils/deals.py:1953
+msgid "The group buy was cancelled — every held share was refunded."
+msgstr "L’achat groupé a été annulé — chaque part retenue a été remboursée."
+
+#: utils/deals.py:1957
+msgid "Group buy cancelled — every held share was refunded."
+msgstr "Achat groupé annulé — chaque part retenue a été remboursée."
+
+#: utils/deals.py:1985
+msgid "The deal was cancelled."
+msgstr "L’offre a été annulée."
+
+#: utils/deals.py:1993
+msgid "Deal cancelled."
+msgstr "Offre annulée."
+
+#: utils/deals.py:2001
+msgid "This deal can no longer be refunded."
+msgstr "Cette offre ne peut plus être remboursée."
+
+#: utils/deals.py:2033
+#, python-format
+msgid "Deal refunded: \"%(title)s\""
+msgstr "Offre remboursée : « %(title)s »"
+
+#: utils/deals.py:2034
+msgid "The held payment was refunded."
+msgstr "Le paiement retenu a été remboursé."
+
+#: utils/deals.py:2046
+msgid "Deal refunded."
+msgstr "Offre remboursée."
+
+#: utils/deals.py:2098
+msgid "This deal cannot be disputed right now."
+msgstr "Cette offre ne peut pas être contestée pour l’instant."
+
+#: utils/deals.py:2114
+msgid "Only a participant whose share is held can dispute this group buy."
+msgstr ""
+"Seul un participant dont la part est retenue peut contester cet achat "
+"groupé."
+
+#: utils/deals.py:2121
+msgid "Your share already has an open dispute."
+msgstr "Votre part fait déjà l’objet d’un litige ouvert."
+
+#: utils/deals.py:2131 utils/deals.py:2159
+#, python-format
+msgid "Dispute opened: \"%(title)s\""
+msgstr "Litige ouvert : « %(title)s »"
+
+#: utils/deals.py:2132
+#, python-format
+msgid ""
+"%(name)s opened a dispute on their share — that share is frozen until it "
+"is resolved."
+msgstr ""
+"%(name)s a ouvert un litige sur sa part — cette part est gelée jusqu’à sa"
+" résolution."
+
+#: utils/deals.py:2140
+msgid "Only the two sides of this deal can dispute it."
+msgstr "Seules les deux parties de cette offre peuvent ouvrir un litige."
+
+#: utils/deals.py:2145
+msgid "This deal already has an open dispute."
+msgstr "Cette offre fait déjà l’objet d’un litige ouvert."
+
+#: utils/deals.py:2160
+#, python-format
+msgid "%(name)s opened a dispute — the payment is frozen until it is resolved."
+msgstr "%(name)s a ouvert un litige — le paiement est gelé jusqu’à sa résolution."
+
+#: utils/deals.py:2185
+msgid "Deal not found."
+msgstr "Offre introuvable."
+
+#: utils/deals.py:2187 utils/deals.py:2193
+msgid "You cannot resolve disputes on this deal."
+msgstr "Vous ne pouvez pas résoudre les litiges de cette offre."
+
+#: utils/deals.py:2189
+msgid "This dispute is already resolved."
+msgstr "Ce litige est déjà résolu."
+
+#: utils/deals.py:2191
+msgid "Outcome must be upheld or dismissed."
+msgstr "La décision doit être « maintenue » ou « rejetée »."
+
+#: utils/deals.py:2206
+msgid "Dispute not found."
+msgstr "Litige introuvable."
+
+#: utils/deals.py:2225 utils/deals.py:2281
+#, python-format
+msgid "Dispute resolved: \"%(title)s\""
+msgstr "Litige résolu : « %(title)s »"
+
+#: utils/deals.py:2226 utils/deals.py:2282
+#, python-format
+msgid "The dispute was %(outcome)s."
+msgstr "Le litige a été %(outcome)s."
+
+#: utils/deals.py:2230 utils/deals.py:2285
+msgid "Dispute resolved."
+msgstr "Litige résolu."
+
+#: utils/deals.py:2326
+#, python-format
+msgid "Deal auto-released: \"%(title)s\""
+msgstr "Offre libérée automatiquement : « %(title)s »"
+
+#: utils/deals.py:2327
+msgid "Neither side disputed it in time, so the held payment was released."
+msgstr ""
+"Aucune des deux parties ne l’a contestée à temps, donc le paiement retenu"
+" a été libéré."
+
 #: utils/feed.py:36
 msgid ""
 "Discover ranks posts by engagement (likes, comments and shares), how "
@@ -6896,18 +8561,9 @@ msgstr ""
 "En attente de la configuration des versements du propriétaire de l’espace"
 " (intégration Stripe Connect incomplète)."
 
-#: utils/paid_spaces.py:246
-msgid "Payments are currently disabled."
-msgstr "Les paiements sont actuellement désactivés."
-
 #: utils/paid_spaces.py:249
 msgid "Stripe is not configured."
 msgstr "Stripe n’est pas configuré."
-
-#: utils/paid_spaces.py:278
-#, python-format
-msgid "Transfer failed: %(error)s"
-msgstr "Échec du transfert : %(error)s"
 
 #: utils/paid_spaces.py:404
 msgid ""
@@ -6974,6 +8630,27 @@ msgid ""
 msgstr ""
 "Stripe n’a pas pu envoyer votre part de %(amount)s pour %(name)s. "
 "Veuillez vérifier vos coordonnées de versement."
+
+#: utils/payments.py:1362
+msgid "Your payout was sent"
+msgstr "Votre versement a été envoyé"
+
+#: utils/payments.py:1363
+#, python-format
+msgid "Your payout of $%(amount)s CAD is on its way to your Stripe account."
+msgstr "Votre versement de %(amount)s $ CA est en route vers votre compte Stripe."
+
+#: utils/payments.py:1379
+msgid "Your payout failed"
+msgstr "Votre versement a échoué"
+
+#: utils/payments.py:1380
+msgid ""
+"Stripe could not send your payout. Please check your payout details, then"
+" retry it from your payouts page."
+msgstr ""
+"Stripe n’a pas pu vous envoyer votre versement. Veuillez vérifier vos "
+"coordonnées de versement, puis réessayez depuis votre page de versements."
 
 #: utils/staged_rewards.py:24
 msgid "Referral submitted"
@@ -8037,4 +9714,36 @@ msgstr ""
 #~ "Parlez-nous de vous pour commencer. "
 #~ "Un profil complet reçoit 5 fois "
 #~ "plus de visites !"
+
+#~ msgid "—"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "A referral reward can only be "
+#~ "attached to a referral deal — gigs"
+#~ " pay the person who does the "
+#~ "work, with no separate referral reward"
+#~ " yet."
+#~ msgstr ""
+#~ "Une récompense de parrainage ne peut "
+#~ "être jointe qu’à une offre de "
+#~ "parrainage — les contrats paient la "
+#~ "personne qui fait le travail, sans "
+#~ "récompense de parrainage distincte pour "
+#~ "l’instant."
+
+#~ msgid "That referral link is not valid."
+#~ msgstr "Ce lien de parrainage n’est pas valide."
+
+#~ msgid "You cannot refer yourself."
+#~ msgstr "Vous ne pouvez pas vous parrainer vous-même."
+
+#~ msgid "This deal already has a referrer."
+#~ msgstr "Cette offre a déjà un parrain."
+
+#~ msgid "Food"
+#~ msgstr "Nourriture"
+
+#~ msgid "Household"
+#~ msgstr "Ménage"
 

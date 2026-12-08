@@ -44,6 +44,12 @@ class Notification(db.Model):
         # Paid spaces (audit 2026-11-28): the owner is told when a
         # member joins or when a membership lapses.
         'space_member_joined', 'space_member_left',
+        # Phase 0 Protected Deals: every deal status change notifies
+        # the other side in-app AND by email.
+        'deal_created', 'deal_funded', 'deal_taken', 'deal_done',
+        'deal_confirmed', 'deal_paid', 'deal_disputed',
+        'deal_resolved', 'deal_refunded', 'deal_cancelled',
+        'deal_auto_released',
     ]
     # Types that also send an email to the recipient.
     EMAIL_TYPES = {
@@ -55,6 +61,12 @@ class Notification(db.Model):
         # payout setup or a failed tip payout deserves an email, not
         # just a bell the recipient may never open (audit 2026-11-28).
         'tip_received', 'tip_pending', 'tip_failed',
+        # Phase 0 Protected Deals: every deal status change is a
+        # money event — in-app AND email.
+        'deal_created', 'deal_funded', 'deal_taken', 'deal_done',
+        'deal_confirmed', 'deal_paid', 'deal_disputed',
+        'deal_resolved', 'deal_refunded', 'deal_cancelled',
+        'deal_auto_released',
     }
 
     id = db.Column(db.String(36), primary_key=True, default=generate_uuid)

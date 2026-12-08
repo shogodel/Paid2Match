@@ -190,6 +190,15 @@ Cron line (daily at 03:00 UTC — run inside the app container):
 0 3 * * * cd /home/bogdan/apps && docker compose exec -T paid2match flask run-recurring-bumps
 ```
 
+### Auto-release due deals (Phase 0 Protected Deals)
+
+`flask release-due-deals` releases deals that sat in awaiting_confirmation past their auto-release time with no open dispute (see utils/deals.py auto_release_sweep). It prints a summary (`N deal(s) auto-released`) and never raises.
+
+Cron line (hourly — run inside the app container):
+```cron
+0 * * * * cd /home/bogdan/apps && docker compose exec -T paid2match flask release-due-deals
+```
+
 Links in the digest are built against `P2M_BASE_URL` (default
 `https://paid2match.work`); the CLI has no request to take the host
 from, so set it if the site ever moves.

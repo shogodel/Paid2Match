@@ -134,6 +134,7 @@
                             <li><a class="dropdown-item" href="{{ url_for('bounties.board') }}">{{ _('All Opportunities') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('bounties.recruitment_board') }}">{{ _('Recruitment') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('bounties.services_board') }}">{{ _('Services') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('deals.board') }}">{{ _('Deals') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('social.pledges') }}">{{ _('Human-reviewed hiring pledge') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a></li>
                         </ul>
@@ -328,6 +329,9 @@
                 <a class="nav-link {{ 'active' if request.endpoint in ('bounties.board', 'bounties.recruitment_board', 'bounties.services_board', 'bounties.detail') }}" href="{{ url_for('bounties.board') }}">
                     {{ icon('handshake', 18) }} {{ _('Needs') }}
                 </a>
+                <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('deals.') }}" href="{{ url_for('deals.board') }}">
+                    {{ icon('shield-check', 18) }} {{ _('Deals') }}
+                </a>
                 <a class="nav-link" href="{{ url_for('social.search') }}">
                     {{ icon('search', 18) }} {{ _('Search') }}
                 </a>
@@ -352,6 +356,7 @@
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.board') }}">{{ _('All Opportunities') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.recruitment_board') }}">{{ _('Recruitment') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.services_board') }}">{{ _('Services') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board') }}">{{ _('Deals') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('social.pledges') }}">{{ _('Human-reviewed hiring pledge') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a>
                 </div>

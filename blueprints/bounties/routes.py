@@ -1621,6 +1621,95 @@ def stripe_webhook():
             db.session.commit()
             return '', 200
 
+        # Phase 0 Protected Deals: a deal Checkout session carries
+        # deal_id in its metadata. Mark the deal secured/held —
+        # idempotent on the deal (a redelivered event is a no-op).
+        # The bounty path below is untouched.
+        deal_id = metadata.get('deal_id')
+        if deal_id:
+            from models.deal import Deal
+            from sqlalchemy import select
+            from utils.deals import (
+                _record_orphaned_payment_intent,
+                mark_contribution_secured, mark_deal_secured)
+            # Lock the deal row before securing it (SELECT ... FOR
+            # UPDATE + re-read): two checkout.session.completed
+            # events for two different buyers carry different
+            # event ids, so the StripeEventLog dedup above cannot
+            # stop them racing — the lock makes the second
+            # webhook see the first buyer's win inside
+            # mark_deal_secured instead of both seeing an open
+            # listing. A no-op on SQLite, which serializes
+            # writers anyway.
+            deal = db.session.execute(
+                select(Deal).where(Deal.id == deal_id).with_for_update()
+                .execution_options(populate_existing=True)
+            ).scalars().first()
+            if deal is None:
+                logger.warning(f'Deal checkout {session_id}: unknown deal {deal_id}')
+                return '', 200
+            payment_intent = session.get('payment_intent')
+            if not payment_intent:
+                # No PaymentIntent on the session: never store the
+                # session id as the PaymentIntent (the bounty branch
+                # below still does that — a cs_… id cannot be
+                # captured or cancelled, so it would strand the
+                # escrow). Skip securing entirely; Stripe redelivers
+                # the event if the session completes again.
+                logger.warning(
+                    f'Deal checkout {session_id}: missing '
+                    f'payment_intent for deal {deal_id} — skipping')
+                return '', 200
+            contribution_id = metadata.get('contribution_id')
+            if contribution_id:
+                # Phase 4 group buy: the Checkout funded ONE
+                # participant's share (share + 3% fee) — secure
+                # that contribution, not the deal. The buyer_id
+                # in the metadata is the contributor; it is NOT a
+                # fulfiller — a group buy has no single fulfiller.
+                from models.deal_contribution import DealContribution
+                contribution = db.session.get(
+                    DealContribution, contribution_id)
+                if contribution is None:
+                    logger.warning(
+                        f'Deal checkout {session_id}: unknown '
+                        f'contribution {contribution_id} for deal '
+                        f'{deal_id}')
+                    # The hold would otherwise orphan until Stripe's
+                    # ~7-day expiry: free the money now, and record
+                    # the orphan on the deal when the cancel itself
+                    # fails (same pattern as the late-checkout path
+                    # in mark_contribution_secured).
+                    if payment_intent:
+                        ok, error = cancel_authorization(payment_intent)
+                        if not ok:
+                            _record_orphaned_payment_intent(
+                                deal, payment_intent, error)
+                    db.session.commit()
+                    return '', 200
+                mark_contribution_secured(
+                    deal, contribution, payment_intent,
+                    transaction_fee=None,
+                )
+                db.session.commit()
+                logger.info(
+                    f'Deal {deal_id} contribution {contribution_id} '
+                    f'secured via checkout {session_id}')
+                return '', 200
+            mark_deal_secured(
+                deal, payment_intent,
+                transaction_fee=None,
+                # A sale Checkout carries buyer_id in its metadata:
+                # the buyer paid, so they become the fulfiller and
+                # the deal goes active. Gig/referral checkouts carry
+                # no buyer_id (the poster funded) — fulfiller stays
+                # None and the deal stays held for a take.
+                fulfiller_id=metadata.get('buyer_id'),
+            )
+            db.session.commit()
+            logger.info(f'Deal {deal_id} payment secured via checkout {session_id}')
+            return '', 200
+
         # Check for duplicate processing using session ID
         from models.bounty_upgrade import BountyUpgrade as BU
         existing_processed = BU.query.filter_by(stripe_session_id=session_id).first()

@@ -122,6 +122,18 @@ NOTIFICATION_ICONS = {
     'tip_failed': 'wallet',
     'space_member_joined': 'users',
     'space_member_left': 'users',
+    # Phase 0 Protected Deals: every deal status change.
+    'deal_created': 'handshake',
+    'deal_funded': 'wallet',
+    'deal_taken': 'handshake',
+    'deal_done': 'check-circle',
+    'deal_confirmed': 'check-circle',
+    'deal_paid': 'wallet',
+    'deal_disputed': 'flag',
+    'deal_resolved': 'flag',
+    'deal_refunded': 'wallet',
+    'deal_cancelled': 'x-circle',
+    'deal_auto_released': 'wallet',
 }
 
 

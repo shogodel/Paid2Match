@@ -30,11 +30,24 @@ def test_full_chain_upgrades_and_downgrades(tmp_path):
         # Every table the models declare exists after the upgrade.
         expected = set(db.metadata.tables.keys())
         assert expected <= tables, f'missing tables: {expected - tables}'
-        # The head revision is the group_referrer_share migration.
+        # The head revision is the protected_deals_phase4_group_buy migration.
         version = db.session.execute(
             text('SELECT version_num FROM alembic_version')
         ).scalar()
-        assert version == 'group_referrer_share'
+        assert version == 'protected_deals_phase4_group_buy'
+        # Phase 3b (S4): buyer_no_show is non-nullable with a server
+        # default matching the model (the Phase 3 migration left it
+        # nullable with no default, so pre-existing rows read NULL
+        # on Postgres), and deal_disputes carries the
+        # pre-dispute auto-release deadline (S1).
+        buyer_no_show_col = next(
+            c for c in inspector.get_columns('deals')
+            if c['name'] == 'buyer_no_show')
+        assert buyer_no_show_col['nullable'] is False
+        assert buyer_no_show_col['default'] == "'false'"
+        assert 'pre_dispute_auto_release_at' in [
+            c['name'] for c in inspector.get_columns('deal_disputes')
+        ]
         # Prove the migration really ran on THIS file (not the
         # shared test DB): read the version straight out of the
         # tmp file with a fresh sqlite3 connection, bypassing the
@@ -44,7 +57,7 @@ def test_full_chain_upgrades_and_downgrades(tmp_path):
             file_version = conn.execute(
                 'SELECT version_num FROM alembic_version'
             ).fetchone()[0]
-        assert file_version == 'group_referrer_share'
+        assert file_version == 'protected_deals_phase4_group_buy'
         # Audit 2026-11-25 indexes exist after the upgrade.
         expected_indexes = {
             'posts': {'ix_posts_created_at'},
@@ -244,7 +257,7 @@ def test_baseline_is_the_chain_root(tmp_path):
     )
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
-    assert heads == ['group_referrer_share'], (
+    assert heads == ['protected_deals_phase4_group_buy'], (
         f'multiple heads: {heads}'
     )
     roots = [r for r in script.walk_revisions() if r.down_revision is None]
@@ -323,7 +336,7 @@ def test_upgrade_tolerates_live_db_without_recruitment_check(tmp_path):
         version = db.session.execute(
             text('SELECT version_num FROM alembic_version')
         ).scalar()
-        assert version == 'group_referrer_share'
+        assert version == 'protected_deals_phase4_group_buy'
         # And a services bounty still inserts on the upgraded DB.
         from models.user import User
         from models.bounty import Bounty
