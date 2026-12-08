@@ -6,13 +6,16 @@
 {% block title %}{{ _('Home') }} - Paid2Match{% endblock %}
 
 {% block content %}
-<!-- HERO — the headline owns the page; the mark is 72–96px, not a tile. -->
+<!-- HERO — Phase 7 storefront: the headline is the positioning
+     Remus locked 2026-12-08, "The safe checkout for social
+     media." The old eyebrow slogan stays in the meta/og tags
+     and the footer, not here. -->
 <section class="hero">
     <div class="container py-5 text-center">
         <div class="mb-3" style="color: var(--p2m-primary);">{{ logo_mark(84, 'hero', 'hero-mark') }}</div>
-        <p class="hero-eyebrow">{{ _('Get social, refer and get paid. Only on paid2match.work!') }}</p>
-        <h1 class="hero-title">{{ _('Hiring is human. Keep it that way.') }}</h1>
-        <p class="lead hero-sub mx-auto">{{ _('Real people vouching for real people — no algorithms deciding your future.') }}</p>
+        <h1 class="hero-title">{{ _('The safe checkout for social media.') }}</h1>
+        <p class="lead hero-sub mx-auto">{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}</p>
+        <p class="hero-sub mx-auto">{{ _('Your money is held until both sides are happy. The person who connected you gets paid. Your group admin settles it if something goes wrong.') }}</p>
         <div class="d-flex gap-3 justify-content-center flex-wrap">
             <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">{{ _('Join the network') }}</a>
             <a href="{{ url_for('social.feed') }}" class="btn btn-outline-gold btn-lg">{{ _('Explore the Feed') }}</a>
@@ -20,6 +23,31 @@
         <div class="mt-4 d-flex justify-content-center">
             <span class="d-inline-flex align-items-center gap-2 fw-semibold text-muted"><span style="color: var(--p2m-primary);">{{ icon('lock', 16) }}</span>{{ _('Payments secured by Stripe — payouts sent by Stripe Connect') }}</span>
         </div>
+    </div>
+</section>
+
+<!-- SERVICES ROW — Phase 7 storefront: one card per live kind,
+     in storefront order, each linking to the board filtered to
+     that kind (?kind=). Referrals stay the signature offer
+     (first card); the hiring sections below do not move.
+     col-6 on phones: two cards per row at 360px, no overflow. -->
+<section class="container py-5" id="services">
+    <h2 class="section-title section-bar section-bar-gold">{{ _('Pay safe for all of it') }}</h2>
+    <p class="text-muted">{{ _('One safe checkout for everything you find on social media — pick what you are looking for.') }}</p>
+    <div class="row g-3">
+        {% for item in storefront_kinds %}
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('deals.board', kind=item.kind) }}" class="card h-100 text-decoration-none">
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.label }}</h5>
+                    <p class="card-text text-muted small mb-0">{{ item.tagline }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('deals.board') }}" class="btn btn-primary">{{ _('See all deals') }}</a>
     </div>
 </section>
 

@@ -1,6 +1,7 @@
 """Profile routes for Paid2Match."""
 import os
 import uuid
+from decimal import Decimal
 from flask import Blueprint, abort, current_app, render_template, redirect, url_for, flash, request, session
 from flask_login import login_required, current_user
 from sqlalchemy import desc, func
@@ -8,6 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from werkzeug.utils import secure_filename
 from extensions import db, get_or_404
+from models import ConnectAccount
+from models.deal_payout import DealPayout
 from models.user import User
 from models.group import Group
 from models.profile import Profile
@@ -277,6 +280,29 @@ def view():
     tips_received_total, tips_received_count = tips_received_summary(
         current_user.id
     )
+    # Phase 7 storefront — My money: what this user has been paid
+    # and what is on the way, across referral payouts (Match/Payout)
+    # AND deal payouts (DealPayout: seller / referral / group
+    # admin). There is NO wallet: payouts go straight to the
+    # recipient's Stripe Connect account on capture, so this shows
+    # history totals + Connect status, never a platform-held
+    # balance or a cash-out button. The full per-payout history
+    # lives on the payouts dashboard.
+    from utils.earnings import get_earnings_summary
+    earnings = get_earnings_summary(current_user.id)
+    deal_payouts = DealPayout.query.filter_by(
+        recipient_id=current_user.id).all()
+    deal_paid = sum(
+        (p.amount for p in deal_payouts if p.status == 'completed'),
+        Decimal('0'))
+    deal_pending = sum(
+        (p.amount for p in deal_payouts
+         if p.status in ('pending', 'processing')),
+        Decimal('0'))
+    money_paid = earnings['total_paid'] + float(deal_paid)
+    money_pending = earnings['total_pending'] + float(deal_pending)
+    connect_account = ConnectAccount.query.filter_by(
+        user_id=current_user.id).first()
 
     return render_template('profile/view.html',
                         profile=profile,
@@ -318,6 +344,9 @@ def view():
                         staked_resolvable_ids=staked_resolvable_ids,
                         tips_received_total=tips_received_total,
                         tips_received_count=tips_received_count,
+                        money_paid=money_paid,
+                        money_pending=money_pending,
+                        connect_account=connect_account,
                         admin_groups=Group.query.filter_by(
                             admin_id=current_user.id).all())
 

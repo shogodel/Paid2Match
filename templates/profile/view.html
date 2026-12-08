@@ -132,6 +132,39 @@
 </div>
 
 <div class="container py-4" style="max-width: 960px;">
+    {# Phase 7 storefront — My money: paid-out + on-the-way totals
+       (referrals + deals), payout setup status, and the
+       plain-language "how money lands" note. There is no wallet:
+       payouts go straight to the user's Stripe Connect bank
+       account, so there is no balance and no cash-out button
+       here — the full per-payout history lives on the payouts
+       page. #}
+    <div class="profile-card" id="my-money">
+        <h5 class="profile-card-title">{{ _('My money') }}</h5>
+        <div class="profile-stats">
+            <div class="stat-item">
+                <span class="stat-number">{{ money_paid|money('CAD') }}</span>
+                <span class="stat-label">{{ _('Paid out') }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ money_pending|money('CAD') }}</span>
+                <span class="stat-label">{{ _('On the way') }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{% if connect_account and connect_account.is_ready %}{{ _('Ready') }}{% else %}{{ _('Not set up') }}{% endif %}</span>
+                <span class="stat-label">{{ _('Payout setup') }}</span>
+            </div>
+        </div>
+        <p class="text-muted small mb-3">{{ _('There is no wallet on Paid2Match — your money is never held here. When a deal or referral completes, Stripe sends your share straight to the bank account on your Stripe Connect account.') }}</p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('payments.payout_dashboard') }}" class="btn btn-sm btn-outline-primary">{{ _('See all my payouts') }}</a>
+            {% if connect_account and connect_account.is_ready %}
+            <a href="{{ url_for('payments.connect_status') }}" class="btn btn-sm btn-outline-secondary">{{ _('Payout setup: ready') }}</a>
+            {% else %}
+            <a href="{{ url_for('payments.connect_status') }}" class="btn btn-sm btn-primary">{{ _('Set up payouts') }}</a>
+            {% endif %}
+        </div>
+    </div>
     <div class="tab-content">
         <!-- Posts -->
         <div class="tab-pane fade show active" id="tab-posts" role="tabpanel">

@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Paid2Match — Get social, refer and get paid. Only on paid2match.work!">
+    <meta name="description" content="Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#D9481C">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F26B4A">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -19,15 +19,15 @@
     <!-- Open Graph / Twitter — link shares render a title card. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Paid2Match">
-    <meta property="og:title" content="{% block og_title %}Paid2Match — Get social, refer and get paid. Only on paid2match.work!{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Real people vouching for real people. No algorithms deciding your future.{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}">
     <meta property="og:url" content="{{ request.url }}">
     <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — Get social, refer and get paid. Only on paid2match.work!{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Real people vouching for real people. No algorithms deciding your future.{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}">
     <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <title>{% block title %}Paid2Match{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
@@ -134,7 +134,17 @@
                             <li><a class="dropdown-item" href="{{ url_for('bounties.board') }}">{{ _('All Opportunities') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('bounties.recruitment_board') }}">{{ _('Recruitment') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('bounties.services_board') }}">{{ _('Services') }}</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('deals.board') }}">{{ _('Deals') }}</a></li>
+                            {# Phase 7 storefront: Deals is a kind list
+                               now — All deals plus one entry per live
+                               kind, same order as the homepage
+                               services row, each to the filtered board. #}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header">{{ _('Deals') }}</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('deals.board') }}">{{ _('All deals') }}</a></li>
+                            {% for item in storefront_kinds %}
+                            <li><a class="dropdown-item" href="{{ url_for('deals.board', kind=item.kind) }}">{{ item.label }}</a></li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('social.pledges') }}">{{ _('Human-reviewed hiring pledge') }}</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a></li>
                         </ul>
@@ -329,9 +339,20 @@
                 <a class="nav-link {{ 'active' if request.endpoint in ('bounties.board', 'bounties.recruitment_board', 'bounties.services_board', 'bounties.detail') }}" href="{{ url_for('bounties.board') }}">
                     {{ icon('handshake', 18) }} {{ _('Needs') }}
                 </a>
-                <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('deals.') }}" href="{{ url_for('deals.board') }}">
+                {# Phase 7 storefront: Deals is a collapsible kind
+                   list in the drawer too — All deals plus one
+                   sublink per live kind, same order as the
+                   homepage services row. #}
+                <a class="nav-link drawer-group-toggle" data-bs-toggle="collapse" href="#drawerDeals" role="button" aria-expanded="false" aria-controls="drawerDeals">
                     {{ icon('shield-check', 18) }} {{ _('Deals') }}
+                    <span class="drawer-chevron ms-auto">{{ icon('chevron-down', 16) }}</span>
                 </a>
+                <div class="collapse drawer-submenu" id="drawerDeals">
+                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board') }}">{{ _('All deals') }}</a>
+                    {% for item in storefront_kinds %}
+                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board', kind=item.kind) }}">{{ item.label }}</a>
+                    {% endfor %}
+                </div>
                 <a class="nav-link" href="{{ url_for('social.search') }}">
                     {{ icon('search', 18) }} {{ _('Search') }}
                 </a>
@@ -356,7 +377,10 @@
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.board') }}">{{ _('All Opportunities') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.recruitment_board') }}">{{ _('Recruitment') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('bounties.services_board') }}">{{ _('Services') }}</a>
-                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board') }}">{{ _('Deals') }}</a>
+                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board') }}">{{ _('All deals') }}</a>
+                    {% for item in storefront_kinds %}
+                    <a class="nav-link drawer-sublink" href="{{ url_for('deals.board', kind=item.kind) }}">{{ item.label }}</a>
+                    {% endfor %}
                     <a class="nav-link drawer-sublink" href="{{ url_for('social.pledges') }}">{{ _('Human-reviewed hiring pledge') }}</a>
                     <a class="nav-link drawer-sublink" href="{{ url_for('pledge.register') }}">{{ _('Employer pledge register') }}</a>
                 </div>
@@ -478,20 +502,18 @@
 
                 <div class="col-lg-4 mb-4 mb-lg-0">
                     <div class="footer-title footer-title-gold">{{ _('Our Opportunities') }}</div>
+                    {# Phase 7 storefront: the footer lists the live
+                       deal kinds, each to the filtered board — the
+                       hiring-board links (Recruitment, Services,
+                       pledge) still live in the nav dropdowns. #}
                     <ul class="footer-links">
-                        <li><a href="{{ url_for('bounties.board') }}?bounty_type=recruitment">
-                            <i class="fas fa-users me-2 ic-terracotta"></i>{{ _('Recruitment') }}
+                        {% for item in storefront_kinds %}
+                        <li><a href="{{ url_for('deals.board', kind=item.kind) }}">
+                            <i class="fas fa-shield-alt me-2 ic-gold"></i>{{ item.label }}
                         </a></li>
-                        <li><a href="{{ url_for('bounties.board') }}?bounty_type=services">
-                            <i class="fas fa-concierge-bell me-2 ic-gold"></i>{{ _('Services') }}
-                        </a></li>
-                        <li><a href="{{ url_for('social.pledges') }}">
-                            <i class="fas fa-handshake me-2 ic-red"></i>{{ _('Human-reviewed hiring pledge') }}
-                        </a></li>
-                        <li><a href="{{ url_for('pledge.register') }}">
-                            <i class="fas fa-shield-alt me-2 ic-olive"></i>{{ _('Employer pledge register') }}
-                        </a></li>
+                        {% endfor %}
                     </ul>
+                    <p class="text-white-50 small mb-0">{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}</p>
                 </div>
 
                 <div class="col-lg-4">

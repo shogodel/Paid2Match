@@ -260,6 +260,37 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
     def inject_my_profile():
         return {'my_profile': _current_profile()}
 
+    @app.context_processor
+    def inject_storefront_kinds():
+        # Phase 7 storefront: the 8 live deal kinds, in storefront
+        # order (referral, gig, sale, deposit, group buy, event,
+        # collection, milestone). One list feeds the homepage
+        # services row, the nav dropdowns, the drawer and the
+        # footer, so the three can never drift apart. Labels are
+        # the plural storefront names (Goods, not Sale) and each
+        # kind carries its one-line pitch. Translated per request
+        # — gettext runs here, inside the request context.
+        from flask_babel import gettext as _
+
+        return {'storefront_kinds': [
+            {'kind': 'referral', 'label': _('Referrals'),
+             'tagline': _('Know someone for the job? Get paid for the introduction.')},
+            {'kind': 'gig', 'label': _('Gigs'),
+             'tagline': _('Hire help, pay only when the work is done.')},
+            {'kind': 'sale', 'label': _('Goods'),
+             'tagline': _('Reserve it here, pay when you pick it up.')},
+            {'kind': 'deposit', 'label': _('Deposits'),
+             'tagline': _('Book it with a deposit, protected.')},
+            {'kind': 'group_buy', 'label': _('Group buys'),
+             'tagline': _('Buy together, pay safe.')},
+            {'kind': 'event', 'label': _('Events'),
+             'tagline': _('Sell tickets, get paid when the event happens.')},
+            {'kind': 'collection', 'label': _('Collections'),
+             'tagline': _('Raise money together for something, everyone pays safe.')},
+            {'kind': 'milestone', 'label': _('Milestones'),
+             'tagline': _('Big job? Pay step by step, only when each step is done.')},
+        ]}
+
     # Flask-Login configured in extensions.py
 
     @login_manager.user_loader
