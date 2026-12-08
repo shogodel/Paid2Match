@@ -6,7 +6,8 @@ Kinds: 'seller' (the payee's share of the price), 'referral' (an
 attached referral reward), 'group_admin' (the group admin's share
 of a group deal). One payout of each kind per deal — except a group
 buy, which pays one 'seller' payout per contribution (see
-contribution_id).
+contribution_id), and a milestone job, which pays one 'seller'
+payout per milestone (see milestone_id).
 """
 from sqlalchemy.orm import validates
 
@@ -20,15 +21,37 @@ class DealPayout(db.Model):
     __tablename__ = 'deal_payouts'
 
     __table_args__ = (
-        # One payout of each kind per deal — except a group buy,
-        # which pays one 'seller' payout PER CONTRIBUTION to the
-        # organizer, so the uniqueness scopes to the contribution
-        # too. contribution_id is NULL on every other kind (and
-        # NULLs never collide in the constraint), so the old
-        # one-per-kind rule is unchanged there.
-        db.UniqueConstraint(
-            'deal_id', 'kind', 'contribution_id',
-            name='uq_deal_payouts_deal_kind_contribution'
+        # One payout of each kind per deal, enforced per scope
+        # with PARTIAL unique indexes — a plain UNIQUE constraint
+        # cannot do this: NULLs never collide, so widening the
+        # old (deal, kind, contribution) constraint with
+        # milestone_id silently stopped enforcing one payout per
+        # contribution (milestone_id is NULL on every group-buy
+        # row, and vice versa). The three scopes:
+        #   * both ids NULL: one payout of each kind per deal
+        #     (gigs, sales, deposits, referrals);
+        #   * contribution set: one 'seller' payout per
+        #     contribution (group buys);
+        #   * milestone set: one 'seller' payout per milestone.
+        db.Index(
+            'uq_deal_payouts_deal_kind',
+            'deal_id', 'kind', unique=True,
+            sqlite_where=db.text(
+                'contribution_id IS NULL AND milestone_id IS NULL'),
+            postgresql_where=db.text(
+                'contribution_id IS NULL AND milestone_id IS NULL'),
+        ),
+        db.Index(
+            'uq_deal_payouts_deal_kind_contribution',
+            'deal_id', 'kind', 'contribution_id', unique=True,
+            sqlite_where=db.text('contribution_id IS NOT NULL'),
+            postgresql_where=db.text('contribution_id IS NOT NULL'),
+        ),
+        db.Index(
+            'uq_deal_payouts_deal_kind_milestone',
+            'deal_id', 'kind', 'milestone_id', unique=True,
+            sqlite_where=db.text('milestone_id IS NOT NULL'),
+            postgresql_where=db.text('milestone_id IS NOT NULL'),
         ),
     )
 
@@ -59,6 +82,13 @@ class DealPayout(db.Model):
     contribution_id = db.Column(
         db.String(36), db.ForeignKey('deal_contributions.id'),
         nullable=True, index=True)
+    # Milestone only: the step this payout releases. One 'seller'
+    # payout per milestone, all to the provider — a second step
+    # must never reuse the first step's payout row. Null on every
+    # other kind.
+    milestone_id = db.Column(
+        db.String(36), db.ForeignKey('deal_milestones.id'),
+        nullable=True, index=True)
     gross_amount = db.Column(db.Numeric(12, 2), nullable=False)
     platform_fee = db.Column(db.Numeric(12, 2), nullable=False)
     amount = db.Column(db.Numeric(12, 2), nullable=False)
@@ -79,6 +109,8 @@ class DealPayout(db.Model):
     recorded_by = db.relationship('User', foreign_keys=[recorded_by_id])
     contribution = db.relationship(
         'DealContribution', foreign_keys=[contribution_id])
+    milestone = db.relationship(
+        'DealMilestone', foreign_keys=[milestone_id])
 
     def __repr__(self):
         return f'<DealPayout {self.id} {self.kind} {self.status} {self.amount}>'

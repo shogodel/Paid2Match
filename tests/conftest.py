@@ -245,6 +245,13 @@ def login_as(app):
             sess['_user_id'] = user_id
         if has_app_context():
             g.pop('_login_user', None)
+            # The navbar bell caches the viewer's notifications in
+            # g for the request (app.inject_notifications) — a
+            # switch to another user must drop it too, or the new
+            # user's pages render the old user's notification
+            # panel (e.g. the poster's 'Fund step 1' item showing
+            # up on the provider's detail page).
+            g.pop('_notifications_ctx', None)
     return _login
 
 

@@ -14,7 +14,7 @@
     <span class="badge bg-info">{{ deal.status }}</span>
     {% if deal.payment_status == 'secured' %}<span class="badge bg-success">{{ _('Payment secured') }}</span>{% endif %}
     <h1 class="mt-2">{{ deal.title }}</h1>
-    <p class="lead">{{ deal.price|money(deal.currency) if deal.price else _('Free') }}{% if deal.kind == 'group_buy' %} <span class="text-muted fs-6">{{ _('per person') }}</span>{% endif %}</p>
+    <p class="lead">{{ deal.price|money(deal.currency) if deal.price else _('Free') }}{% if deal.kind == 'group_buy' %} <span class="text-muted fs-6">{{ _('per person') }}</span>{% elif deal.kind == 'event' %} <span class="text-muted fs-6">{{ _('per ticket') }}</span>{% elif deal.kind == 'collection' %} <span class="text-muted fs-6">{{ _('target') }}</span>{% endif %}</p>
     {% if deal.photos %}
     <div class="row g-2 mb-3">
         {% for photo in deal.photos %}
@@ -61,6 +61,29 @@
         <span>{{ _('The provider says the buyer didn\'t show up. The deposit releases to the provider in 48 hours unless the buyer disputes it — use the deal thread to show what happened.') }}</span>
     </div>
     {% endif %}
+    {% elif deal.kind == 'milestone' %}
+    <div class="alert alert-info d-flex gap-2 align-items-start">
+        {{ icon('lock', 18) }}
+        <span>{{ _('Each step gets its own hold: when a step starts, the poster funds just that step (step amount + 3%) — Stripe holds it until the poster confirms the step done (or it releases automatically after 3 days), and then the next step starts. Steps never started are never charged. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+    </div>
+    {% elif deal.kind == 'event' %}
+    <p class="text-muted mb-1">
+        {% if deal.event_date %}{{ icon('calendar', 16) }} {{ _('Event date') }}: {{ deal.event_date|dateformat('long') }}{% if deal.event_time_display %} {{ deal.event_time_display }}{% endif %}<br>{% endif %}
+        {% if deal.location %}{{ icon('map-pin', 16) }} {{ _('Place') }}: {{ deal.location }}{% endif %}
+    </p>
+    <div class="alert alert-info d-flex gap-2 align-items-start">
+        {{ icon('lock', 18) }}
+        <span>{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until the organizer marks the event as happened and 48 hours pass with no dispute. If the event is cancelled, every held ticket is refunded.') }}</span>
+    </div>
+    {% elif deal.kind == 'collection' %}
+    <p class="text-muted mb-1">
+        {% if deal.event_date %}{{ icon('calendar', 16) }} {{ _('Deadline') }}: {{ deal.event_date|dateformat('long') }}<br>{% endif %}
+        {% if deal.location %}{{ icon('map-pin', 16) }} {{ _('Place') }}: {{ deal.location }}{% endif %}
+    </p>
+    <div class="alert alert-info d-flex gap-2 align-items-start">
+        {{ icon('lock', 18) }}
+        <span>{{ _('Each contributor pays their chosen amount + 3% — Stripe holds it until the collection closes (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If it is cancelled, every held contribution is refunded.') }}</span>
+    </div>
     {% elif deal.location %}<p class="text-muted">{{ deal.location }}</p>{% endif %}
     <p>{{ deal.description }}</p>
 
@@ -74,7 +97,7 @@
     <div class="card mb-4">
         <div class="card-body">
             <h5>{{ _('How the money splits') }}</h5>
-            <p class="mb-0">{{ _('Per-person share') if deal.kind == 'group_buy' else _('Price') }}: {{ deal.price|money(deal.currency) }} &middot; {{ _('Platform fee (5% after Stripe)') }}: {{ split[1]|money(deal.currency) }} &middot; {{ _('Organizer keeps') if deal.kind == 'group_buy' else _('Payee keeps') }}: {{ split[2]|money(deal.currency) }}</p>
+            <p class="mb-0">{{ _('Per-person share') if deal.kind == 'group_buy' else _('Ticket price') if deal.kind == 'event' else _('Price') }}: {{ deal.price|money(deal.currency) }} &middot; {{ _('Platform fee (5% after Stripe)') }}: {{ split[1]|money(deal.currency) }} &middot; {{ _('Organizer keeps') if deal.kind in ('group_buy', 'event') else _('Payee keeps') }}: {{ split[2]|money(deal.currency) }}</p>
         </div>
     </div>
     {% elif referral_split %}
@@ -86,14 +109,52 @@
     </div>
     {% endif %}
 
-    {# Group-buy participants: who paid in, who is still pending,
-       and the total collected. First names only — no private
-       data. #}
-    {% if deal.kind == 'group_buy' %}
+    {# Milestone steps: the checklist, the progress, and which
+       step is current. Only the current step has action buttons
+       (below) — steps pay out in order. #}
+    {% if deal.kind == 'milestone' %}
     <div class="card mb-4">
         <div class="card-body">
-            <h5>{{ _('Participants') }} ({{ joined_count }}{% if deal.max_participants %} / {{ deal.max_participants }}{% endif %})</h5>
+            <h5>{{ _('Milestone steps') }}</h5>
+            <p class="mb-2">{{ _('Step %(current)s of %(total)s — %(released)s of %(price)s released', current=current_step_number, total=milestones|length, released=released_total|money(deal.currency), price=deal.price|money(deal.currency)) }}</p>
+            {% if milestones %}
+            <ol class="mb-0">
+                {% for m in milestones %}
+                <li>
+                    {{ m.title }} — {{ m.amount|money(deal.currency) }}
+                    {% if m.status == 'released' %}<span class="badge bg-success">{{ _('Released') }}</span>
+                    {% elif m.status == 'awaiting_confirmation' %}<span class="badge bg-warning text-dark">{{ _('Waiting for confirmation') }}</span>
+                    {% elif m.status == 'awaiting_funding' %}<span class="badge bg-warning text-dark">{{ _('Awaiting funding') }}</span>
+                    {% elif m.status == 'cancelled' %}<span class="badge bg-secondary">{{ _('Cancelled') }}</span>
+                    {% elif m.status == 'refunded' %}<span class="badge bg-secondary">{{ _('Refunded') }}</span>
+                    {% elif m.status == 'pending' and m.payment_intent_id %}<span class="badge bg-info text-dark">{{ _('Funded') }}</span>
+                    {% else %}<span class="badge bg-light text-dark">{{ _('Pending') }}</span>{% endif %}
+                    {% if current_step and m.id == current_step.id %}<span class="badge bg-primary">{{ _('Current step') }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="text-muted mb-0">{{ _('No steps yet.') }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# Pooled-deal participants: who paid in, who is still pending,
+       and the total collected. First names only — no private
+       data. Collections also show the target, the total raised
+       and a progress bar; events show the capacity. #}
+    {% if deal.kind in ('group_buy', 'event', 'collection') %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>{{ _('Participants') if deal.kind == 'group_buy' else _('Attendees') if deal.kind == 'event' else _('Contributors') }} ({{ joined_count }}{% if deal.max_participants %} / {{ deal.max_participants }}{% endif %})</h5>
+            {% if deal.kind == 'collection' %}
+            <p class="mb-1">{{ _('Target') }}: {{ deal.price|money(deal.currency) }} &middot; {{ _('Raised') }}: {{ total_collected|money(deal.currency) }} ({{ progress_pct }}%)</p>
+            <div class="progress mb-2" style="height: 8px;"><div class="progress-bar" role="progressbar" style="width: {{ [progress_pct, 100]|min }}%" aria-valuenow="{{ [progress_pct, 100]|min }}" aria-valuemin="0" aria-valuemax="100"></div></div>
+            {% if deal.event_date %}<p class="mb-2">{{ _('Deadline') }}: {{ deal.event_date|dateformat('long') }}</p>{% endif %}
+            {% else %}
             <p class="mb-2">{{ _('Total collected') }}: {{ total_collected|money(deal.currency) }}</p>
+            {% endif %}
             {% if pending_count %}<p class="mb-2">{{ _('Joined — payment pending') }}: {{ pending_count }}</p>{% endif %}
             {% if contributions %}
             <ul class="mb-0">
@@ -157,7 +218,7 @@
                 <li>{{ _('Posted') }} — {{ deal.created_at }}</li>
                 {% if deal.payment_status == 'secured' %}<li>{{ _('Payment secured (held by Stripe)') }}</li>{% endif %}
                 {% if deal.fulfiller_id %}<li>{{ _('Bought — payment held') if deal.kind == 'sale' else _('Taken') }}</li>{% endif %}
-                {% if deal.status == 'awaiting_confirmation' %}<li>{{ _('Marked delivered — shares release in 48 hours unless someone disputes') if deal.kind == 'group_buy' else _('Marked done — waiting for both sides to confirm') }}</li>{% endif %}
+                {% if deal.status == 'awaiting_confirmation' %}<li>{{ _('Marked delivered — shares release in 48 hours unless someone disputes') if deal.kind == 'group_buy' else _('Event happened — tickets release in 48 hours unless someone disputes') if deal.kind == 'event' else _('Collection closed — contributions release in 48 hours unless someone disputes') if deal.kind == 'collection' else _('Marked done — waiting for both sides to confirm') }}</li>{% endif %}
                 {% if deal.status == 'completed' %}<li>{{ _('Completed — payment released') }}</li>{% endif %}
                 {% if deal.status == 'disputed' %}<li>{{ _('Disputed — payment frozen') }}</li>{% endif %}
                 {% if deal.status == 'refunded' %}<li>{{ _('Refunded') }}</li>{% endif %}
@@ -178,17 +239,35 @@
         {% if deal.status == 'held' and deal.poster_id != current_user.id and deal.kind != 'sale' and deal.kind != 'group_buy' %}
         <form method="POST" action="{{ url_for('deals.take', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if pending_referrer and pending_ref_token %}<input type="hidden" name="ref" value="{{ pending_ref_token }}">{% endif %}<button class="btn btn-primary" type="submit">{{ _('Take this gig') if deal.kind == 'gig' else _('Take this deal') }}</button></form>
         {% endif %}
-        {% if deal.kind == 'group_buy' and can_join %}
-        <form method="POST" action="{{ url_for('deals.join', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Join this group buy') }}</button></form>
+        {% if deal.kind in ('group_buy', 'event') and can_join %}
+        <form method="POST" action="{{ url_for('deals.join', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Join this group buy') if deal.kind == 'group_buy' else _('Join this event') }}</button></form>
         {% endif %}
-        {% if deal.kind == 'group_buy' and user_contribution and user_contribution.status == 'pending' %}
-        <a href="{{ url_for('deals.fund_contribution', contribution_id=user_contribution.id) }}" class="btn btn-primary">{{ _('Pay your share') }}</a>
+        {% if deal.kind in ('event', 'collection') and window_closed and deal.status in ('held', 'active') %}
+        <p class="text-muted mb-0 w-100">{{ _('This event has already happened — it is no longer open to join.') if deal.kind == 'event' else _('This collection has closed — the deadline has passed.') }}</p>
+        {% endif %}
+        {% if deal.kind == 'collection' and can_join %}
+        <form method="POST" action="{{ url_for('deals.join', id=deal.id) }}" class="d-flex gap-2 align-items-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                {{ contribution_form.amount.label(class="form-label mb-0") }}
+                {{ contribution_form.amount(class="form-control", min=5, step="0.01", placeholder="50.00") }}
+            </div>
+            <button class="btn btn-primary" type="submit">{{ _('Contribute') }}</button>
+        </form>
+        {% endif %}
+        {% if deal.kind in ('group_buy', 'event', 'collection') and user_contribution and user_contribution.status == 'pending' %}
+        <a href="{{ url_for('deals.fund_contribution', contribution_id=user_contribution.id) }}" class="btn btn-primary">{{ _('Pay your share') if deal.kind == 'group_buy' else _('Pay for your ticket') if deal.kind == 'event' else _('Pay your contribution') }}</a>
         {% endif %}
         {% if show_leave %}
-        <form method="POST" action="{{ url_for('deals.leave_contribution', contribution_id=user_contribution.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary" type="submit">{{ _('Leave this group buy') }}</button></form>
+        <form method="POST" action="{{ url_for('deals.leave_contribution', contribution_id=user_contribution.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary" type="submit">{{ _('Leave this group buy') if deal.kind == 'group_buy' else _('Leave this event') if deal.kind == 'event' else _('Leave this collection') }}</button></form>
         {% endif %}
         {% if show_mark_delivered %}
         <form method="POST" action="{{ url_for('deals.mark_delivered', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Mark delivered') }}</button></form>
+        {% endif %}
+        {% if show_mark_happened %}
+        <form method="POST" action="{{ url_for('deals.mark_happened', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Mark event happened') }}</button></form>
+        {% endif %}
+        {% if show_close_collection %}
+        <form method="POST" action="{{ url_for('deals.close_collection', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Close collection') }}</button></form>
         {% endif %}
         {% if show_mark_done %}
         <form method="POST" action="{{ url_for('deals.mark_done', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Handed over') if deal.kind == 'sale' else _('Mark service done') if deal.kind == 'deposit' else _('Mark done') }}</button></form>
@@ -196,13 +275,22 @@
         {% if show_buyer_no_show %}
         <form method="POST" action="{{ url_for('deals.mark_done', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="buyer_no_show" value="1"><button class="btn btn-outline-warning" type="submit">{{ _('Buyer didn\'t show') }}</button></form>
         {% endif %}
+        {% if show_fund_step %}
+        <a href="{{ url_for('deals.fund_milestone_step', milestone_id=current_step.id) }}" class="btn btn-primary">{{ _('Fund step %(n)s (%(amount)s)', n=current_step_number, amount=current_step.amount|money(deal.currency)) }}</a>
+        {% endif %}
+        {% if show_mark_step_done %}
+        <form method="POST" action="{{ url_for('deals.mark_milestone_done', milestone_id=current_step.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">{{ _('Mark step done') }}</button></form>
+        {% endif %}
+        {% if show_confirm_step %}
+        <form method="POST" action="{{ url_for('deals.confirm_milestone', milestone_id=current_step.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success" type="submit">{{ _('Confirm step done') }}</button></form>
+        {% endif %}
         {% if show_confirm %}
         <form method="POST" action="{{ url_for('deals.confirm', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success" type="submit">{{ _('Received as described') if deal.kind == 'sale' else _('Confirm service done') if deal.kind == 'deposit' else _('Confirm') }}</button></form>
         {% endif %}
         {% if show_dispute %}
         <button class="btn btn-outline-warning" type="button" data-bs-toggle="collapse" data-bs-target="#dispute-form">{{ _('Open a dispute') }}</button>
         {% endif %}
-        {% if (deal.status in ('draft', 'held', 'active') or (deal.kind == 'group_buy' and deal.status == 'awaiting_confirmation')) and deal.poster_id == current_user.id %}
+        {% if (deal.status in ('draft', 'held', 'active') or (deal.kind in ('group_buy', 'event', 'collection') and deal.status == 'awaiting_confirmation')) and deal.poster_id == current_user.id %}
         <form method="POST" action="{{ url_for('deals.cancel', id=deal.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger" type="submit">{{ _('Cancel deal') }}</button></form>
         {% endif %}
     </div>
@@ -223,9 +311,9 @@
     </div>
     {% endif %}
 
-    {# Group buys can carry several open share disputes at once —
+    {# Pooled deals can carry several open share disputes at once —
        one block per dispute, each with its own resolve form. #}
-    {% if deal.kind == 'group_buy' and open_disputes %}
+    {% if deal.kind in ('group_buy', 'event', 'collection') and open_disputes %}
     {% for d in open_disputes %}
     <div class="alert alert-warning">
         <strong>{{ _('Dispute open') }}:</strong> {{ d.reason }}

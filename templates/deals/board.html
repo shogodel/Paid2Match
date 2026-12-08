@@ -7,7 +7,7 @@
     <div class="row mb-4">
         <div class="col">
             <h1>{{ _('Protected Deals') }}</h1>
-            <p class="text-muted">{{ _('Gigs, sales, deposits, group buys and referrals with the money held by Stripe until both sides confirm.') }}</p>
+            <p class="text-muted">{{ _('Gigs, milestone jobs, sales, deposits, group buys, events, collections and referrals with the money held by Stripe until both sides confirm.') }}</p>
         </div>
         <div class="col-auto">
             <a href="{{ url_for('deals.post') }}" class="btn btn-primary">{{ _('Post a deal') }}</a>
@@ -65,8 +65,15 @@
                         <a href="{{ url_for('deals.detail', slug_code=deal.url_slug) }}">{{ deal.title }}</a>
                     </h5>
                     <p class="card-text text-muted">{{ deal.description[:160] }}</p>
-                    <p class="mb-1"><strong>{{ deal.price|money(deal.currency) if deal.price else _('Free') }}</strong>{% if deal.kind == 'group_buy' %} <span class="text-muted small">{{ _('per person') }}</span>{% endif %}</p>
+                    <p class="mb-1"><strong>{{ deal.price|money(deal.currency) if deal.price else _('Free') }}</strong>{% if deal.kind == 'group_buy' %} <span class="text-muted small">{{ _('per person') }}</span>{% elif deal.kind == 'event' %} <span class="text-muted small">{{ _('per ticket') }}</span>{% elif deal.kind == 'collection' %} <span class="text-muted small">{{ _('target') }}</span>{% endif %}</p>
                     {% if deal.kind == 'group_buy' %}<p class="text-muted small mb-0">{{ _('Participants') }}: {{ participant_counts.get(deal.id, 0) }}{% if deal.max_participants %} / {{ deal.max_participants }}{% endif %}</p>{% endif %}
+                    {% if deal.kind == 'event' %}<p class="text-muted small mb-0">{{ _('Attendees') }}: {{ participant_counts.get(deal.id, 0) }}{% if deal.max_participants %} / {{ deal.max_participants }}{% endif %}</p>{% endif %}
+                    {% if deal.kind == 'event' and deal.event_date %}<p class="text-muted small mb-0">{{ _('Event date') }}: {{ deal.event_date|dateformat('medium') }}{% if deal.event_time_display %} {{ deal.event_time_display }}{% endif %}</p>{% endif %}
+                    {% if deal.kind == 'collection' %}
+                    <p class="text-muted small mb-1">{{ _('Raised') }}: {{ raised_totals.get(deal.id, 0)|money(deal.currency) }} / {{ deal.price|money(deal.currency) }}</p>
+                    <div class="progress" style="height: 8px;"><div class="progress-bar" role="progressbar" style="width: {{ [((raised_totals.get(deal.id, 0) / deal.price * 100) if deal.price else 0)|int, 100]|min }}%" aria-valuenow="{{ [((raised_totals.get(deal.id, 0) / deal.price * 100) if deal.price else 0)|int, 100]|min }}" aria-valuemin="0" aria-valuemax="100"></div></div>
+                    {% if deal.event_date %}<p class="text-muted small mb-0 mt-1">{{ _('Deadline') }}: {{ deal.event_date|dateformat('medium') }}</p>{% endif %}
+                    {% endif %}
                     {% if deal.kind == 'deposit' and deal.event_date %}<p class="text-muted small mb-0">{{ _('Booking date') }}: {{ deal.event_date|dateformat('medium') }}{% if deal.event_time_display %} {{ deal.event_time_display }}{% endif %}</p>{% endif %}
                     {% if deal.kind in ('sale', 'group_buy') and deal.pickup_location %}<p class="text-muted small mb-0">{{ _('Pickup') }}: {{ deal.pickup_location }}</p>{% endif %}
                     {% if deal.location %}<p class="text-muted small mb-0">{{ deal.location }}</p>{% endif %}

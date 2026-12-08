@@ -601,6 +601,118 @@ def payment_intent_status(payment_intent_id):
     return _stripe_get(intent, 'status')
 
 
+def payment_intent_amounts(payment_intent_id):
+    """(status, amount_cents, amount_received_cents) for a
+    PaymentIntent, or (None, None, None) when Stripe cannot be
+    reached. ``amount`` is what the PI authorized; ``amount_received``
+    is what was actually captured (0 until a capture lands, and the
+    step amount after a partial capture of a step + 3% hold). A
+    field Stripe does not report comes back None, so callers can
+    tell 'unreadable' from 'zero' — a missing amount_received must
+    never be read as 'nothing was captured'."""
+    if not _set_api_key():
+        return None, None, None
+    try:
+        intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+    except stripe.error.StripeError:
+        return None, None, None
+    return (
+        _stripe_get(intent, 'status'),
+        _stripe_get(intent, 'amount'),
+        _stripe_get(intent, 'amount_received'),
+    )
+
+
+def charge_transferred_cents(payment_intent_id):
+    """Cents already transferred OUT of the charge behind this
+    PaymentIntent — 0 when nothing drew on it, None when Stripe
+    cannot be reached (fail closed: callers must refuse the
+    refund, never guess). A transfer that was later fully
+    reversed does not count (its money came back, so a refund
+    of the charge is safe again); a partially reversed transfer
+    counts for the unreversed remainder.
+
+    Why this exists: a release can crash AFTER Transfer.create
+    but before the commit that records the payout row — the
+    transfer exists at Stripe, the database knows nothing. A
+    cancel or upheld dispute that refunds the succeeded PI in
+    full at that moment double-pays (poster refunded, provider
+    keeps the transfer). Every refund path checks this first
+    and refuses while a transfer is outstanding; the
+    transfer.paid webhook's orphan reconciliation then completes
+    the books.
+
+    Mechanism: real Stripe's Transfer.list has NO
+    source_transaction filter (only created / destination /
+    transfer_group / pagination), so the recent transfers are
+    listed and matched client-side by source_transaction. This
+    codebase always passes the PaymentIntent id as
+    source_transaction; real Stripe records the CHARGE id there
+    instead, so both the PI id and the PI's latest_charge are
+    matched. The list is most-recent-first and the transfer in
+    question is by construction recent (it landed between the
+    capture and the cancel), so a bounded page walk (5 pages of
+    100) covers it — and if the walk is still paginated after
+    the cap, the answer is None (unverifiable), never a partial
+    total that could miss the transfer and green-light a
+    double-pay."""
+    if not _set_api_key():
+        return None
+    try:
+        intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+    except stripe.error.StripeError:
+        return None
+    latest_charge = _stripe_get(intent, 'latest_charge')
+    if isinstance(latest_charge, dict):
+        latest_charge = _stripe_get(latest_charge, 'id')
+    sources = {payment_intent_id}
+    if latest_charge:
+        sources.add(latest_charge)
+    total = 0
+    starting_after = None
+    saw_end = False
+    try:
+        for _page in range(5):
+            kwargs = {'limit': 100}
+            if starting_after is not None:
+                kwargs['starting_after'] = starting_after
+            page = stripe.Transfer.list(**kwargs)
+            transfers = _stripe_get(page, 'data') or []
+            for transfer in transfers:
+                source = _stripe_get(transfer, 'source_transaction')
+                if isinstance(source, dict):
+                    source = _stripe_get(source, 'id')
+                if source not in sources:
+                    continue
+                amount = _stripe_get(transfer, 'amount') or 0
+                reversed_amount = (
+                    _stripe_get(transfer, 'amount_reversed') or 0)
+                total += max(
+                    0, int(amount) - int(reversed_amount))
+            if not _stripe_get(page, 'has_more'):
+                saw_end = True
+                break
+            if not transfers:
+                # Contradictory page (claims more, shows none) —
+                # the walk cannot prove it saw everything.
+                return None
+            starting_after = _stripe_get(transfers[-1], 'id')
+    except stripe.error.StripeError:
+        return None
+    except Exception as exc:  # noqa: BLE001 - refund guard fails closed
+        logger.warning(
+            'charge_transferred_cents(%s): unexpected error listing '
+            'transfers (%s) — treating payout status as unverifiable',
+            payment_intent_id, exc)
+        return None
+    if not saw_end:
+        # The walk hit the page cap with more transfers behind
+        # it: the total may have missed the transfer in question,
+        # so the payout status is unverifiable — fail closed.
+        return None
+    return total
+
+
 def create_refund(payment_intent_id, amount_cents):
     """Refund a captured PaymentIntent (partial refunds allowed).
     Returns (refund_id, error). Idempotent: the same
@@ -1394,6 +1506,19 @@ def _handle_deal_transfer_event(event_type, payout):
                     if (contribution is not None
                             and contribution.status == 'released'):
                         contribution.status = 'held'
+                # A milestone step whose transfer failed goes back
+                # to awaiting confirmation: the step's share was
+                # captured but never arrived, so the sweep/retry
+                # must be able to release it again — otherwise
+                # the step would sit 'released' with a failed
+                # payout forever.
+                if payout.milestone_id:
+                    from models.deal_milestone import DealMilestone
+                    milestone = db.session.get(
+                        DealMilestone, payout.milestone_id)
+                    if (milestone is not None
+                            and milestone.status == 'released'):
+                        milestone.status = 'awaiting_confirmation'
                 if deal.status == 'completed':
                     # The transfer was reported paid, the deal
                     # completed — and now Stripe says the money
@@ -1403,11 +1528,271 @@ def _handle_deal_transfer_event(event_type, payout):
                     # deals); the money is still captured, so the
                     # payment goes back to 'secured'. The
                     # auto-release deadline already passed, so
-                    # the sweep retries on its next run.
-                    deal.set_status('awaiting_confirmation')
-                    deal.payment_status = 'secured'
+                    # the sweep retries on its next run. A
+                    # milestone deal reopens to 'active', not
+                    # awaiting_confirmation — milestone deals never
+                    # enter that status (the steps carry their own
+                    # clocks).
+                    if deal.kind == 'milestone':
+                        deal.set_status('active')
+                    else:
+                        deal.set_status('awaiting_confirmation')
+                    # A milestone deal never carries a deal-level
+                    # hold (one hold per step), so its
+                    # payment_status stays 'unsecured' — marking
+                    # it 'secured' here would claim money held
+                    # that does not exist at the deal level.
+                    if deal.kind != 'milestone':
+                        deal.payment_status = 'secured'
                 _maybe_complete_deal(deal)
     # transfer.created: the payout is already 'processing' — nothing to do.
+    return payout
+
+
+def _mark_orphan_payout_paid(payout, transfer_id):
+    """Complete a payout whose transfer landed at Stripe but was
+    never recorded (see _reconcile_orphan_transfer): the transfer
+    proves the capture landed too, so captured_at is set when it
+    is missing, and the recipient hears the same 'payout sent'
+    notice as a normally-delivered transfer.paid. Returns False
+    when the payout is already completed under a DIFFERENT
+    transfer id — a second transfer for an already-paid payout
+    is anomalous and is left alone for an admin to look at. The
+    same refusal applies to a payout that already carries ANY
+    transfer id: a spurious second transfer carrying copied
+    metadata must never overwrite a processing payout's
+    stripe_transfer_id (its own transfer.paid will complete it
+    through the fast path)."""
+    if payout.status == 'completed':
+        if payout.stripe_transfer_id == transfer_id:
+            return True
+        logger.warning(
+            'Orphan transfer %s matches payout %s, which already '
+            'completed under transfer %s — leaving it alone',
+            transfer_id, payout.id, payout.stripe_transfer_id)
+        return False
+    if (payout.stripe_transfer_id
+            and payout.stripe_transfer_id != transfer_id):
+        logger.warning(
+            'Orphan transfer %s matches payout %s, which already '
+            'carries transfer %s — leaving it alone',
+            transfer_id, payout.id, payout.stripe_transfer_id)
+        return False
+    from flask_babel import gettext as _
+    payout.stripe_transfer_id = transfer_id
+    if payout.captured_at is None:
+        payout.captured_at = utc_now()
+    payout.failure_reason = None
+    payout.set_status('completed')
+    notify(
+        payout.recipient_id,
+        'payment_released',
+        _('Your payout was sent'),
+        _('Your payout of $%(amount)s CAD is on its way to your '
+          'Stripe account.', amount=f'{payout.amount:,.2f}'),
+        link_url='/payments/payouts',
+    )
+    return True
+
+
+def _reconcile_orphan_transfer(transfer_id, transfer_obj):
+    """Match a transfer.paid event for an unknown transfer id to
+    the payout it paid, by the transfer's metadata — every
+    Transfer.create in this codebase stamps the ids that identify
+    the payout: milestone transfers carry deal_id + milestone_id,
+    pooled (group buy / event / collection) transfers carry
+    deal_id + contribution_id, deal-level (gig / sale / deposit)
+    transfers carry deal_id + payout_id (the payout_id is the
+    rolled-back row's id, so the deal-level match falls back to
+    the transfer amount, which must match exactly one payout of
+    the deal). The payout row is created when it is missing (the
+    crash rolled it back) and marked paid; the step/share is
+    marked released and the next milestone step advances, so a
+    later release retry sees 'already completed' instead of
+    creating a second transfer, and a later cancel cannot refund
+    money the provider already kept. Returns the reconciled
+    DealPayout, or None when nothing matches. Does not commit."""
+    from models.deal import Deal
+    from models.deal_milestone import DealMilestone
+    from utils.deals import (
+        _advance_milestone_step,
+        _find_or_create_deal_payouts,
+        _find_or_create_group_buy_payout,
+        _find_or_create_milestone_payout,
+        _maybe_complete_deal,
+    )
+
+    metadata = _stripe_get(transfer_obj, 'metadata') or {}
+    amount_cents = _stripe_get(transfer_obj, 'amount')
+    if not metadata:
+        # The event object carries no metadata (a test double, or
+        # an older event shape) — retrieve the transfer itself.
+        if not _set_api_key():
+            logger.warning(
+                'Orphan transfer %s: Stripe unreachable, cannot '
+                'retrieve it for reconciliation', transfer_id)
+            return None
+        try:
+            transfer = stripe.Transfer.retrieve(transfer_id)
+        except stripe.error.StripeError as exc:
+            logger.warning(
+                'Orphan transfer %s: retrieve failed (%s), cannot '
+                'reconcile it', transfer_id, exc)
+            return None
+        metadata = _stripe_get(transfer, 'metadata') or {}
+        if amount_cents is None:
+            amount_cents = _stripe_get(transfer, 'amount')
+    deal_id = metadata.get('deal_id')
+    milestone_id = metadata.get('milestone_id')
+    contribution_id = metadata.get('contribution_id')
+    if not deal_id:
+        logger.warning(
+            'Orphan transfer %s: metadata names no deal (%s)',
+            transfer_id, metadata)
+        return None
+    deal = db.session.get(Deal, deal_id)
+    if deal is None:
+        logger.warning(
+            'Orphan transfer %s: metadata names unknown deal %s',
+            transfer_id, deal_id)
+        return None
+
+    def _amount_matches(payout):
+        # No amount on the transfer means there is nothing to
+        # match against — an amount-less transfer NEVER matches
+        # (the old code read None as "matches anything", so a
+        # transfer carrying only copied metadata could claim a
+        # payout it never paid).
+        if amount_cents is None:
+            return False
+        return int(amount_cents) == to_cents(payout.amount)
+
+    payout = None
+    if milestone_id:
+        milestone = db.session.get(DealMilestone, milestone_id)
+        if milestone is None or milestone.deal_id != deal.id:
+            logger.warning(
+                'Orphan transfer %s: metadata names unknown '
+                'milestone %s for deal %s',
+                transfer_id, milestone_id, deal.id)
+            return None
+        if milestone.status not in (
+                'awaiting_confirmation', 'released'):
+            logger.warning(
+                'Orphan transfer %s: milestone %s is %s, not '
+                'awaiting payment — leaving it alone',
+                transfer_id, milestone.id, milestone.status)
+            return None
+        payout = _find_or_create_milestone_payout(deal, milestone)
+        if payout is None:
+            return None
+        if payout.stripe_transfer_id:
+            # The payout already carries a transfer — a second
+            # transfer naming the same step must not overwrite
+            # it (its own transfer.paid completes it through the
+            # fast path). A payout whose transfer failed keeps
+            # its id too; the retry re-records its own transfer,
+            # it is not reconciled here.
+            logger.warning(
+                'Orphan transfer %s: milestone payout %s already '
+                'carries transfer %s — leaving it alone',
+                transfer_id, payout.id, payout.stripe_transfer_id)
+            return None
+        if not _amount_matches(payout):
+            logger.warning(
+                'Orphan transfer %s: amount %s does not match '
+                'milestone payout %s (%s) — leaving it alone',
+                transfer_id, amount_cents, payout.id,
+                to_cents(payout.amount))
+            return None
+        if not _mark_orphan_payout_paid(payout, transfer_id):
+            return None
+        if milestone.status == 'awaiting_confirmation':
+            milestone.status = 'released'
+            _advance_milestone_step(deal)
+        _maybe_complete_deal(deal)
+        logger.info(
+            'Orphan transfer %s reconciled to milestone payout %s '
+            '(deal %s, milestone %s)',
+            transfer_id, payout.id, deal.id, milestone.id)
+        return payout
+    if contribution_id:
+        contribution = db.session.get(
+            DealContribution, contribution_id)
+        if contribution is None or contribution.deal_id != deal.id:
+            logger.warning(
+                'Orphan transfer %s: metadata names unknown '
+                'contribution %s for deal %s',
+                transfer_id, contribution_id, deal.id)
+            return None
+        if contribution.status not in ('held', 'released'):
+            logger.warning(
+                'Orphan transfer %s: contribution %s is %s, not '
+                'held — leaving it alone',
+                transfer_id, contribution.id, contribution.status)
+            return None
+        payout = _find_or_create_group_buy_payout(deal, contribution)
+        if payout is None:
+            return None
+        if payout.stripe_transfer_id:
+            # Same exclusion as the milestone branch: a payout
+            # that already carries a transfer is never
+            # re-matched by an orphan.
+            logger.warning(
+                'Orphan transfer %s: contribution payout %s already '
+                'carries transfer %s — leaving it alone',
+                transfer_id, payout.id, payout.stripe_transfer_id)
+            return None
+        if not _amount_matches(payout):
+            logger.warning(
+                'Orphan transfer %s: amount %s does not match '
+                'contribution payout %s (%s) — leaving it alone',
+                transfer_id, amount_cents, payout.id,
+                to_cents(payout.amount))
+            return None
+        if not _mark_orphan_payout_paid(payout, transfer_id):
+            return None
+        contribution.status = 'released'
+        _maybe_complete_deal(deal)
+        logger.info(
+            'Orphan transfer %s reconciled to contribution payout '
+            '%s (deal %s, contribution %s)',
+            transfer_id, payout.id, deal.id, contribution.id)
+        return payout
+    # Deal-level (gig / sale / deposit): the metadata carries no
+    # step or share id — only the deal and the rolled-back payout
+    # id. Match by the transfer amount, which must pick out
+    # exactly one payout of the deal; anything else is ambiguous
+    # and is left alone for an admin.
+    if amount_cents is None:
+        logger.warning(
+            'Orphan transfer %s: deal-level transfer with no '
+            'amount to match against deal %s payouts',
+            transfer_id, deal.id)
+        return None
+    _seller, _referral, _admin, _created = (
+        _find_or_create_deal_payouts(deal))
+    candidates = [
+        p for p in DealPayout.query.filter_by(
+            deal_id=deal.id).all()
+        if p.status in ('pending', 'failed', 'processing')
+        and not p.stripe_transfer_id
+        and to_cents(p.amount) == int(amount_cents)
+    ]
+    if len(candidates) != 1:
+        logger.warning(
+            'Orphan transfer %s: %d payouts of deal %s match '
+            'amount %s — leaving it alone',
+            transfer_id, len(candidates), deal.id, amount_cents)
+        return None
+    payout = candidates[0]
+    if not _mark_orphan_payout_paid(payout, transfer_id):
+        return None
+    _maybe_complete_deal(deal)
+    logger.info(
+        'Orphan transfer %s reconciled to deal payout %s '
+        '(deal %s, kind %s)',
+        transfer_id, payout.id, deal.id, payout.kind)
     return payout
 
 
@@ -1426,7 +1811,32 @@ def handle_transfer_event(event_type, transfer_obj):
         deal_payout = DealPayout.query.filter_by(
             stripe_transfer_id=transfer_id).first()
         if deal_payout is None:
-            logger.info('transfer event %s for unknown transfer %s', event_type, transfer_id)
+            if event_type == 'transfer.paid':
+                # A transfer.paid for a transfer id the app never
+                # recorded: the release crashed between
+                # Transfer.create and the commit that records the
+                # payout row, so the payout is missing, not
+                # unpaid. Reconcile it from the transfer's
+                # metadata instead of dropping the event — dropping
+                # it leaves the provider paid at Stripe with the
+                # step still awaiting, and a later cancel refunds
+                # the poster for money the provider already kept
+                # (double pay). transfer.failed/reversed orphans
+                # need no reconciliation: the money never left, so
+                # the release retry (which re-checks the capture)
+                # recovers on its own.
+                reconciled = _reconcile_orphan_transfer(
+                    transfer_id, transfer_obj)
+                if reconciled is not None:
+                    return reconciled
+                logger.warning(
+                    'transfer.paid for unknown transfer %s — '
+                    'no payout matched its metadata, event dropped',
+                    transfer_id)
+            else:
+                logger.info(
+                    'transfer event %s for unknown transfer %s',
+                    event_type, transfer_id)
             return None
         return _handle_deal_transfer_event(event_type, deal_payout)
     if event_type == 'transfer.paid':

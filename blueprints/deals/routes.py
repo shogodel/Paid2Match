@@ -22,11 +22,16 @@ from werkzeug.utils import secure_filename
 
 from extensions import db, get_or_404
 from blueprints.deals.forms import (
-    DealDisputeForm, DealForm, DealMessageForm, MAX_DEAL_PHOTOS,
-    allowed_deal_photo,
+    DealContributionForm, DealDisputeForm, DealForm, DealMessageForm,
+    MAX_DEAL_PHOTOS, allowed_deal_photo,
 )
-from models.deal import Deal, MIN_GROUP_BUY_PRICE_CAD, MIN_SALE_PRICE_CAD
+from models.deal import (
+    Deal, MIN_COLLECTION_TARGET_CAD, MIN_EVENT_PRICE_CAD,
+    MIN_GROUP_BUY_PRICE_CAD, MIN_MILESTONE_PRICE_CAD,
+    MIN_SALE_PRICE_CAD,
+)
 from models.deal_contribution import DealContribution
+from models.deal_milestone import DealMilestone
 from models.deal_photo import DealPhoto
 from models.deal_dispute import DealDispute
 from models.message import Message
@@ -136,11 +141,17 @@ def _remove_deal_photo_files(deal):
 #: Fields carried through the sign-in round-trip when an anonymous
 #: visitor drafts a deal (draft-first posting, like /needs/post).
 #: Plain strings only, so the draft fits in the signed-cookie
-#: session.
+#: session. Milestone jobs carry their step list too — titles +
+#: amounts survive the draft.
 _DEAL_DRAFT_FIELDS = (
     'kind', 'category', 'title', 'description', 'price',
     'referral_reward', 'currency', 'location', 'pickup_location',
     'event_date', 'event_time', 'deadline', 'max_participants',
+    'milestone_title_1', 'milestone_amount_1',
+    'milestone_title_2', 'milestone_amount_2',
+    'milestone_title_3', 'milestone_amount_3',
+    'milestone_title_4', 'milestone_amount_4',
+    'milestone_title_5', 'milestone_amount_5',
 )
 
 #: Session key carrying a gig referral from a share link
@@ -197,7 +208,8 @@ def _apply_deal_draft(form, draft):
                 field.data = time.fromisoformat(value)
             except ValueError:
                 pass
-        elif name in ('price', 'referral_reward'):
+        elif name in ('price', 'referral_reward') or name.startswith(
+                'milestone_amount_'):
             try:
                 field.data = Decimal(value)
             except InvalidOperation:
@@ -336,14 +348,22 @@ def board():
         selectinload(Deal.photos))
     pagination = deals.paginate(
         page=page, per_page=per_page, error_out=False)
-    # Group buys on this page: how many participants have paid in
-    # (one cheap count per group-buy card, not per deal on the
-    # whole board).
+    # Pooled deals on this page: how many participants have paid
+    # in (one cheap count per pooled-deal card, not per deal on
+    # the whole board) — and, for collections, how much has been
+    # raised so far (the progress bar is raised vs the target).
     participant_counts = {}
+    raised_totals = {}
     for item in pagination.items:
-        if item.kind == 'group_buy':
+        if item.kind in ('group_buy', 'event', 'collection'):
             participant_counts[item.id] = DealContribution.query.filter_by(
                 deal_id=item.id, status='held').count()
+        if item.kind == 'collection':
+            raised_totals[item.id] = sum(
+                (Decimal(str(c.amount)) for c in
+                 DealContribution.query.filter_by(
+                     deal_id=item.id, status='held').all()),
+                Decimal('0'))
     return render_template(
         'deals/board.html', deals=pagination.items, pagination=pagination,
         kind=kind, category=category, place=place,
@@ -351,6 +371,7 @@ def board():
         kinds=Deal.VALID_KINDS, kind_labels=Deal.KIND_LABELS,
         categories=Deal.CATEGORIES,
         participant_counts=participant_counts,
+        raised_totals=raised_totals,
     )
 
 
@@ -376,9 +397,10 @@ def detail(slug_code):
             or getattr(current_user, 'role', None) == 'admin'
         )
     )
-    if (not is_participant and deal.kind == 'group_buy'
+    if (not is_participant and deal.kind in (
+            'group_buy', 'event', 'collection')
             and current_user.is_authenticated):
-        # A participant may open a cancelled/refunded group buy
+        # A participant may open a cancelled/refunded pooled deal
         # by URL, like the two sides of any other deal.
         is_participant = DealContribution.query.filter_by(
             deal_id=deal.id,
@@ -394,7 +416,12 @@ def detail(slug_code):
     ).filter(DealDispute.status.in_(['open', 'under_review'])).first()
     split = None
     referral_split = None
-    if deal.price:
+    if deal.price and deal.kind != 'collection':
+        # A collection's price is its TARGET, not a per-share
+        # amount — the per-ticket / per-share split card would
+        # misread it, so collections show no split card (the
+        # per-contribution split is the group-buy math, explained
+        # in the protection alert instead).
         if deal.kind == 'referral':
             # The price IS the reward: referrer / admin / platform.
             referral_split = deal_engine.compute_deal_referral_split(
@@ -448,7 +475,8 @@ def detail(slug_code):
         deal.status == 'active'
         and current_user.is_authenticated
         and current_user.id in (deal.poster_id, deal.fulfiller_id)
-        and deal.kind != 'group_buy'
+        and deal.kind not in ('group_buy', 'milestone', 'event',
+                              'collection')
         and (deal.kind != 'sale'
              or current_user.id == deal.poster_id)
         and (deal.kind != 'deposit'
@@ -464,19 +492,23 @@ def detail(slug_code):
         deal.status == 'awaiting_confirmation'
         and current_user.is_authenticated
         and current_user.id in (deal.poster_id, deal.fulfiller_id)
-        and deal.kind != 'group_buy'
+        and deal.kind not in ('group_buy', 'milestone', 'event',
+                              'collection')
         and (deal.kind != 'sale'
              or (current_user.id == deal.fulfiller_id
                  and not deal.buyer_confirmed)
              or (current_user.id == deal.poster_id
                  and not deal.seller_confirmed))
     )
-    # Group buys (Phase 4): the participants, the caller's own
-    # share, and the role-based actions (Join / Pay your share /
-    # Mark delivered). The organizer never joins; a participant
-    # joins once; joining closes once the buy is delivered. A
-    # participant disputes their own held share (not the deal),
-    # so the dispute button is per-participant, not deal-wide.
+    # Pooled deals (Phase 4 group buys, Phase 6 events and
+    # collections): the participants, the caller's own share, and
+    # the role-based actions (Join / Contribute / Pay your share /
+    # Mark delivered / Mark event happened / Close collection).
+    # The organizer never joins; a participant joins once;
+    # joining closes once the buy is delivered, the event has
+    # happened, or the collection has closed. A participant
+    # disputes their own held share (not the deal), so the
+    # dispute button is per-participant, not deal-wide.
     contributions = []
     user_contribution = None
     held_count = 0
@@ -484,12 +516,17 @@ def detail(slug_code):
     pending_count = 0
     show_leave = False
     total_collected = Decimal('0')
+    progress_pct = 0
     can_join = False
+    window_closed = False
     show_mark_delivered = False
+    show_mark_happened = False
+    show_close_collection = False
     show_dispute = False
     open_disputes = []
     can_resolve_by_dispute = {}
-    if deal.kind == 'group_buy':
+    contribution_form = DealContributionForm()
+    if deal.kind in ('group_buy', 'event', 'collection'):
         contributions = DealContribution.query.filter_by(
             deal_id=deal.id).order_by(
             DealContribution.created_at).all()
@@ -503,10 +540,16 @@ def detail(slug_code):
             c for c in contributions if c.status == 'pending'])
         total_collected = sum(
             (Decimal(str(c.amount)) for c in held), Decimal('0'))
+        if deal.kind == 'collection' and deal.price:
+            # Raised vs the target, as a whole percent, capped at
+            # 100% — a collection can over-raise, but the number
+            # must match the bar (which the template caps).
+            progress_pct = min(100, int(
+                total_collected / Decimal(str(deal.price)) * 100))
         open_disputes = DealDispute.query.filter_by(
             deal_id=deal.id).filter(DealDispute.status.in_(
                 ['open', 'under_review'])).all()
-        # A group buy can carry several open share disputes at
+        # A pooled deal can carry several open share disputes at
         # once, each resolved by its own arbiter — resolve rights
         # are per dispute, not deal-wide.
         if current_user.is_authenticated:
@@ -521,8 +564,16 @@ def detail(slug_code):
                  if c.contributor_id == current_user.id
                  and c.status in ('pending', 'held')),
                 None)
+            # The contribution window closes before the sweep
+            # runs (an event whose date passed, a collection past
+            # its deadline): the Join / Contribute button must go
+            # away at once — the engine already refuses the join,
+            # but showing the button invites a click that can only
+            # fail. Group buys have no window.
+            window_closed = deal_engine.contribution_window_closed(deal)
             can_join = (
                 deal.status in ('held', 'active')
+                and not window_closed
                 and current_user.id != deal.poster_id
                 and getattr(current_user, 'is_active', True)
                 and user_contribution is None
@@ -553,7 +604,28 @@ def detail(slug_code):
                 and user_open_dispute is None
             )
         show_mark_delivered = (
-            deal.status == 'active'
+            deal.kind == 'group_buy'
+            and deal.status == 'active'
+            and current_user.is_authenticated
+            and current_user.id == deal.poster_id
+            and held_count > 0
+        )
+        # The organizer marks the event as happened once the
+        # event datetime has passed (the engine gates on it too);
+        # the button only shows while the event is still in
+        # progress with tickets held.
+        show_mark_happened = (
+            deal.kind == 'event'
+            and deal.status == 'active'
+            and current_user.is_authenticated
+            and current_user.id == deal.poster_id
+            and held_count > 0
+        )
+        # The organizer closes a collection early; the deadline
+        # sweep closes it the same way when the date passes.
+        show_close_collection = (
+            deal.kind == 'collection'
+            and deal.status == 'active'
             and current_user.is_authenticated
             and current_user.id == deal.poster_id
             and held_count > 0
@@ -569,6 +641,52 @@ def detail(slug_code):
             and current_user.id in (deal.poster_id, deal.fulfiller_id)
             and not open_dispute
         )
+    # Milestone jobs (Phase 5): the step checklist, the current
+    # step, and how much has released so far. Steps are strictly
+    # sequential — only the current step has action buttons: the
+    # provider marks it done, the poster confirms it once it is
+    # awaiting confirmation. The deal itself stays 'active' while
+    # steps remain; the gig-style mark-done/confirm buttons never
+    # show for milestone jobs (see show_mark_done/show_confirm).
+    milestones = []
+    current_step = None
+    current_step_number = 0
+    released_count = 0
+    released_total = Decimal('0')
+    show_mark_step_done = False
+    show_confirm_step = False
+    show_fund_step = False
+    if deal.kind == 'milestone':
+        milestones = DealMilestone.query.filter_by(
+            deal_id=deal.id).order_by(
+            DealMilestone.sort_order,
+            DealMilestone.created_at).all()
+        current_step = deal_engine.current_milestone(deal)
+        released_total = deal_engine.milestone_released_total(deal)
+        released_count = len([
+            m for m in milestones if m.status == 'released'])
+        current_step_number = (
+            released_count + 1 if current_step is not None
+            else len(milestones))
+        if current_user.is_authenticated and current_step is not None:
+            show_mark_step_done = (
+                deal.status == 'active'
+                and current_user.id == deal.fulfiller_id
+                and current_step.status == 'pending'
+            )
+            show_confirm_step = (
+                deal.status == 'active'
+                and current_user.id == deal.poster_id
+                and current_step.status == 'awaiting_confirmation'
+            )
+            # One hold per step: the poster funds the current
+            # step while it is awaiting funding — only that step,
+            # only the poster, only while the deal is active.
+            show_fund_step = (
+                deal.status == 'active'
+                and current_user.id == deal.poster_id
+                and current_step.status == 'awaiting_funding'
+            )
     return render_template(
         'deals/detail.html', deal=deal, thread=thread,
         dispute_form=dispute_form, message_form=message_form,
@@ -582,10 +700,22 @@ def detail(slug_code):
         user_contribution=user_contribution,
         held_count=held_count, total_collected=total_collected,
         joined_count=joined_count, pending_count=pending_count,
+        progress_pct=progress_pct,
         show_leave=show_leave,
-        can_join=can_join, show_mark_delivered=show_mark_delivered,
+        can_join=can_join, window_closed=window_closed,
+        show_mark_delivered=show_mark_delivered,
+        show_mark_happened=show_mark_happened,
+        show_close_collection=show_close_collection,
+        contribution_form=contribution_form,
         show_dispute=show_dispute, open_disputes=open_disputes,
         can_resolve_by_dispute=can_resolve_by_dispute,
+        milestones=milestones, current_step=current_step,
+        current_step_number=current_step_number,
+        released_count=released_count,
+        released_total=released_total,
+        show_mark_step_done=show_mark_step_done,
+        show_confirm_step=show_confirm_step,
+        show_fund_step=show_fund_step,
     )
 
 
@@ -598,10 +728,19 @@ def post():
     live at once. Referral, gig, sale, deposit and group_buy kinds
     are offered (sale since Phase 2 — pickup only; deposit since
     Phase 3 — a booking deposit, gig-shaped flow; group_buy since
-    Phase 4 — a pooled purchase, pickup only). A sale lists at
-    once ('held'): the seller never funds it, the buyer pays when
+    Phase 4 — a pooled purchase, pickup only; milestone since
+    Phase 5 — a job paid in steps, one hold per step (each step
+    funds its own hold when it becomes current) — posting
+    DISABLED until the money-movement redesign is audited and
+    re-audited green; event and collection since Phase 6 — a
+    ticketed event and a pooled collection, both paid per
+    contribution). A sale lists at once ('held'): the seller never funds it, the buyer pays when
     they buy. A group buy lists at once too: the organizer never
-    funds it, the participants pay when they join.
+    funds it, the participants pay when they join. Events and
+    collections are the same: the organizer never funds them. A
+    milestone job lists at once too: the poster never funds the
+    whole job, each step funds its own hold when it becomes
+    current.
     """
     form = DealForm()
     if (current_user.is_authenticated
@@ -614,9 +753,27 @@ def post():
     elif request.method == 'GET':
         # /deals/post?kind=gig preselects the gig form (the gig
         # fields — service date, place — are labelled for gigs).
+        # Milestone jobs are preselectable while posting them
+        # is enabled (see utils.deals.MILESTONE_POSTING_ENABLED
+        # — the flag is the kill-switch).
         kind_q = (request.args.get('kind') or '').strip()
-        if kind_q in Deal.POSTABLE_KINDS:
+        if kind_q in Deal.POSTABLE_KINDS and (
+                kind_q != 'milestone'
+                or deal_engine.MILESTONE_POSTING_ENABLED):
             form.kind.data = kind_q
+    # The price / date labels adapt to the kind: a collection's
+    # price is its TARGET amount and its date is its DEADLINE;
+    # an event's price is its TICKET price and its date is the
+    # EVENT date. (The kind is known by now — from the query
+    # string, the restored draft, or the submitted POST.)
+    if form.kind.data == 'collection':
+        form.price.label.text = _('Target amount (CAD)')
+        form.event_date.label.text = _('Collection deadline')
+    elif form.kind.data == 'event':
+        form.price.label.text = _('Ticket price (CAD)')
+        form.event_date.label.text = _('Event date')
+    elif form.kind.data == 'deposit':
+        form.event_date.label.text = _('Booking date')
 
     post_group = (
         current_user.referred_by_group
@@ -626,6 +783,18 @@ def post():
         post_group.referrer_share_pct if post_group is not None else None
     )
 
+    if (request.method == 'POST' and form.kind.data == 'milestone'
+            and not deal_engine.MILESTONE_POSTING_ENABLED):
+        # Defense in depth behind the form (which no longer offers
+        # 'milestone' as a choice while the flag is off): a forged
+        # POST naming the kind is refused with a plain message
+        # instead of creating the row.
+        flash(_('Milestone jobs are paused while we rebuild how '
+                'their payments move — please check back soon.'),
+              'danger')
+        return render_template(
+            'deals/post.html', form=form,
+            group_referrer_share=group_referrer_share)
     if request.method == 'POST' and form.validate_on_submit():
         if not current_user.is_authenticated:
             draft, trimmed = _deal_draft_from_form(form)
@@ -684,6 +853,66 @@ def post():
             return render_template(
                 'deals/post.html', form=form,
                 group_referrer_share=group_referrer_share)
+        if kind == 'event' and (not price or price < MIN_EVENT_PRICE_CAD):
+            # Defense in depth behind the form check: an event
+            # with no ticket price (or under $5) has no payment
+            # to hold and therefore no join flow — never create
+            # the row.
+            flash(_('An event needs a ticket price of at least '
+                    '$%(floor)s.',
+                    floor=MIN_EVENT_PRICE_CAD), 'danger')
+            return render_template(
+                'deals/post.html', form=form,
+                group_referrer_share=group_referrer_share)
+        if kind == 'collection' and (
+                not price or price < MIN_COLLECTION_TARGET_CAD):
+            # Defense in depth behind the form check: a collection
+            # with no target (or under $20) is not a collection —
+            # never create the row.
+            flash(_('A collection needs a target amount of at '
+                    'least $%(floor)s.',
+                    floor=MIN_COLLECTION_TARGET_CAD), 'danger')
+            return render_template(
+                'deals/post.html', form=form,
+                group_referrer_share=group_referrer_share)
+        if kind == 'event' and not form.event_date.data:
+            # Defense in depth behind the form check: an event
+            # without a date cannot be marked as happened.
+            flash(_('An event needs a date — pick the day it happens.'),
+                  'danger')
+            return render_template(
+                'deals/post.html', form=form,
+                group_referrer_share=group_referrer_share)
+        if kind == 'collection' and not form.event_date.data:
+            # Defense in depth behind the form check: a collection
+            # without a deadline never closes.
+            flash(_('A collection needs a deadline — pick the day it closes.'),
+                  'danger')
+            return render_template(
+                'deals/post.html', form=form,
+                group_referrer_share=group_referrer_share)
+        if kind == 'milestone' and (not price or price < MIN_MILESTONE_PRICE_CAD):
+            # Defense in depth behind the form check: a milestone
+            # job with no total (or under $20) has no hold to
+            # split — never create the row.
+            flash(_('A milestone job needs a total price of at '
+                    'least $%(floor)s.',
+                    floor=MIN_MILESTONE_PRICE_CAD), 'danger')
+            return render_template(
+                'deals/post.html', form=form,
+                group_referrer_share=group_referrer_share)
+        if kind == 'milestone':
+            # Defense in depth behind the form check: the steps
+            # must add up to the total exactly — a mismatch is
+            # refused, never silently adjusted.
+            try:
+                deal_engine.validate_milestone_set(
+                    price, form.milestone_steps())
+            except ValueError as exc:
+                flash(str(exc), 'danger')
+                return render_template(
+                    'deals/post.html', form=form,
+                    group_referrer_share=group_referrer_share)
         deal = Deal(
             kind=kind,
             poster_id=current_user.id,
@@ -707,9 +936,15 @@ def post():
             # instead of sitting in 'draft' waiting for a fund
             # step that will never come. A group buy is the same:
             # the organizer never funds it, the participants pay
-            # when they join. Gigs and referrals keep the
-            # draft-then-fund flow.
-            status='held' if kind in ('sale', 'group_buy') else 'draft',
+            # when they join. Events and collections are the same:
+            # the organizer never funds them, the attendees /
+            # contributors pay after posting. A milestone job is
+            # the same: the poster never funds the whole job —
+            # each step funds its own hold when it becomes
+            # current — so it lists at once too.
+            status='held' if kind in (
+                'sale', 'group_buy', 'event', 'collection',
+                'milestone') else 'draft',
             payment_status='unsecured',
         )
         db.session.add(deal)
@@ -722,6 +957,14 @@ def post():
             # saved for every kind, not just sales (the
             # >=1-photo requirement stays sale-only).
             db.session.flush()
+            if deal.kind == 'milestone':
+                # The steps were validated by the form and the
+                # backstop above — store them now, in order.
+                for order, (title, amount) in enumerate(
+                        form.milestone_steps()):
+                    db.session.add(DealMilestone(
+                        deal_id=deal.id, title=title, amount=amount,
+                        sort_order=order))
             saved, _saved_paths = _save_deal_photos(
                 deal, form.photos.data)
         except Exception:
@@ -756,6 +999,25 @@ def post():
             # never funds it — the participants pay when they join
             # — so there is no fund step to redirect to.
             flash(_('Group buy posted!'), 'success')
+            return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+        if deal.kind == 'event':
+            # Like a group buy, an event lists at once: the
+            # organizer never funds it — the attendees pay when
+            # they join.
+            flash(_('Event posted!'), 'success')
+            return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+        if deal.kind == 'collection':
+            # Like a group buy, a collection lists at once: the
+            # organizer never funds it — the contributors pay
+            # when they contribute.
+            flash(_('Collection posted!'), 'success')
+            return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+        if deal.kind == 'milestone':
+            # Like a sale, a milestone job lists at once: the
+            # poster never funds the whole job — each step funds
+            # its own hold when it becomes current — so there is
+            # no fund step to redirect to.
+            flash(_('Milestone job posted!'), 'success')
             return redirect(url_for('deals.detail', slug_code=deal.url_slug))
         if deal.is_free:
             try:
@@ -797,12 +1059,31 @@ def fund(id):
     checkout leaves nothing behind: no fulfiller is set and the
     listing stays open."""
     deal = get_or_404(Deal, id)
-    if deal.kind == 'group_buy':
-        # A group buy is never funded at the deal level: the
+    if deal.kind == 'milestone':
+        # One hold per step: a milestone job never funds at the
+        # deal level — each step funds its own hold from its page
+        # (see fund_milestone_step). The engine refuses too
+        # (fund_deal backstop).
+        flash(_('Milestone jobs fund one step at a time — fund the '
+                'current step from its page.'), 'info')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    if deal.kind in ('group_buy', 'event', 'collection'):
+        # A pooled deal is never funded at the deal level: the
         # organizer is the seller side and never pays in — each
-        # participant funds their own share through the Join
-        # button instead (see fund_contribution).
-        flash(_('Group buys are funded by the participants — use the Join button.'), 'info')
+        # participant funds their own share through the Join /
+        # Contribute button instead (see fund_contribution).
+        _funded_by = {
+            'group_buy': _(
+                'Group buys are funded by the participants — use '
+                'the Join button.'),
+            'event': _(
+                'Events are funded by the attendees — use the Join '
+                'button.'),
+            'collection': _(
+                'Collections are funded by the contributors — use '
+                'the Contribute button.'),
+        }
+        flash(_funded_by.get(deal.kind, _funded_by['group_buy']), 'info')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     if deal.kind == 'sale':
         if deal.poster_id == current_user.id:
@@ -842,6 +1123,49 @@ def fund(id):
     return redirect(checkout_url)
 
 
+@deals_bp.route('/milestones/<milestone_id>/fund')
+@login_required
+def fund_milestone_step(milestone_id):
+    """GET /deals/milestones/<id>/fund — create the escrow
+    Checkout session for ONE step's hold (step amount + 3% fee,
+    manual capture). Only the poster can fund, and only the
+    current step while it is awaiting funding — a future step is
+    never charged early, and a funded step never holds twice.
+    The webhook secures the step from the metadata (see
+    blueprints/bounties/routes.py)."""
+    milestone = get_or_404(DealMilestone, milestone_id)
+    deal = get_or_404(Deal, milestone.deal_id)
+    if deal.poster_id != current_user.id:
+        flash(_('Access denied'), 'danger')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    if (deal.status != 'active'
+            or milestone.status != 'awaiting_funding'
+            or deal_engine.current_milestone(deal) is None
+            or deal_engine.current_milestone(deal).id != milestone.id):
+        flash(_('This step cannot be funded right now.'), 'danger')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    if not stripe_enabled():
+        flash(_('Payments are currently unavailable — this step '
+                'cannot be secured right now.'), 'warning')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    base_url = request.host_url.rstrip('/')
+    success_url = f'{base_url}{url_for("deals.detail", slug_code=deal.url_slug)}?paid=1'
+    cancel_url = f'{base_url}{url_for("deals.detail", slug_code=deal.url_slug)}'
+    try:
+        checkout_url = deal_engine.fund_milestone_step(
+            deal, milestone, success_url, cancel_url)
+    except ValueError as exc:
+        # Backstop: the step was funded or released between the
+        # checks above and the fund call.
+        flash(str(exc), 'danger')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    db.session.commit()
+    if not checkout_url:
+        flash(_('Could not start the payment — please try again.'), 'danger')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    return redirect(checkout_url)
+
+
 @deals_bp.route('/<id>/take', methods=['POST'])
 @login_required
 def take(id):
@@ -864,19 +1188,38 @@ def take(id):
 @deals_bp.route('/<id>/join', methods=['POST'])
 @login_required
 def join(id):
-    """POST /deals/<id>/join — join a group buy (one share). The
-    join itself takes no money: the contribution stays pending
-    until the participant pays it through Checkout, so a join
-    redirects straight to funding the share."""
+    """POST /deals/<id>/join — join a pooled deal (group buy,
+    event, collection). The join itself takes no money: the
+    contribution stays pending until the participant pays it
+    through Checkout, so a join redirects straight to funding
+    the share. A collection join carries the contributor's chosen
+    amount (at least $5); an event / group-buy join is the fixed
+    ticket / share price."""
     deal = get_or_404(Deal, id)
-    contribution, error = deal_engine.join_group_buy(deal, current_user)
+    amount = None
+    if deal.kind == 'collection':
+        form = DealContributionForm()
+        if not form.validate_on_submit():
+            db.session.rollback()
+            flash(_('Enter a contribution of at least $5.'), 'danger')
+            return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+        amount = form.amount.data
+    contribution, error = deal_engine.join_group_buy(
+        deal, current_user, amount=amount)
     if contribution is None:
         db.session.rollback()
         flash(_(error), 'danger')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     db.session.commit()
-    flash(_('You joined the group buy — now pay your share to secure it.'),
-          'success')
+    _joined_flash = {
+        'group_buy': _('You joined the group buy — now pay your share to secure it.'),
+        'event': _('You joined the event — now pay for your ticket to secure it.'),
+        'collection': _('Thanks — now pay your contribution to secure it.'),
+    }
+    flash(_joined_flash.get(
+        deal.kind,
+        _('You joined the group buy — now pay your share to secure it.')),
+        'success')
     return redirect(url_for(
         'deals.fund_contribution', contribution_id=contribution.id))
 
@@ -915,13 +1258,55 @@ def fund_contribution(contribution_id):
         flash(_('Access denied'), 'danger')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     if contribution.status != 'pending':
-        flash(_('This share was already paid or cancelled.'), 'info')
+        _already_paid = {
+            'group_buy': _('This share was already paid or cancelled.'),
+            'event': _('This ticket was already paid or cancelled.'),
+            'collection': _('This contribution was already paid or '
+                            'cancelled.'),
+        }
+        flash(_already_paid.get(
+            deal.kind, _already_paid['group_buy']), 'info')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     if deal.status not in ('held', 'active'):
-        flash(_('This group buy is no longer open.'), 'danger')
+        _no_longer_open = {
+            'group_buy': _('This group buy is no longer open.'),
+            'event': _('This event is no longer open.'),
+            'collection': _('This collection is no longer open.'),
+        }
+        flash(_no_longer_open.get(
+            deal.kind, _no_longer_open['group_buy']),
+            'danger')
+        return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+    if deal_engine.contribution_window_closed(deal):
+        # No Checkout session is created after the window closed
+        # (past-date event, past-deadline collection): the webhook
+        # would only cancel the authorization. The engine refuses
+        # too (fund_group_buy_contribution backstop).
+        if deal.kind == 'collection':
+            flash(_('This collection has closed — the deadline has '
+                    'passed.'), 'danger')
+        else:
+            flash(_('This event has already happened — payments are '
+                    'closed.'), 'danger')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     if not stripe_enabled():
-        flash(_('Payments are currently unavailable — this share cannot be secured right now.'), 'warning')
+        # Per-kind complete strings (same treatment as the
+        # neighbouring flashes in this route): one generic
+        # "share" string leaks the wrong noun into event /
+        # collection copy ("cette part" / "esta parte").
+        _stripe_down = {
+            'group_buy': _(
+                'Payments are currently unavailable — this share '
+                'cannot be secured right now.'),
+            'event': _(
+                'Payments are currently unavailable — this ticket '
+                'cannot be secured right now.'),
+            'collection': _(
+                'Payments are currently unavailable — this '
+                'contribution cannot be secured right now.'),
+        }
+        flash(_stripe_down.get(
+            deal.kind, _stripe_down['group_buy']), 'warning')
         return redirect(url_for('deals.detail', slug_code=deal.url_slug))
     base_url = request.host_url.rstrip('/')
     success_url = f'{base_url}{url_for("deals.detail", slug_code=deal.url_slug)}?paid=1'
@@ -954,6 +1339,34 @@ def mark_delivered(id):
     return redirect(url_for('deals.detail', slug_code=deal.url_slug))
 
 
+@deals_bp.route('/<id>/mark-happened', methods=['POST'])
+@login_required
+def mark_happened(id):
+    """POST /deals/<id>/mark-happened — the organizer marks an
+    event as happened: the 48h auto-release clock starts and the
+    tickets release unless someone disputes. Only after the
+    event date and time (the engine gates on it)."""
+    deal = get_or_404(Deal, id)
+    ok, msg = deal_engine.mark_event_happened(deal, current_user)
+    db.session.commit()
+    flash(_(msg), 'success' if ok else 'danger')
+    return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+
+
+@deals_bp.route('/<id>/close-collection', methods=['POST'])
+@login_required
+def close_collection(id):
+    """POST /deals/<id>/close-collection — the organizer closes a
+    collection early: the 48h auto-release clock starts and the
+    contributions release unless someone disputes. The deadline
+    sweep closes it the same way when the date passes."""
+    deal = get_or_404(Deal, id)
+    ok, msg = deal_engine.close_collection(deal, current_user)
+    db.session.commit()
+    flash(_(msg), 'success' if ok else 'danger')
+    return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+
+
 @deals_bp.route('/<id>/mark-done', methods=['POST'])
 @login_required
 def mark_done(id):
@@ -975,6 +1388,40 @@ def mark_done(id):
 def confirm(id):
     deal = get_or_404(Deal, id)
     ok, msg = deal_engine.confirm_deal(deal, current_user)
+    db.session.commit()
+    flash(_(msg), 'success' if ok else 'danger')
+    return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+
+
+@deals_bp.route('/milestones/<milestone_id>/mark-done', methods=['POST'])
+@login_required
+def mark_milestone_done(milestone_id):
+    """POST /deals/milestones/<id>/mark-done — the provider marks
+    the current step done: the step enters awaiting_confirmation
+    and its 3-day auto-release clock starts. Only the current step
+    can be marked (steps pay out in order)."""
+    milestone = get_or_404(DealMilestone, milestone_id)
+    deal = get_or_404(Deal, milestone.deal_id)
+    ok, msg = deal_engine.mark_milestone_done(
+        deal, milestone, current_user)
+    db.session.commit()
+    flash(_(msg), 'success' if ok else 'danger')
+    return redirect(url_for('deals.detail', slug_code=deal.url_slug))
+
+
+@deals_bp.route('/milestones/<milestone_id>/confirm', methods=['POST'])
+@login_required
+def confirm_milestone(milestone_id):
+    """POST /deals/milestones/<id>/confirm — the poster confirms
+    the current step: its share releases to the provider. Only
+    the poster can confirm a step."""
+    milestone = get_or_404(DealMilestone, milestone_id)
+    deal = get_or_404(Deal, milestone.deal_id)
+    ok, msg = deal_engine.confirm_milestone(
+        deal, milestone, current_user)
+    # Commit either way: a stalled release (e.g. Connect not
+    # ready) still records the payout's failure reason, so the
+    # retry has something to retry.
     db.session.commit()
     flash(_(msg), 'success' if ok else 'danger')
     return redirect(url_for('deals.detail', slug_code=deal.url_slug))

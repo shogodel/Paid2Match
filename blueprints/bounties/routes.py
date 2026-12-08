@@ -1661,6 +1661,42 @@ def stripe_webhook():
                     f'payment_intent for deal {deal_id} — skipping')
                 return '', 200
             contribution_id = metadata.get('contribution_id')
+            milestone_id = metadata.get('milestone_id')
+            if milestone_id:
+                # One hold per step: the Checkout funded ONE
+                # milestone step (step amount + 3% fee) — secure
+                # that step, not the deal. The poster funded it;
+                # the provider is notified the step is funded.
+                from models.deal_milestone import DealMilestone
+                milestone = db.session.get(
+                    DealMilestone, milestone_id)
+                if milestone is None or milestone.deal_id != deal.id:
+                    logger.warning(
+                        f'Deal checkout {session_id}: unknown '
+                        f'milestone {milestone_id} for deal '
+                        f'{deal_id}')
+                    # The hold would otherwise orphan until
+                    # Stripe's ~7-day expiry: free the money now,
+                    # and record the orphan on the deal when the
+                    # cancel itself fails (same pattern as the
+                    # late-checkout path in
+                    # mark_milestone_secured).
+                    if payment_intent:
+                        ok, error = cancel_authorization(payment_intent)
+                        if not ok:
+                            _record_orphaned_payment_intent(
+                                deal, payment_intent, error)
+                    db.session.commit()
+                    return '', 200
+                from utils.deals import mark_milestone_secured
+                mark_milestone_secured(
+                    deal, milestone, payment_intent,
+                )
+                db.session.commit()
+                logger.info(
+                    f'Deal {deal_id} milestone {milestone_id} '
+                    f'secured via checkout {session_id}')
+                return '', 200
             if contribution_id:
                 # Phase 4 group buy: the Checkout funded ONE
                 # participant's share (share + 3% fee) — secure

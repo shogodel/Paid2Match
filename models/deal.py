@@ -52,6 +52,27 @@ MIN_SALE_PRICE_CAD = 5
 # share is meaningless (nothing to hold, nothing to split), so
 # None and 0 are rejected at the model level like a sale.
 MIN_GROUP_BUY_PRICE_CAD = 5
+# A milestone job's TOTAL price must state at least $20 (gig
+# parity — below that the Stripe fee eats the job), and it may
+# NOT be free: the milestones split the total, each at least $5,
+# so a $0 total could never split. Each milestone step is at
+# least $5 (the sale floor — a smaller step is all Stripe fee).
+MIN_MILESTONE_PRICE_CAD = 20
+MIN_MILESTONE_AMOUNT_CAD = 5
+# A milestone job carries 2–5 steps: one step is a gig (post it
+# as one), more than five is a project plan, not a deal.
+MIN_MILESTONE_COUNT = 2
+MAX_MILESTONE_COUNT = 5
+# An event's ticket/entry price must state at least $5 (sale
+# parity — below that the Stripe fee eats the ticket), and an
+# event may NOT be free: a $0 ticket holds nothing and releases
+# nothing. A collection's TARGET amount must state at least $20,
+# and it may NOT be free either: a $0 target is not a
+# collection. Each contribution to a collection is at least $5
+# (the sale floor — a smaller contribution is all Stripe fee).
+MIN_EVENT_PRICE_CAD = 5
+MIN_COLLECTION_TARGET_CAD = 20
+MIN_CONTRIBUTION_CAD = 5
 
 # Platform fee on deals: 5% of the post-Stripe-fee base (Remus,
 # 2026-12-05 — the only thing imposed is the platform's 5%).
@@ -81,7 +102,15 @@ class Deal(db.Model):
     # Phase 2 unlocks sale (pickup only — no shipping).
     # Phase 3 unlocks deposit (booking deposit, gig-shaped flow).
     # Phase 4 unlocks group_buy (pooled purchase, pickup only).
-    POSTABLE_KINDS = ['referral', 'gig', 'sale', 'deposit', 'group_buy']
+    # Phase 5 unlocks milestone (a job paid in steps) — posting
+    # was DISABLED by default until the money-movement redesign
+    # (one hold per step) was built, audited and re-audited green;
+    # the flag is ON now (see
+    # utils.deals.MILESTONE_POSTING_ENABLED).
+    # Phase 6 unlocks event (a ticketed event) and collection
+    # (a pooled collection / fundraiser-style pot).
+    POSTABLE_KINDS = ['referral', 'gig', 'sale', 'deposit', 'group_buy',
+                      'milestone', 'event', 'collection']
 
     VALID_STATUSES = [
         'draft', 'held', 'active', 'awaiting_confirmation',
@@ -100,16 +129,26 @@ class Deal(db.Model):
     TRANSITIONS = {
         'draft': {'held', 'cancelled'},
         'held': {'active', 'cancelled', 'refunded'},
-        'active': {'awaiting_confirmation', 'disputed', 'cancelled', 'refunded'},
+        # 'active' -> 'completed' is milestone-only: a milestone
+        # job stays 'active' while its steps pay out (the steps
+        # carry their own clocks) and completes straight from
+        # 'active' once every step is released and paid (see
+        # utils.deals._maybe_complete_deal). Every other kind
+        # completes from awaiting_confirmation.
+        'active': {'awaiting_confirmation', 'disputed', 'cancelled', 'refunded', 'completed'},
         'awaiting_confirmation': {'completed', 'disputed', 'refunded', 'cancelled'},
         # A completed deal reopens to awaiting_confirmation ONLY
         # when a payout Stripe already reported paid is later
         # reported failed/reversed — the money never arrived, so
         # the payout must become retryable instead of stranded
         # on a terminal deal (see
-        # utils.payments._handle_deal_transfer_event). Nothing
-        # else moves a completed deal.
-        'completed': {'awaiting_confirmation'},
+        # utils.payments._handle_deal_transfer_event). A milestone
+        # deal reopens to 'active' instead: milestone deals never
+        # enter awaiting_confirmation (the steps carry their own
+        # clocks), so reopening one there would strand it in a
+        # status its own release path refuses. Nothing else moves
+        # a completed deal.
+        'completed': {'awaiting_confirmation', 'active'},
         'disputed': {'awaiting_confirmation', 'active', 'completed', 'refunded', 'cancelled'},
         'refunded': set(),
         'cancelled': set(),
@@ -150,6 +189,7 @@ class Deal(db.Model):
         },
         'milestone': {
             'home_services': _l('Home services'),
+            'trades': _l('Trades'),
             'auto': _l('Auto'),
             'moving': _l('Moving'),
             'cleaning': _l('Cleaning'),
@@ -171,9 +211,20 @@ class Deal(db.Model):
             'other': _l('Other'),
         },
         'event': {
+            # Same list as sale: an event is a ticketed listing
+            # like a sale listing.
+            'electronics': _l('Electronics'),
+            'home_garden': _l('Home & garden'),
+            'vehicles': _l('Vehicles'),
+            'clothing': _l('Clothing'),
             'other': _l('Other'),
         },
         'collection': {
+            # Same list as sale.
+            'electronics': _l('Electronics'),
+            'home_garden': _l('Home & garden'),
+            'vehicles': _l('Vehicles'),
+            'clothing': _l('Clothing'),
             'other': _l('Other'),
         },
     }
@@ -238,8 +289,13 @@ class Deal(db.Model):
         refuses free deals, take_deal refuses all sales, so a free
         sale could never be bought). A group buy has the same $5
         floor on its per-person share and the same no-free rule: a
-        $0 share is meaningless. Free deals (None or 0) pass for
-        every other kind. Negative prices are rejected outright.
+        $0 share is meaningless. A milestone job's total is at
+        least $20 and never free either: its steps split the total
+        at $5+ each. An event's ticket price is at least $5 and
+        never free either: a $0 ticket holds nothing. A
+        collection's price IS its target amount: at least $20 and
+        never free. Free deals (None or 0) pass for every other
+        kind. Negative prices are rejected outright.
         NOTE: this reads self.kind, and SQLAlchemy validates in
         __init__ kwarg order — a price set before the kind slips
         past the floors here, so __init__ re-validates once all
@@ -263,6 +319,34 @@ class Deal(db.Model):
                 raise ValueError(
                     f"group buy price must be at least "
                     f"${MIN_GROUP_BUY_PRICE_CAD}, got {value!r}"
+                )
+            return value
+        if self.kind == 'milestone':
+            # The total job price: at least $20, and never free —
+            # the milestones split the total, each at least $5,
+            # so a $0 total could never split.
+            if value is None or value < MIN_MILESTONE_PRICE_CAD:
+                raise ValueError(
+                    f"milestone price must be at least "
+                    f"${MIN_MILESTONE_PRICE_CAD}, got {value!r}"
+                )
+            return value
+        if self.kind == 'event':
+            # The ticket/entry price: at least $5, and never free
+            # — a $0 ticket holds nothing and releases nothing.
+            if value is None or value < MIN_EVENT_PRICE_CAD:
+                raise ValueError(
+                    f"event price must be at least "
+                    f"${MIN_EVENT_PRICE_CAD}, got {value!r}"
+                )
+            return value
+        if self.kind == 'collection':
+            # The price IS the target amount: at least $20, and
+            # never free — a $0 target is not a collection.
+            if value is None or value < MIN_COLLECTION_TARGET_CAD:
+                raise ValueError(
+                    f"collection target must be at least "
+                    f"${MIN_COLLECTION_TARGET_CAD}, got {value!r}"
                 )
             return value
         if value is not None and value > 0:
@@ -474,11 +558,19 @@ class Deal(db.Model):
         is the same exception: the organizer never funds it, the
         PARTICIPANTS pay after it is posted, so it shows from
         'held' on too — otherwise nobody could find it to join.
-        Drafts, cancelled and refunded deals never show."""
+        Events and collections are the same: the organizer never
+        funds them, the attendees / contributors pay after
+        posting, so they show from 'held' on too.
+        Drafts, cancelled and refunded deals never show. A
+        milestone job is the same exception: the poster never
+        funds the whole job at posting — each step is funded
+        when it becomes current, so the job shows from 'held'
+        on, before any step's hold exists."""
         if self.status in ('draft', 'cancelled', 'refunded'):
             return False
         return (self.payment_status == 'secured' or self.is_free
-                or self.kind in ('sale', 'group_buy'))
+                or self.kind in ('sale', 'group_buy', 'event',
+                                 'collection', 'milestone'))
 
     @classmethod
     def publicly_visible_filter(cls):
@@ -490,7 +582,8 @@ class Deal(db.Model):
                 cls.payment_status == 'secured',
                 cls.price.is_(None),
                 cls.price <= 0,
-                cls.kind.in_(['sale', 'group_buy']),
+                cls.kind.in_(['sale', 'group_buy', 'event',
+                              'collection', 'milestone']),
             ),
         )
 
@@ -520,9 +613,10 @@ class Deal(db.Model):
 
     def auto_release_delay(self):
         """How long after entering awaiting_confirmation the deal
-        auto-releases (no open dispute): 3 days for gigs, 48h for
-        goods pickup / group-buy delivery and everything else."""
-        if self.kind == 'gig':
+        auto-releases (no open dispute): 3 days for gigs and
+        milestone steps, 48h for goods pickup / group-buy delivery
+        and everything else."""
+        if self.kind in ('gig', 'milestone'):
             return timedelta(days=3)
         return timedelta(hours=48)
 

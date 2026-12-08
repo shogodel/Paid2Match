@@ -62,6 +62,58 @@
     })();
     </script>
 
+    {# Event + collection rules: same toggle pattern as the deposit
+       alert above — each div is always in the DOM (hidden unless
+       its kind is selected) and the translated text rides in data
+       attributes so the script can build the alert when the
+       server did not render it. #}
+    <div id="event-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'event' %} style="display:none"{% endif %} data-rules-title="{{ _('Paid events') }}" data-rules-body="{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}">
+        {% if form.kind.data == 'event' %}
+        {{ icon('calendar', 18) }}
+        <span><strong>{{ _('Paid events') }}</strong> — {{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}</span>
+        {% endif %}
+    </div>
+    <div id="collection-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'collection' %} style="display:none"{% endif %} data-rules-title="{{ _('Collections') }}" data-rules-body="{{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}">
+        {% if form.kind.data == 'collection' %}
+        {{ icon('calendar', 18) }}
+        <span><strong>{{ _('Collections') }}</strong> — {{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}</span>
+        {% endif %}
+    </div>
+    <script>
+    (function () {
+        var kind = document.getElementById('deal-kind');
+        function wire(id, want) {
+            var alert = document.getElementById(id);
+            if (!kind || !alert) { return function () {}; }
+            function build() {
+                if (alert.textContent.trim()) { return; }
+                var span = document.createElement('span');
+                var strong = document.createElement('strong');
+                strong.textContent = alert.dataset.rulesTitle;
+                span.appendChild(strong);
+                span.appendChild(document.createTextNode(
+                    ' \u2014 ' + alert.dataset.rulesBody));
+                alert.appendChild(span);
+            }
+            return function () {
+                if (kind.value === want) {
+                    build();
+                    alert.style.display = '';
+                } else {
+                    alert.style.display = 'none';
+                }
+            };
+        }
+        var toggleEvent = wire('event-rules-alert', 'event');
+        var toggleCollection = wire('collection-rules-alert', 'collection');
+        if (!kind) { return; }
+        kind.addEventListener('change', toggleEvent);
+        kind.addEventListener('change', toggleCollection);
+        toggleEvent();
+        toggleCollection();
+    })();
+    </script>
+
     <form method="POST" action="{{ url_for('deals.post') }}" novalidate enctype="multipart/form-data">
         {{ form.hidden_tag() }}
         <div class="row g-3">
@@ -88,15 +140,55 @@
             <div class="col-md-4">
                 <label class="form-label">{{ form.price.label }}</label>
                 {{ form.price(class="form-control") }}
-                <div class="form-text">{{ _('Sales: at least $5. Group buys: at least $5 per person. Gigs: at least $20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free booking). Referrals: at least $50 (or $0 for free).') }}</div>
+                <div class="form-text">{{ _('Sales: at least $5. Group buys: at least $5 per person. Events: at least $5 per ticket. Collections: at least $20 target amount. Gigs: at least $20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free booking). Referrals: at least $50 (or $0 for free). Milestone jobs: at least $20 total, split into 2 to 5 steps.') }}</div>
                 {% for error in form.price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
             <div class="col-md-4">
                 <label class="form-label">{{ form.max_participants.label }}</label>
                 {{ form.max_participants(class="form-control") }}
-                <div class="form-text">{{ _('For group buys: the most people who can join. Leave blank for unlimited.') }}</div>
+                <div class="form-text">{{ _('For group buys: the most people who can join. For events: the capacity (most attendees). Leave blank for unlimited.') }}</div>
                 {% for error in form.max_participants.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
+            {# Milestone steps (milestone jobs only): 2 to 5 steps,
+               each at least $5, adding up to the total price
+               exactly. Hidden unless the milestone kind is
+               selected — the toggle below shows it live when the
+               kind select changes, like the deposit rules above. #}
+            <div id="milestone-fields" class="col-12"{% if form.kind.data != 'milestone' %} style="display:none"{% endif %}>
+                <div class="card"><div class="card-body">
+                    <h5>{{ _('Milestone steps') }}</h5>
+                    <p class="text-muted">{{ _('Split the job into 2 to 5 steps. Each step needs at least $5, and the steps must add up to the total price exactly. Each step gets its own hold: when a step starts, you fund just that step (step amount + 3%) — Stripe holds it until you confirm the step done, then the next step starts. Steps never started are never charged.') }}</p>
+                    {% for i in range(1, 6) %}
+                    {% set tfield = form['milestone_title_' ~ i] %}
+                    {% set afield = form['milestone_amount_' ~ i] %}
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-8">
+                            <label class="form-label">{{ tfield.label }}</label>
+                            {{ tfield(class="form-control") }}
+                            {% for error in tfield.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ afield.label }}</label>
+                            {{ afield(class="form-control") }}
+                            {% for error in afield.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div></div>
+            </div>
+            <script>
+            (function () {
+                var kind = document.getElementById('deal-kind');
+                var block = document.getElementById('milestone-fields');
+                if (!kind || !block) { return; }
+                function toggle() {
+                    block.style.display =
+                        kind.value === 'milestone' ? '' : 'none';
+                }
+                kind.addEventListener('change', toggle);
+                toggle();
+            })();
+            </script>
             <div class="col-12">
                 <label class="form-label">{{ form.photos.label }}</label>
                 {{ form.photos(class="form-control", multiple=True) }}
@@ -126,13 +218,13 @@
             <div class="col-md-6">
                 <label class="form-label">{{ form.event_date.label }}</label>
                 {{ form.event_date(class="form-control") }}
-                <div class="form-text">{{ _('For gigs: the day the work happens. For deposits: the booking date.') }}</div>
+                <div class="form-text">{{ _('For gigs: the day the work happens. For deposits: the booking date. For events: the day it happens (required). For collections: the deadline (required).') }}</div>
                 {% for error in form.event_date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
             <div class="col-md-6">
                 <label class="form-label">{{ form.event_time.label }}</label>
                 {{ form.event_time(class="form-control") }}
-                <div class="form-text">{{ _('For deposits: the time of the booking (optional).') }}</div>
+                <div class="form-text">{{ _('For deposits: the time of the booking (optional). For events: the time it starts (optional).') }}</div>
                 {% for error in form.event_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
             <div class="col-md-6">

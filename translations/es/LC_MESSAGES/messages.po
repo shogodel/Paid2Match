@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Paid2Match\n"
 "Report-Msgid-Bugs-To: support@paid2match.com\n"
-"POT-Creation-Date: 2026-12-08 11:58+0000\n"
+"POT-Creation-Date: 2026-12-08 18:30+0000\n"
 "PO-Revision-Date: 2024-04-24 12:00+0000\n"
 "Last-Translator: \n"
 "Language: es_419\n"
@@ -52,7 +52,7 @@ msgstr "Monto de la recompensa"
 msgid "The reward must be more than zero."
 msgstr "La recompensa debe ser mayor que cero."
 
-#: blueprints/bounties/forms.py:59 blueprints/deals/forms.py:135
+#: blueprints/bounties/forms.py:59 blueprints/deals/forms.py:138
 #: blueprints/intro_bounties.py:62 templates/partials/staked_vouch_form.html:19
 #: templates/partials/tip_button.html:39 templates/tips/new.html:20
 msgid "Currency"
@@ -173,7 +173,7 @@ msgstr "Ya existe una historia para ese papel en esta necesidad."
 msgid "Your story is now on the wins wall. Thank you for sharing it!"
 msgstr "Tu historia ya está en el muro de logros. ¡Gracias por compartirla!"
 
-#: blueprints/bounties/forms.py:29 blueprints/deals/forms.py:120
+#: blueprints/bounties/forms.py:29 blueprints/deals/forms.py:123
 #: blueprints/social/forms.py:88
 msgid "Title"
 msgstr "Título"
@@ -182,7 +182,7 @@ msgstr "Título"
 msgid "Vertical"
 msgstr "Sector"
 
-#: blueprints/bounties/forms.py:41 blueprints/deals/forms.py:118
+#: blueprints/bounties/forms.py:41 blueprints/deals/forms.py:121
 #: templates/bounties/board.html:60
 msgid "Category"
 msgstr "Categoría"
@@ -212,7 +212,7 @@ msgstr "Buscando oportunidad"
 msgid "Offering Opportunity"
 msgstr "Ofreciendo oportunidad"
 
-#: blueprints/bounties/forms.py:48 blueprints/deals/forms.py:124
+#: blueprints/bounties/forms.py:48 blueprints/deals/forms.py:127
 #: templates/bounties/detail.html:68
 msgid "Description"
 msgstr "Descripción"
@@ -242,7 +242,7 @@ msgstr ""
 "Las necesidades pagadas requieren una recompensa de al menos $%(floor)s —"
 " o publícala como necesidad comunitaria gratuita ($0)."
 
-#: blueprints/bounties/forms.py:88 blueprints/deals/forms.py:138
+#: blueprints/bounties/forms.py:88 blueprints/deals/forms.py:141
 #: blueprints/profile/forms.py:32 blueprints/profile/forms.py:81
 #: blueprints/social/forms.py:32 blueprints/social/forms.py:92
 #: templates/bounties/board.html:77 templates/bounties/board.html:78
@@ -251,7 +251,9 @@ msgstr ""
 msgid "Location"
 msgstr "Ubicación"
 
-#: blueprints/bounties/forms.py:91 blueprints/deals/forms.py:149
+#: blueprints/bounties/forms.py:91 blueprints/deals/forms.py:152
+#: templates/deals/board.html:75 templates/deals/detail.html:80
+#: templates/deals/detail.html:154
 msgid "Deadline"
 msgstr "Fecha límite"
 
@@ -296,79 +298,131 @@ msgstr ""
 msgid "Sign in to publish your need — what you wrote is kept."
 msgstr "Inicia sesión para publicar tu necesidad — lo que escribiste se conserva."
 
-#: blueprints/deals/forms.py:113
+#: blueprints/deals/forms.py:116
 msgid "What kind of deal is this?"
 msgstr "¿Qué tipo de trato es este?"
 
-#: blueprints/deals/forms.py:115
+#: blueprints/deals/forms.py:118
 msgid "Please select a kind"
 msgstr "Selecciona un tipo"
 
-#: blueprints/deals/forms.py:121
+#: blueprints/deals/forms.py:124
 msgid "Title is required"
 msgstr "El título es obligatorio"
 
-#: blueprints/deals/forms.py:122
+#: blueprints/deals/forms.py:125
 msgid "Title must be between 10 and 200 characters"
 msgstr "El título debe tener entre 10 y 200 caracteres"
 
-#: blueprints/deals/forms.py:125
+#: blueprints/deals/forms.py:128
 msgid "Description is required"
 msgstr "La descripción es obligatoria"
 
-#: blueprints/deals/forms.py:126
+#: blueprints/deals/forms.py:129
 msgid "Please provide at least 20 characters"
 msgstr "Proporciona al menos 20 caracteres"
 
-#: blueprints/deals/forms.py:128
+#: blueprints/deals/forms.py:131
 msgid "Price (CAD)"
 msgstr "Precio (CAD)"
 
-#: blueprints/deals/forms.py:129
+#: blueprints/deals/forms.py:132
 msgid "Price must be between $0 and $100,000"
 msgstr "El precio debe estar entre $0 y $100,000"
 
-#: blueprints/deals/forms.py:131
+#: blueprints/deals/forms.py:134
 msgid "Photos"
 msgstr "Fotos"
 
-#: blueprints/deals/forms.py:132
+#: blueprints/deals/forms.py:135
 msgid "Referral reward (optional, CAD)"
 msgstr "Recompensa por recomendación (opcional, CAD)"
 
-#: blueprints/deals/forms.py:133
+#: blueprints/deals/forms.py:136
 msgid "Referral reward must be between $0 and $100,000"
 msgstr "La recompensa por recomendación debe estar entre $0 y $100,000"
 
-#: blueprints/deals/forms.py:139
+#: blueprints/deals/forms.py:142
 msgid "Location must be under 200 characters"
 msgstr "La ubicación debe tener menos de 200 caracteres"
 
-#: blueprints/deals/forms.py:141
+#: blueprints/deals/forms.py:144
 msgid "Pickup location"
 msgstr "Lugar de recogida"
 
-#: blueprints/deals/forms.py:142
+#: blueprints/deals/forms.py:145
 msgid "Pickup location must be under 200 characters"
 msgstr "El lugar de recogida debe tener menos de 200 caracteres"
 
-#: blueprints/deals/forms.py:144 templates/deals/detail.html:45
+#: blueprints/deals/forms.py:147 templates/deals/detail.html:45
 msgid "Service date"
 msgstr "Fecha del servicio"
 
-#: blueprints/deals/forms.py:148 templates/deals/detail.html:51
+#: blueprints/deals/forms.py:151 templates/deals/detail.html:51
 msgid "Booking time"
 msgstr "Hora de la reserva"
 
-#: blueprints/deals/forms.py:154
+#: blueprints/deals/forms.py:157
 msgid "Maximum participants (optional)"
 msgstr "Máximo de participantes (opcional)"
 
-#: blueprints/deals/forms.py:157
+#: blueprints/deals/forms.py:160
 msgid "Maximum participants must be between 1 and 1000"
 msgstr "El máximo de participantes debe estar entre 1 y 1000"
 
-#: blueprints/deals/forms.py:160
+#: blueprints/deals/forms.py:167
+msgid "Step 1 title"
+msgstr "Título del paso 1"
+
+#: blueprints/deals/forms.py:169 blueprints/deals/forms.py:175
+#: blueprints/deals/forms.py:181 blueprints/deals/forms.py:187
+#: blueprints/deals/forms.py:193
+msgid "Step title must be under 200 characters"
+msgstr "El título del paso debe tener menos de 200 caracteres"
+
+#: blueprints/deals/forms.py:170
+msgid "Step 1 amount (CAD)"
+msgstr "Monto del paso 1 (CAD)"
+
+#: blueprints/deals/forms.py:172 blueprints/deals/forms.py:178
+#: blueprints/deals/forms.py:184 blueprints/deals/forms.py:190
+#: blueprints/deals/forms.py:196
+msgid "Step amount must be between $0 and $100,000"
+msgstr "El monto del paso debe estar entre 0 $ y 100 000 $"
+
+#: blueprints/deals/forms.py:173
+msgid "Step 2 title"
+msgstr "Título del paso 2"
+
+#: blueprints/deals/forms.py:176
+msgid "Step 2 amount (CAD)"
+msgstr "Monto del paso 2 (CAD)"
+
+#: blueprints/deals/forms.py:179
+msgid "Step 3 title"
+msgstr "Título del paso 3"
+
+#: blueprints/deals/forms.py:182
+msgid "Step 3 amount (CAD)"
+msgstr "Monto del paso 3 (CAD)"
+
+#: blueprints/deals/forms.py:185
+msgid "Step 4 title"
+msgstr "Título del paso 4"
+
+#: blueprints/deals/forms.py:188
+msgid "Step 4 amount (CAD)"
+msgstr "Monto del paso 4 (CAD)"
+
+#: blueprints/deals/forms.py:191
+msgid "Step 5 title"
+msgstr "Título del paso 5"
+
+#: blueprints/deals/forms.py:194
+msgid "Step 5 amount (CAD)"
+msgstr "Monto del paso 5 (CAD)"
+
+#: blueprints/deals/forms.py:198
 msgid ""
 "I confirm this deal does not contain any prohibited item or service "
 "(weapons, drugs, stolen or counterfeit goods, illegal services, adult "
@@ -378,15 +432,50 @@ msgstr ""
 "(armas, drogas, bienes robados o falsificados, servicios ilegales, "
 "servicios para adultos)."
 
-#: blueprints/deals/forms.py:163
+#: blueprints/deals/forms.py:201
 msgid "Please confirm your deal contains nothing prohibited"
 msgstr "Confirma que tu oferta no contiene nada prohibido"
 
-#: blueprints/deals/forms.py:165
+#: blueprints/deals/forms.py:203
 msgid "Post Deal"
 msgstr "Publicar el trato"
 
-#: blueprints/deals/forms.py:171 blueprints/deals/forms.py:180
+#: blueprints/deals/forms.py:244 blueprints/deals/routes.py:880
+msgid "An event needs a date — pick the day it happens."
+msgstr "Un evento necesita una fecha — elige el día en que se realizará."
+
+#: blueprints/deals/forms.py:248 blueprints/deals/routes.py:888
+msgid "A collection needs a deadline — pick the day it closes."
+msgstr "Una colecta necesita una fecha límite — elige el día en que se cierra."
+
+#: blueprints/deals/forms.py:256
+msgid "Each step needs a title."
+msgstr "Cada paso necesita un título."
+
+#: blueprints/deals/forms.py:260
+msgid "Each step needs an amount."
+msgstr "Cada paso necesita un monto."
+
+#: blueprints/deals/forms.py:264 utils/deals.py:1856
+#, python-format
+msgid ""
+"A milestone job needs at least %(count)s steps — a one-step job is a gig,"
+" post it as one."
+msgstr ""
+"Un trabajo por hitos necesita al menos %(count)s pasos — un trabajo de un"
+" solo paso es un gig, publícalo como tal."
+
+#: blueprints/deals/forms.py:271
+#, python-format
+msgid "Each step needs at least $%(floor)s."
+msgstr "Cada paso debe ser de al menos %(floor)s $."
+
+#: blueprints/deals/forms.py:278 utils/deals.py:1880
+#, python-format
+msgid "The steps must add up to the total price ($%(total)s of $%(price)s)."
+msgstr "Los pasos deben sumar el precio total (%(total)s $ de %(price)s $)."
+
+#: blueprints/deals/forms.py:288 blueprints/deals/forms.py:297
 #, python-format
 msgid ""
 "This deal mentions something prohibited (%(item)s) — prohibited items and"
@@ -395,21 +484,21 @@ msgstr ""
 "Este trato menciona algo prohibido (%(item)s): los artículos y servicios "
 "prohibidos no se pueden publicar."
 
-#: blueprints/deals/forms.py:188
+#: blueprints/deals/forms.py:305
 msgid "The service date cannot be in the past."
 msgstr "La fecha del servicio no puede estar en el pasado."
 
-#: blueprints/deals/forms.py:200 blueprints/social/routes.py:715
+#: blueprints/deals/forms.py:317 blueprints/social/routes.py:715
 #: blueprints/social/routes.py:973
 msgid "Please use a PNG, JPG, GIF or WEBP photo."
 msgstr "Use una foto PNG, JPG, GIF o WEBP."
 
-#: blueprints/deals/forms.py:204
+#: blueprints/deals/forms.py:321
 #, python-format
 msgid "A listing can have at most %(max)s photos."
 msgstr "Un anuncio puede tener como máximo %(max)s fotos."
 
-#: blueprints/deals/forms.py:209
+#: blueprints/deals/forms.py:326
 msgid ""
 "A sale listing needs at least one photo — buyers need to see what they "
 "are buying."
@@ -417,19 +506,34 @@ msgstr ""
 "Un anuncio de venta necesita al menos una foto: los compradores deben ver"
 " lo que compran."
 
-#: blueprints/deals/forms.py:220 blueprints/deals/forms.py:225
-#: blueprints/deals/routes.py:660
+#: blueprints/deals/forms.py:337 blueprints/deals/forms.py:342
+#: blueprints/deals/routes.py:828
 #, python-format
 msgid "A sale needs a price of at least $%(floor)s."
 msgstr "Una venta necesita un precio de al menos $%(floor)s."
 
-#: blueprints/deals/forms.py:236 blueprints/deals/forms.py:242
-#: blueprints/deals/routes.py:681
+#: blueprints/deals/forms.py:353 blueprints/deals/forms.py:359
+#: blueprints/deals/routes.py:849
 #, python-format
 msgid "A group buy needs a per-person share of at least $%(floor)s."
 msgstr "Una compra grupal necesita una parte de al menos %(floor)s $ por persona."
 
-#: blueprints/deals/forms.py:251
+#: blueprints/deals/forms.py:370 blueprints/deals/routes.py:897
+#, python-format
+msgid "A milestone job needs a total price of at least $%(floor)s."
+msgstr "Un trabajo por hitos necesita un precio total de al menos %(floor)s $."
+
+#: blueprints/deals/forms.py:380 blueprints/deals/routes.py:860
+#, python-format
+msgid "An event needs a ticket price of at least $%(floor)s."
+msgstr "Un evento necesita un precio de entrada de al menos %(floor)s $."
+
+#: blueprints/deals/forms.py:390 blueprints/deals/routes.py:871
+#, python-format
+msgid "A collection needs a target amount of at least $%(floor)s."
+msgstr "Una colecta necesita un monto objetivo de al menos %(floor)s $."
+
+#: blueprints/deals/forms.py:399
 #, python-format
 msgid ""
 "A paid gig needs a price of at least $%(floor)s — or post it as a free "
@@ -438,7 +542,7 @@ msgstr ""
 "Un trabajo pagado debe costar al menos $%(floor)s — o publícalo como "
 "trato gratuito ($0)."
 
-#: blueprints/deals/forms.py:261
+#: blueprints/deals/forms.py:409
 #, python-format
 msgid ""
 "A paid deposit needs a price of at least $%(floor)s — or post it as a "
@@ -447,7 +551,7 @@ msgstr ""
 "Un depósito pagado debe costar al menos $%(floor)s, o publícalo como "
 "trato gratuito ($0)."
 
-#: blueprints/deals/forms.py:267
+#: blueprints/deals/forms.py:415
 #, python-format
 msgid ""
 "A paid referral deal needs a price of at least $%(floor)s — or post it as"
@@ -456,14 +560,14 @@ msgstr ""
 "Un trato de recomendación pagado debe costar al menos $%(floor)s — o "
 "publícalo como trato gratuito ($0)."
 
-#: blueprints/deals/forms.py:281
+#: blueprints/deals/forms.py:429
 msgid "A referral reward can only be attached to a referral or gig deal."
 msgstr ""
 "Una recompensa por referido solo se puede adjuntar a una oferta de "
 "referido o a un gig."
 
-#: blueprints/deals/forms.py:289 blueprints/deals/routes.py:672
-#: utils/deals.py:354
+#: blueprints/deals/forms.py:437 blueprints/deals/routes.py:840
+#: utils/deals.py:403
 msgid ""
 "A referral reward needs a paid deal — a free deal cannot carry a referral"
 " reward."
@@ -471,50 +575,96 @@ msgstr ""
 "Una recompensa por recomendación requiere una oferta de pago: una oferta "
 "gratuita no puede incluirla."
 
-#: blueprints/deals/forms.py:296
+#: blueprints/deals/forms.py:444
 #, python-format
 msgid "A referral reward needs to be at least $%(floor)s."
 msgstr "Una recompensa por recomendación debe ser de al menos $%(floor)s."
 
-#: blueprints/deals/forms.py:303
+#: blueprints/deals/forms.py:455
+msgid "Your contribution (CAD)"
+msgstr "Tu contribución (CAD)"
+
+#: blueprints/deals/forms.py:456
+msgid "Enter an amount"
+msgstr "Ingresa un monto"
+
+#: blueprints/deals/forms.py:458
+msgid "A contribution needs to be between $5 and $100,000"
+msgstr "Una contribución debe ser de entre $5 y $100,000"
+
+#: blueprints/deals/forms.py:460 templates/deals/detail.html:254
+msgid "Contribute"
+msgstr "Contribuir"
+
+#: blueprints/deals/forms.py:465
 msgid "What went wrong?"
 msgstr "¿Qué salió mal?"
 
-#: blueprints/deals/forms.py:304
+#: blueprints/deals/forms.py:466
 msgid "Please explain what went wrong"
 msgstr "Explica qué salió mal."
 
-#: blueprints/deals/forms.py:305
+#: blueprints/deals/forms.py:467
 msgid "Please explain in 20 to 2000 characters"
 msgstr "Explica en 20 a 2000 caracteres"
 
-#: blueprints/deals/forms.py:307
+#: blueprints/deals/forms.py:469
 msgid "Open Dispute"
 msgstr "Abrir una disputa"
 
-#: blueprints/deals/forms.py:312 templates/bounties/detail.html:314
+#: blueprints/deals/forms.py:474 templates/bounties/detail.html:314
 #: templates/bounties/detail.html:316 templates/messages/compose.html:31
 #: templates/profile/public.html:51
 msgid "Message"
 msgstr "Mensaje"
 
-#: blueprints/deals/forms.py:313
+#: blueprints/deals/forms.py:475
 msgid "Write a message first"
 msgstr "Escribe un mensaje primero."
 
-#: blueprints/deals/forms.py:314
+#: blueprints/deals/forms.py:476
 msgid "Message must be under 5000 characters"
 msgstr "El mensaje debe tener menos de 5000 caracteres"
 
-#: blueprints/deals/forms.py:316 templates/messages/compose.html:36
+#: blueprints/deals/forms.py:478 templates/messages/compose.html:36
 msgid "Send"
 msgstr "Enviar"
 
-#: blueprints/deals/routes.py:612
+#: blueprints/deals/routes.py:751
 msgid "You are signed in — review your deal and publish it."
 msgstr "Ya iniciaste sesión: revisa tu trato y publícalo."
 
-#: blueprints/deals/routes.py:634
+#: blueprints/deals/routes.py:769
+msgid "Target amount (CAD)"
+msgstr "Monto objetivo (CAD)"
+
+#: blueprints/deals/routes.py:770
+msgid "Collection deadline"
+msgstr "Fecha límite de la colecta"
+
+#: blueprints/deals/routes.py:772
+msgid "Ticket price (CAD)"
+msgstr "Precio de la entrada (CAD)"
+
+#: blueprints/deals/routes.py:773 templates/deals/board.html:71
+#: templates/deals/detail.html:71
+msgid "Event date"
+msgstr "Fecha del evento"
+
+#: blueprints/deals/routes.py:775 templates/deals/board.html:77
+#: templates/deals/detail.html:50
+msgid "Booking date"
+msgstr "Fecha de la reserva"
+
+#: blueprints/deals/routes.py:791
+msgid ""
+"Milestone jobs are paused while we rebuild how their payments move — "
+"please check back soon."
+msgstr ""
+"Los trabajos por etapas están en pausa mientras reconstruimos cómo se "
+"mueven sus pagos — vuelve pronto."
+
+#: blueprints/deals/routes.py:802
 msgid ""
 "Sign in to publish your deal — your draft was shortened to fit, you can "
 "expand it after signing in."
@@ -522,66 +672,95 @@ msgstr ""
 "Inicia sesión para publicar tu trato: tu borrador se acortó para caber, "
 "podrás ampliarlo después de iniciar sesión."
 
-#: blueprints/deals/routes.py:638
+#: blueprints/deals/routes.py:806
 msgid "Sign in to publish your deal — what you wrote is kept."
 msgstr "Inicia sesión para publicar tu trato: lo que escribiste se conserva."
 
-#: blueprints/deals/routes.py:643
+#: blueprints/deals/routes.py:811
 msgid "Your photos were not kept — add them again after signing in."
 msgstr "Tus fotos no se conservaron; añádelas de nuevo después de iniciar sesión."
 
-#: blueprints/deals/routes.py:650
+#: blueprints/deals/routes.py:818
 msgid "That category does not belong to the chosen kind."
 msgstr "Esa categoría no pertenece al tipo elegido."
 
-#: blueprints/deals/routes.py:729 blueprints/deals/routes.py:739
+#: blueprints/deals/routes.py:971 blueprints/deals/routes.py:981
 msgid "Your photos could not be saved — please try posting again."
 msgstr "No se pudieron guardar tus fotos; intenta publicar de nuevo."
 
-#: blueprints/deals/routes.py:752
+#: blueprints/deals/routes.py:994
 msgid "Listing posted!"
 msgstr "¡Anuncio publicado!"
 
-#: blueprints/deals/routes.py:758
+#: blueprints/deals/routes.py:1000
 msgid "Group buy posted!"
 msgstr "¡Compra grupal publicada!"
 
-#: blueprints/deals/routes.py:777
+#: blueprints/deals/routes.py:1006
+msgid "Event posted!"
+msgstr "¡Evento publicado!"
+
+#: blueprints/deals/routes.py:1012
+msgid "Collection posted!"
+msgstr "¡Colecta publicada!"
+
+#: blueprints/deals/routes.py:1019
+msgid "Milestone job posted!"
+msgstr "¡Trabajo por hitos publicado!"
+
+#: blueprints/deals/routes.py:1038
 msgid "Deal posted!"
 msgstr "¡Trato publicado!"
 
-#: blueprints/deals/routes.py:779
+#: blueprints/deals/routes.py:1040
 msgid "Deal created! Secure the payment to publish it."
 msgstr "¡Trato creado! Asegura el pago para publicarlo."
 
-#: blueprints/deals/routes.py:805
+#: blueprints/deals/routes.py:1066 utils/deals.py:394
+msgid ""
+"Milestone jobs fund one step at a time — fund the current step from its "
+"page."
+msgstr ""
+"Los trabajos por hitos se financian un paso a la vez — financia el paso "
+"actual desde su página."
+
+#: blueprints/deals/routes.py:1076
 msgid "Group buys are funded by the participants — use the Join button."
 msgstr ""
 "Las compras grupales las financian los participantes — usa el botón "
 "Unirse."
 
-#: blueprints/deals/routes.py:809 utils/deals.py:339
+#: blueprints/deals/routes.py:1079
+msgid "Events are funded by the attendees — use the Join button."
+msgstr "Los eventos los financian los asistentes — usa el botón Unirse."
+
+#: blueprints/deals/routes.py:1082
+msgid "Collections are funded by the contributors — use the Contribute button."
+msgstr "Las colectas las financian los contribuidores — usa el botón Contribuir."
+
+#: blueprints/deals/routes.py:1089 utils/deals.py:379
 msgid "You cannot buy your own listing."
 msgstr "No puedes comprar tu propio anuncio."
 
-#: blueprints/deals/routes.py:812
+#: blueprints/deals/routes.py:1092
 msgid "This listing is no longer available."
 msgstr "Este anuncio ya no está disponible."
 
-#: blueprints/deals/routes.py:816 blueprints/deals/routes.py:915
-#: blueprints/messages/routes.py:624 blueprints/messages/routes.py:642
+#: blueprints/deals/routes.py:1096 blueprints/deals/routes.py:1138
+#: blueprints/deals/routes.py:1257 blueprints/messages/routes.py:624
+#: blueprints/messages/routes.py:642
 msgid "Access denied"
 msgstr "Acceso denegado"
 
-#: blueprints/deals/routes.py:819
+#: blueprints/deals/routes.py:1099
 msgid "Payment already secured"
 msgstr "Pago ya asegurado"
 
-#: blueprints/deals/routes.py:822
+#: blueprints/deals/routes.py:1102
 msgid "This deal is free — no payment needed"
 msgstr "Este trato es gratuito: no se necesita pago"
 
-#: blueprints/deals/routes.py:825
+#: blueprints/deals/routes.py:1105
 msgid ""
 "Payments are currently unavailable — this deal cannot be secured right "
 "now."
@@ -589,49 +768,113 @@ msgstr ""
 "Los pagos no están disponibles actualmente: este trato no se puede "
 "asegurar por ahora."
 
-#: blueprints/deals/routes.py:840 blueprints/deals/routes.py:939
+#: blueprints/deals/routes.py:1120 blueprints/deals/routes.py:1163
+#: blueprints/deals/routes.py:1323
 msgid "Could not start the payment — please try again."
 msgstr "No se pudo iniciar el pago; inténtalo de nuevo."
 
-#: blueprints/deals/routes.py:878
+#: blueprints/deals/routes.py:1144
+msgid "This step cannot be funded right now."
+msgstr "Este paso no se puede financiar ahora mismo."
+
+#: blueprints/deals/routes.py:1147
+msgid ""
+"Payments are currently unavailable — this step cannot be secured right "
+"now."
+msgstr ""
+"Los pagos no están disponibles ahora mismo — este paso no se puede "
+"asegurar ahora mismo."
+
+#: blueprints/deals/routes.py:1203
+msgid "Enter a contribution of at least $5."
+msgstr "Ingresa una contribución de al menos $5."
+
+#: blueprints/deals/routes.py:1214 blueprints/deals/routes.py:1220
 msgid "You joined the group buy — now pay your share to secure it."
 msgstr "Te uniste a la compra grupal — paga ahora tu parte para asegurarla."
 
-#: blueprints/deals/routes.py:918 utils/deals.py:653 utils/deals.py:684
+#: blueprints/deals/routes.py:1215
+msgid "You joined the event — now pay for your ticket to secure it."
+msgstr "Te uniste al evento — paga ahora tu entrada para asegurarla."
+
+#: blueprints/deals/routes.py:1216
+msgid "Thanks — now pay your contribution to secure it."
+msgstr "Gracias — paga ahora tu contribución para asegurarla."
+
+#: blueprints/deals/routes.py:1261 utils/deals.py:919 utils/deals.py:982
 msgid "This share was already paid or cancelled."
 msgstr "Esta parte ya fue pagada o cancelada."
 
-#: blueprints/deals/routes.py:921
+#: blueprints/deals/routes.py:1262 utils/deals.py:920 utils/deals.py:983
+msgid "This ticket was already paid or cancelled."
+msgstr "Esta entrada ya fue pagada o cancelada."
+
+#: blueprints/deals/routes.py:1263 utils/deals.py:921 utils/deals.py:984
+msgid "This contribution was already paid or cancelled."
+msgstr "Esta contribución ya fue pagada o cancelada."
+
+#: blueprints/deals/routes.py:1271
 msgid "This group buy is no longer open."
 msgstr "Esta compra grupal ya no está abierta."
 
-#: blueprints/deals/routes.py:924
+#: blueprints/deals/routes.py:1272
+msgid "This event is no longer open."
+msgstr "Este evento ya no está abierto."
+
+#: blueprints/deals/routes.py:1273
+msgid "This collection is no longer open."
+msgstr "Esta colecta ya no está abierta."
+
+#: blueprints/deals/routes.py:1285 templates/deals/detail.html:246
+#: utils/deals.py:764 utils/deals.py:993
+msgid "This collection has closed — the deadline has passed."
+msgstr "Esta colecta se cerró — la fecha límite ya pasó."
+
+#: blueprints/deals/routes.py:1288 utils/deals.py:996
+msgid "This event has already happened — payments are closed."
+msgstr "Este evento ya ocurrió — los pagos están cerrados."
+
+#: blueprints/deals/routes.py:1298
 msgid ""
 "Payments are currently unavailable — this share cannot be secured right "
 "now."
 msgstr "Los pagos no están disponibles ahora — esta parte no se puede asegurar."
 
-#: blueprints/deals/routes.py:989
+#: blueprints/deals/routes.py:1301
+msgid ""
+"Payments are currently unavailable — this ticket cannot be secured right "
+"now."
+msgstr "Los pagos no están disponibles ahora — este boleto no se puede asegurar."
+
+#: blueprints/deals/routes.py:1304
+msgid ""
+"Payments are currently unavailable — this contribution cannot be secured "
+"right now."
+msgstr ""
+"Los pagos no están disponibles ahora — esta contribución no se puede "
+"asegurar."
+
+#: blueprints/deals/routes.py:1435
 msgid "Please explain what went wrong."
 msgstr "Explica qué salió mal."
 
-#: blueprints/deals/routes.py:997
+#: blueprints/deals/routes.py:1443
 msgid "Dispute opened — the payment is frozen until it is resolved."
 msgstr "Disputa abierta: el pago queda congelado hasta que se resuelva."
 
-#: blueprints/deals/routes.py:1037
+#: blueprints/deals/routes.py:1483
 msgid "Only the two sides of this deal can message here."
 msgstr "Solo las dos partes de este trato pueden enviar mensajes aquí."
 
-#: blueprints/deals/routes.py:1041 blueprints/messages/routes.py:182
+#: blueprints/deals/routes.py:1487 blueprints/messages/routes.py:182
 msgid "Write a message first."
 msgstr "Escribe un mensaje primero."
 
-#: blueprints/deals/routes.py:1048
+#: blueprints/deals/routes.py:1494
 msgid "Nobody has taken this deal yet."
 msgstr "Nadie ha tomado este trato todavía."
 
-#: blueprints/deals/routes.py:1057
+#: blueprints/deals/routes.py:1503
 #, python-format
 msgid "New message about \"%(title)s\""
 msgstr "Nuevo mensaje sobre \"%(title)s\""
@@ -1028,8 +1271,8 @@ msgid "Scam"
 msgstr "Estafa"
 
 #: blueprints/social/forms.py:115 models/bounty.py:44 models/bounty.py:52
-#: models/deal.py:131 models/deal.py:138 models/deal.py:149 models/deal.py:159
-#: models/deal.py:168 models/deal.py:171 models/deal.py:174 models/deal.py:177
+#: models/deal.py:169 models/deal.py:176 models/deal.py:187 models/deal.py:198
+#: models/deal.py:207 models/deal.py:210 models/deal.py:219 models/deal.py:227
 msgid "Other"
 msgstr "Otro"
 
@@ -1307,7 +1550,7 @@ msgstr "Ventas"
 msgid "Tech"
 msgstr "Tecnología"
 
-#: models/bounty.py:47 models/deal.py:123 models/deal.py:141 models/deal.py:152
+#: models/bounty.py:47 models/deal.py:161 models/deal.py:179 models/deal.py:190
 msgid "Home services"
 msgstr "Servicios para el hogar"
 
@@ -1315,7 +1558,7 @@ msgstr "Servicios para el hogar"
 msgid "Creative & design"
 msgstr "Creatividad y diseño"
 
-#: models/bounty.py:49 models/deal.py:130 models/deal.py:148 models/deal.py:158
+#: models/bounty.py:49 models/deal.py:168 models/deal.py:186 models/deal.py:197
 msgid "Professional services"
 msgstr "Servicios profesionales"
 
@@ -1365,77 +1608,77 @@ msgstr ""
 "Aparece en TODOS los tablones, sección destacada de la página principal, "
 "ubicación superior"
 
-#: models/deal.py:70 templates/messages/inbox.html:43
+#: models/deal.py:91 templates/messages/inbox.html:43
 #: templates/payments/payouts.html:127 templates/payments/payouts.html:196
 #: templates/referrals/detail.html:2 templates/referrals/detail.html:9
 msgid "Referral"
 msgstr "Recomendación"
 
-#: models/deal.py:71
+#: models/deal.py:92
 msgid "Gig"
 msgstr "Trabajo"
 
-#: models/deal.py:72
+#: models/deal.py:93
 msgid "Sale"
 msgstr "Venta"
 
-#: models/deal.py:73
+#: models/deal.py:94
 msgid "Deposit"
 msgstr "Depósito"
 
-#: models/deal.py:74
+#: models/deal.py:95
 msgid "Group buy"
 msgstr "Compra grupal"
 
-#: models/deal.py:75
+#: models/deal.py:96
 msgid "Milestone job"
 msgstr "Trabajo por hitos"
 
-#: models/deal.py:76
+#: models/deal.py:97
 msgid "Event"
 msgstr "Evento"
 
-#: models/deal.py:77
+#: models/deal.py:98
 msgid "Collection"
 msgstr "Colecta"
 
-#: models/deal.py:124 models/deal.py:142
+#: models/deal.py:162 models/deal.py:180 models/deal.py:191
 msgid "Trades"
 msgstr "Oficios"
 
-#: models/deal.py:125 models/deal.py:143 models/deal.py:153
+#: models/deal.py:163 models/deal.py:181 models/deal.py:192
 msgid "Auto"
 msgstr "Auto"
 
-#: models/deal.py:126 models/deal.py:144 models/deal.py:154
+#: models/deal.py:164 models/deal.py:182 models/deal.py:193
 msgid "Moving"
 msgstr "Mudanza"
 
-#: models/deal.py:127 models/deal.py:145 models/deal.py:155
+#: models/deal.py:165 models/deal.py:183 models/deal.py:194
 msgid "Cleaning"
 msgstr "Limpieza"
 
-#: models/deal.py:128 models/deal.py:146 models/deal.py:156
+#: models/deal.py:166 models/deal.py:184 models/deal.py:195
 msgid "Tutoring"
 msgstr "Tutoría"
 
-#: models/deal.py:129 models/deal.py:147 models/deal.py:157
+#: models/deal.py:167 models/deal.py:185 models/deal.py:196
 msgid "Creative"
 msgstr "Creativo"
 
-#: models/deal.py:134 models/deal.py:164
+#: models/deal.py:172 models/deal.py:203 models/deal.py:215 models/deal.py:223
 msgid "Electronics"
 msgstr "Electrónica"
 
-#: models/deal.py:135 models/deal.py:165
+#: models/deal.py:173 models/deal.py:204 models/deal.py:216 models/deal.py:224
 msgid "Home & garden"
 msgstr "Hogar y jardín"
 
-#: models/deal.py:136 models/deal.py:166
+#: models/deal.py:174 models/deal.py:205 models/deal.py:217 models/deal.py:225
 msgid "Vehicles"
 msgstr "Vehículos"
 
-#: models/deal.py:137 models/deal.py:167
+#: models/deal.py:175 models/deal.py:206 models/deal.py:218 models/deal.py:226
 msgid "Clothing"
 msgstr "Ropa"
 
@@ -1508,7 +1751,7 @@ msgstr "Silenciado"
 msgid "Active"
 msgstr "Activo"
 
-#: models/staked_vouch.py:65
+#: models/staked_vouch.py:65 templates/deals/detail.html:125
 msgid "Released"
 msgstr "Liberada"
 
@@ -1969,7 +2212,7 @@ msgstr ""
 "Los tratos protegidos funcionan igual que las necesidades de "
 "recomendación, para trabajos, ventas y recomendaciones."
 
-#: templates/deals/detail.html:70 templates/deals/post.html:12
+#: templates/deals/detail.html:93 templates/deals/post.html:12
 #: templates/help.html:48
 msgid ""
 "Stripe holds the money — it is not charged yet. Both sides confirm, then "
@@ -3857,11 +4100,12 @@ msgstr "Tratos protegidos"
 
 #: templates/deals/board.html:10
 msgid ""
-"Gigs, sales, deposits, group buys and referrals with the money held by "
-"Stripe until both sides confirm."
+"Gigs, milestone jobs, sales, deposits, group buys, events, collections "
+"and referrals with the money held by Stripe until both sides confirm."
 msgstr ""
-"Trabajos, ventas, depósitos, compras grupales y referencias, con el "
-"dinero retenido por Stripe hasta que ambas partes confirmen."
+"Trabajos, trabajos por etapas, ventas, depósitos, compras grupales, "
+"eventos, colectas y referencias, con el dinero retenido por Stripe hasta "
+"que ambas partes confirmen."
 
 #: templates/deals/board.html:13
 msgid "Post a deal"
@@ -3873,7 +4117,8 @@ msgstr "Todos los tipos"
 
 #: templates/deals/board.html:37 templates/deals/detail.html:28
 #: templates/deals/detail.html:37 templates/deals/detail.html:46
-#: templates/deals/detail.html:52
+#: templates/deals/detail.html:52 templates/deals/detail.html:72
+#: templates/deals/detail.html:81
 msgid "Place"
 msgstr "Lugar"
 
@@ -3889,20 +4134,32 @@ msgstr "Precio máx."
 msgid "per person"
 msgstr "por persona"
 
-#: templates/deals/board.html:69 templates/deals/detail.html:95
+#: templates/deals/board.html:68 templates/deals/detail.html:17
+msgid "per ticket"
+msgstr "por entrada"
+
+#: templates/deals/board.html:68 templates/deals/detail.html:17
+msgid "target"
+msgstr "meta"
+
+#: templates/deals/board.html:69 templates/deals/detail.html:150
 msgid "Participants"
 msgstr "Participantes"
 
-#: templates/deals/board.html:70 templates/deals/detail.html:50
-msgid "Booking date"
-msgstr "Fecha de la reserva"
+#: templates/deals/board.html:70 templates/deals/detail.html:150
+msgid "Attendees"
+msgstr "Asistentes"
 
-#: templates/deals/board.html:71 templates/deals/detail.html:27
+#: templates/deals/board.html:73 templates/deals/detail.html:152
+msgid "Raised"
+msgstr "Recaudado"
+
+#: templates/deals/board.html:78 templates/deals/detail.html:27
 #: templates/deals/detail.html:36
 msgid "Pickup"
 msgstr "Recogida"
 
-#: templates/deals/board.html:79
+#: templates/deals/board.html:86
 msgid "No deals yet — be the first to post one."
 msgstr "Aún no hay tratos: sé el primero en publicar uno."
 
@@ -3970,82 +4227,172 @@ msgstr ""
 " al proveedor en 48 horas, a menos que el comprador abra una disputa; usa"
 " el hilo del trato para mostrar lo que pasó."
 
-#: templates/deals/detail.html:76 templates/deals/detail.html:83
+#: templates/deals/detail.html:67
+msgid ""
+"Each step gets its own hold: when a step starts, the poster funds just "
+"that step (step amount + 3%) — Stripe holds it until the poster confirms "
+"the step done (or it releases automatically after 3 days), and then the "
+"next step starts. Steps never started are never charged. If anything goes"
+" wrong, a dispute freezes the money and an admin arbitrates."
+msgstr ""
+"Cada paso tiene su propia retención: cuando comienza un paso, el autor "
+"financia solo ese paso (monto del paso + 3 %) — Stripe lo retiene hasta "
+"que el autor confirme el paso terminado (o se libera automáticamente "
+"después de 3 días), y luego comienza el siguiente paso. Los pasos que "
+"nunca se inician nunca se cobran. Si algo sale mal, una disputa congela "
+"el dinero y un administrador decide."
+
+#: templates/deals/detail.html:76
+msgid ""
+"Each attendee pays the ticket price + 3% — Stripe holds it until the "
+"organizer marks the event as happened and 48 hours pass with no dispute. "
+"If the event is cancelled, every held ticket is refunded."
+msgstr ""
+"Cada asistente paga el precio de la entrada + 3 % — Stripe lo retiene "
+"hasta que el organizador marque el evento como realizado y pasen 48 horas"
+" sin disputa. Si el evento se cancela, cada entrada retenida se "
+"reembolsa."
+
+#: templates/deals/detail.html:85
+msgid ""
+"Each contributor pays their chosen amount + 3% — Stripe holds it until "
+"the collection closes (or its deadline passes) and 48 hours pass with no "
+"dispute. The target does not need to be reached — the collection still "
+"pays out. If it is cancelled, every held contribution is refunded."
+msgstr ""
+"Cada contribuidor paga el monto que elija + 3 % — Stripe lo retiene hasta"
+" que la colecta se cierre (o pase su fecha límite) y pasen 48 horas sin "
+"disputa. No es necesario alcanzar la meta — la colecta se paga "
+"igualmente. Si se cancela, cada contribución retenida se reembolsa."
+
+#: templates/deals/detail.html:99 templates/deals/detail.html:106
 msgid "How the money splits"
 msgstr "Cómo se reparte el dinero"
 
-#: templates/deals/detail.html:77
+#: templates/deals/detail.html:100
 msgid "Per-person share"
 msgstr "Parte por persona"
 
-#: templates/deals/detail.html:77 templates/deals/detail.html:84
+#: templates/deals/detail.html:100
+msgid "Ticket price"
+msgstr "Precio de la entrada"
+
+#: templates/deals/detail.html:100 templates/deals/detail.html:107
 msgid "Price"
 msgstr "Precio"
 
-#: templates/deals/detail.html:77
+#: templates/deals/detail.html:100
 msgid "Platform fee (5% after Stripe)"
 msgstr "Comisión de la plataforma (5 % después de Stripe)"
 
-#: templates/deals/detail.html:77
+#: templates/deals/detail.html:100
 msgid "Organizer keeps"
 msgstr "El organizador se queda"
 
-#: templates/deals/detail.html:77
+#: templates/deals/detail.html:100
 msgid "Payee keeps"
 msgstr "El beneficiario se queda con"
 
-#: templates/deals/detail.html:84
+#: templates/deals/detail.html:107
 msgid "Referrer keeps"
 msgstr "El recomendador se queda con"
 
-#: templates/deals/detail.html:84
+#: templates/deals/detail.html:107
 msgid "Group admin keeps"
 msgstr "El administrador del grupo se queda con"
 
-#: templates/deals/detail.html:84
+#: templates/deals/detail.html:107
 msgid "Platform keeps"
 msgstr "La plataforma se queda con"
 
-#: templates/deals/detail.html:96
+#: templates/deals/detail.html:118 templates/deals/post.html:159
+msgid "Milestone steps"
+msgstr "Pasos del trabajo"
+
+#: templates/deals/detail.html:119
+#, python-format
+msgid "Step %(current)s of %(total)s — %(released)s of %(price)s released"
+msgstr "Paso %(current)s de %(total)s — %(released)s de %(price)s liberados"
+
+#: templates/deals/detail.html:126
+msgid "Waiting for confirmation"
+msgstr "En espera de confirmación"
+
+#: templates/deals/detail.html:127
+msgid "Awaiting funding"
+msgstr "Esperando financiación"
+
+#: templates/deals/detail.html:128 templates/deals/detail.html:225
+#: templates/intro_bounties/detail.html:18
+msgid "Cancelled"
+msgstr "Cancelada"
+
+#: templates/deals/detail.html:129 templates/deals/detail.html:169
+#: templates/deals/detail.html:224
+msgid "Refunded"
+msgstr "Reembolsado"
+
+#: templates/deals/detail.html:130
+msgid "Funded"
+msgstr "Financiado"
+
+#: templates/deals/detail.html:131 templates/intro_bounties/detail.html:37
+#: templates/intro_bounties/detail.html:80
+msgid "Pending"
+msgstr "Pendiente"
+
+#: templates/deals/detail.html:132
+msgid "Current step"
+msgstr "Paso actual"
+
+#: templates/deals/detail.html:137
+msgid "No steps yet."
+msgstr "Aún no hay pasos."
+
+#: templates/deals/detail.html:150
+msgid "Contributors"
+msgstr "Contribuidores"
+
+#: templates/deals/detail.html:152
+msgid "Target"
+msgstr "Meta"
+
+#: templates/deals/detail.html:156
 msgid "Total collected"
 msgstr "Total recaudado"
 
-#: templates/deals/detail.html:97 templates/deals/detail.html:104
+#: templates/deals/detail.html:158 templates/deals/detail.html:165
 msgid "Joined — payment pending"
 msgstr "Unido — pago pendiente"
 
-#: templates/deals/detail.html:102 templates/social/analytics.html:221
+#: templates/deals/detail.html:163 templates/social/analytics.html:221
 #: templates/social/spaces.html:24
 msgid "Paid"
 msgstr "Pagados"
 
-#: templates/deals/detail.html:106
+#: templates/deals/detail.html:167
 msgid "Released to the organizer"
 msgstr "Liberada al organizador"
 
-#: templates/deals/detail.html:108 templates/deals/detail.html:163
-msgid "Refunded"
-msgstr "Reembolsado"
-
-#: templates/deals/detail.html:113
+#: templates/deals/detail.html:174
 msgid "No participants yet — be the first to join."
 msgstr "Aún no hay participantes — sé el primero en unirte."
 
-#: templates/deals/detail.html:124
+#: templates/deals/detail.html:185
 msgid "Referral reward"
 msgstr "Recompensa por referido"
 
-#: templates/deals/detail.html:126
+#: templates/deals/detail.html:187
 #, python-format
 msgid "Referred by %(name)s"
 msgstr "Referido por %(name)s"
 
-#: templates/deals/detail.html:126
+#: templates/deals/detail.html:187
 #, python-format
 msgid "they earn %(amount)s when this gig is done."
 msgstr "ganan %(amount)s cuando este gig esté terminado."
 
-#: templates/deals/detail.html:128
+#: templates/deals/detail.html:189
 #, python-format
 msgid ""
 "Referral reward %(amount)s — paid to %(name)s if you take this gig "
@@ -4054,18 +4401,18 @@ msgstr ""
 "Recompensa por referido de %(amount)s — pagada a %(name)s si aceptas este"
 " gig a través de su enlace."
 
-#: templates/deals/detail.html:130
+#: templates/deals/detail.html:191
 #, python-format
 msgid "Referral reward %(amount)s — paid to whoever refers the seller."
 msgstr ""
 "Recompensa por referido de %(amount)s — pagada a quien refiera al "
 "prestador."
 
-#: templates/deals/detail.html:142
+#: templates/deals/detail.html:203
 msgid "Share & earn"
 msgstr "Compartir y ganar"
 
-#: templates/deals/detail.html:143
+#: templates/deals/detail.html:204
 msgid ""
 "Share this gig — if someone takes it through your link, you earn the "
 "referral reward."
@@ -4073,167 +4420,222 @@ msgstr ""
 "Comparte este gig — si alguien lo acepta a través de tu enlace, ganas la "
 "recompensa por referido."
 
-#: templates/deals/detail.html:145
+#: templates/deals/detail.html:206
 msgid "Share link"
 msgstr "Enlace para compartir"
 
-#: templates/deals/detail.html:146 templates/social/_post_card.html:52
+#: templates/deals/detail.html:207 templates/social/_post_card.html:52
 msgid "Copy link"
 msgstr "Copiar enlace"
 
-#: templates/deals/detail.html:155 templates/payments/payouts.html:108
+#: templates/deals/detail.html:216 templates/payments/payouts.html:108
 #: templates/payments/payouts.html:177 templates/social/pledges.html:28
 msgid "Status"
 msgstr "Estado"
 
-#: templates/deals/detail.html:157
+#: templates/deals/detail.html:218
 msgid "Posted"
 msgstr "Publicado"
 
-#: templates/deals/detail.html:158
+#: templates/deals/detail.html:219
 msgid "Payment secured (held by Stripe)"
 msgstr "Pago asegurado (retenido por Stripe)"
 
-#: templates/deals/detail.html:159
+#: templates/deals/detail.html:220
 msgid "Bought — payment held"
 msgstr "Comprado: pago retenido"
 
-#: templates/deals/detail.html:159
+#: templates/deals/detail.html:220
 msgid "Taken"
 msgstr "Tomado"
 
-#: templates/deals/detail.html:160
+#: templates/deals/detail.html:221
 msgid "Marked delivered — shares release in 48 hours unless someone disputes"
 msgstr ""
 "Marcada como entregada — las partes se liberarán en 48 horas salvo que "
 "alguien reclame"
 
-#: templates/deals/detail.html:160
+#: templates/deals/detail.html:221
+msgid "Event happened — tickets release in 48 hours unless someone disputes"
+msgstr ""
+"Evento realizado — las entradas se liberan en 48 horas salvo que alguien "
+"dispute"
+
+#: templates/deals/detail.html:221
+msgid ""
+"Collection closed — contributions release in 48 hours unless someone "
+"disputes"
+msgstr ""
+"Colecta cerrada — las contribuciones se liberan en 48 horas salvo que "
+"alguien dispute"
+
+#: templates/deals/detail.html:221
 msgid "Marked done — waiting for both sides to confirm"
 msgstr "Marcado como terminado: esperando la confirmación de ambas partes"
 
-#: templates/deals/detail.html:161
+#: templates/deals/detail.html:222
 msgid "Completed — payment released"
 msgstr "Completado: pago liberado"
 
-#: templates/deals/detail.html:162
+#: templates/deals/detail.html:223
 msgid "Disputed — payment frozen"
 msgstr "En disputa: pago congelado"
 
-#: templates/deals/detail.html:164 templates/intro_bounties/detail.html:18
-msgid "Cancelled"
-msgstr "Cancelada"
-
-#: templates/deals/detail.html:173
+#: templates/deals/detail.html:234
 msgid "Secure payment"
 msgstr "Asegurar el pago"
 
-#: templates/deals/detail.html:176
+#: templates/deals/detail.html:237
 msgid "Buy"
 msgstr "Comprar"
 
-#: templates/deals/detail.html:179
+#: templates/deals/detail.html:240
 msgid "Take this gig"
 msgstr "Aceptar este gig"
 
-#: templates/deals/detail.html:179
+#: templates/deals/detail.html:240
 msgid "Take this deal"
 msgstr "Tomar este trato"
 
-#: templates/deals/detail.html:182
+#: templates/deals/detail.html:243
 msgid "Join this group buy"
 msgstr "Unirse a esta compra grupal"
 
-#: templates/deals/detail.html:185
+#: templates/deals/detail.html:243
+msgid "Join this event"
+msgstr "Unirse a este evento"
+
+#: templates/deals/detail.html:246 utils/deals.py:766
+msgid "This event has already happened — it is no longer open to join."
+msgstr "Este evento ya se realizó — ya no está abierto para unirse."
+
+#: templates/deals/detail.html:258
 msgid "Pay your share"
 msgstr "Paga tu parte"
 
-#: templates/deals/detail.html:188
+#: templates/deals/detail.html:258
+msgid "Pay for your ticket"
+msgstr "Pagar tu entrada"
+
+#: templates/deals/detail.html:258
+msgid "Pay your contribution"
+msgstr "Pagar tu contribución"
+
+#: templates/deals/detail.html:261
 msgid "Leave this group buy"
 msgstr "Salir de esta compra grupal"
 
-#: templates/deals/detail.html:191
+#: templates/deals/detail.html:261
+msgid "Leave this event"
+msgstr "Salir de este evento"
+
+#: templates/deals/detail.html:261
+msgid "Leave this collection"
+msgstr "Salir de esta colecta"
+
+#: templates/deals/detail.html:264
 msgid "Mark delivered"
 msgstr "Marcar como entregada"
 
-#: templates/deals/detail.html:194
+#: templates/deals/detail.html:267
+msgid "Mark event happened"
+msgstr "Marcar como realizado"
+
+#: templates/deals/detail.html:270
+msgid "Close collection"
+msgstr "Cerrar la colecta"
+
+#: templates/deals/detail.html:273
 msgid "Handed over"
 msgstr "Entregado"
 
-#: templates/deals/detail.html:194
+#: templates/deals/detail.html:273
 msgid "Mark service done"
 msgstr "Marcar el servicio como terminado"
 
-#: templates/deals/detail.html:194
+#: templates/deals/detail.html:273
 msgid "Mark done"
 msgstr "Marcar como terminado"
 
-#: templates/deals/detail.html:197
+#: templates/deals/detail.html:276
 msgid "Buyer didn't show"
 msgstr "El comprador no se presentó"
 
-#: templates/deals/detail.html:200
+#: templates/deals/detail.html:279
+#, python-format
+msgid "Fund step %(n)s (%(amount)s)"
+msgstr "Financiar el paso %(n)s (%(amount)s)"
+
+#: templates/deals/detail.html:282
+msgid "Mark step done"
+msgstr "Marcar paso como terminado"
+
+#: templates/deals/detail.html:285
+msgid "Confirm step done"
+msgstr "Confirmar paso terminado"
+
+#: templates/deals/detail.html:288
 msgid "Received as described"
 msgstr "Recibido como se describe"
 
-#: templates/deals/detail.html:200
+#: templates/deals/detail.html:288
 msgid "Confirm service done"
 msgstr "Confirmar que el servicio está hecho"
 
-#: templates/deals/detail.html:200
+#: templates/deals/detail.html:288
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: templates/deals/detail.html:203 templates/deals/detail.html:212
+#: templates/deals/detail.html:291 templates/deals/detail.html:300
 msgid "Open a dispute"
 msgstr "Abrir una disputa"
 
-#: templates/deals/detail.html:206
+#: templates/deals/detail.html:294
 msgid "Cancel deal"
 msgstr "Cancelar el trato"
 
-#: templates/deals/detail.html:213
+#: templates/deals/detail.html:301
 msgid "Opening a dispute freezes the payment until an admin resolves it."
 msgstr "Abrir una disputa congela el pago hasta que un administrador la resuelva."
 
-#: templates/deals/detail.html:231 templates/deals/detail.html:247
+#: templates/deals/detail.html:319 templates/deals/detail.html:335
 msgid "Dispute open"
 msgstr "Disputa abierta"
 
-#: templates/deals/detail.html:235 templates/deals/detail.html:251
+#: templates/deals/detail.html:323 templates/deals/detail.html:339
 #: templates/groups/space.html:58
 msgid "Choose an outcome"
 msgstr "Elige un resultado"
 
-#: templates/deals/detail.html:236 templates/deals/detail.html:252
+#: templates/deals/detail.html:324 templates/deals/detail.html:340
 #: templates/groups/space.html:59
 msgid "Upheld — refund"
 msgstr "Confirmada: reembolsar"
 
-#: templates/deals/detail.html:237 templates/deals/detail.html:253
+#: templates/deals/detail.html:325 templates/deals/detail.html:341
 #: templates/groups/space.html:60
 msgid "Dismissed — continue"
 msgstr "Desestimada: continuar"
 
-#: templates/deals/detail.html:239 templates/deals/detail.html:255
+#: templates/deals/detail.html:327 templates/deals/detail.html:343
 #: templates/groups/space.html:62
 msgid "Resolution (optional)"
 msgstr "Resolución (opcional)"
 
-#: templates/deals/detail.html:240 templates/deals/detail.html:256
+#: templates/deals/detail.html:328 templates/deals/detail.html:344
 #: templates/groups/space.html:63
 msgid "Resolve"
 msgstr "Resolver"
 
-#: templates/deals/detail.html:266
+#: templates/deals/detail.html:354
 msgid "Deal thread"
 msgstr "Hilo del trato"
 
-#: templates/deals/detail.html:268 templates/messages/_message.html:6
+#: templates/deals/detail.html:356 templates/messages/_message.html:6
 msgid "You"
 msgstr "Tú"
 
-#: templates/deals/detail.html:270 templates/messages/inbox.html:55
+#: templates/deals/detail.html:358 templates/messages/inbox.html:55
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
@@ -4245,30 +4647,83 @@ msgstr "Publicar un trato"
 msgid "Booking deposits"
 msgstr "Depósitos de reserva"
 
-#: templates/deals/post.html:91
+#: templates/deals/post.html:70 templates/deals/post.html:73
+msgid "Paid events"
+msgstr "Eventos pagos"
+
+#: templates/deals/post.html:70 templates/deals/post.html:73
 msgid ""
-"Sales: at least $5. Group buys: at least $5 per person. Gigs: at least "
+"Each attendee pays the ticket price + 3% — Stripe holds it until you mark"
+" the event as happened and 48 hours pass with no dispute. If you cancel "
+"the event, every held ticket is refunded."
+msgstr ""
+"Cada asistente paga el precio de la entrada + 3 % — Stripe lo retiene "
+"hasta que marques el evento como realizado y pasen 48 horas sin disputa. "
+"Si cancelas el evento, cada entrada retenida se reembolsa."
+
+#: templates/deals/post.html:76 templates/deals/post.html:79
+msgid "Collections"
+msgstr "Colectas"
+
+#: templates/deals/post.html:76 templates/deals/post.html:79
+msgid ""
+"Each contributor chooses their own amount (at least $5) and pays it + 3% "
+"— Stripe holds it until you close the collection (or its deadline passes)"
+" and 48 hours pass with no dispute. The target does not need to be "
+"reached — the collection still pays out. If you cancel it, every held "
+"contribution is refunded."
+msgstr ""
+"Cada contribuidor elige su propio monto (al menos $5) y lo paga + 3 % — "
+"Stripe lo retiene hasta que cierres la colecta (o pase su fecha límite) y"
+" pasen 48 horas sin disputa. No es necesario alcanzar la meta — la "
+"colecta se paga igualmente. Si la cancelas, cada contribución retenida se"
+" reembolsa."
+
+#: templates/deals/post.html:143
+msgid ""
+"Sales: at least $5. Group buys: at least $5 per person. Events: at least "
+"$5 per ticket. Collections: at least $20 target amount. Gigs: at least "
 "$20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free "
-"booking). Referrals: at least $50 (or $0 for free)."
+"booking). Referrals: at least $50 (or $0 for free). Milestone jobs: at "
+"least $20 total, split into 2 to 5 steps."
 msgstr ""
-"Ventas: al menos 5 $. Compras grupales: al menos 5 $ por persona. "
-"Trabajos: al menos 20 $ (o 0 $ para un trabajo gratis). Depósitos: al "
-"menos 20 $ (o 0 $ para una reserva gratis). Referencias: al menos 50 $ (o"
-" 0 $ gratis)."
+"Ventas: al menos $5. Compras grupales: al menos $5 por persona. Eventos: "
+"al menos $5 por entrada. Colectas: al menos $20 de meta. Trabajos: al "
+"menos $20 (o $0 para un trabajo gratis). Depósitos: al menos $20 (o $0 "
+"para una reserva gratis). Referencias: al menos $50 (o $0 gratis). "
+"Trabajos por etapas: al menos $20 en total, divididos en 2 a 5 pasos."
 
-#: templates/deals/post.html:97
-msgid "For group buys: the most people who can join. Leave blank for unlimited."
+#: templates/deals/post.html:149
+msgid ""
+"For group buys: the most people who can join. For events: the capacity "
+"(most attendees). Leave blank for unlimited."
 msgstr ""
-"Para compras grupales: el número máximo de participantes. Deja en blanco "
-"para ilimitado."
+"Para compras grupales: la cantidad máxima de personas que pueden unirse. "
+"Para eventos: la capacidad (máximo de asistentes). Deja en blanco para "
+"ilimitado."
 
-#: templates/deals/post.html:103
+#: templates/deals/post.html:160
+msgid ""
+"Split the job into 2 to 5 steps. Each step needs at least $5, and the "
+"steps must add up to the total price exactly. Each step gets its own "
+"hold: when a step starts, you fund just that step (step amount + 3%) — "
+"Stripe holds it until you confirm the step done, then the next step "
+"starts. Steps never started are never charged."
+msgstr ""
+"Divide el trabajo en 2 a 5 pasos. Cada paso debe ser de al menos $5 y los"
+" pasos deben sumar exactamente el precio total. Cada paso tiene su propia"
+" retención: cuando comienza un paso, financias solo ese paso (monto del "
+"paso + 3 %) — Stripe lo retiene hasta que confirmes el paso terminado, "
+"luego comienza el siguiente paso. Los pasos que nunca se inician nunca se"
+" cobran."
+
+#: templates/deals/post.html:195
 msgid "For sales: at least one photo is required, up to 5. PNG, JPG, GIF or WEBP."
 msgstr ""
 "Para las ventas: se requiere al menos una foto, hasta 5. PNG, JPG, GIF o "
 "WEBP."
 
-#: templates/deals/post.html:109
+#: templates/deals/post.html:201
 msgid ""
 "For gigs: paid to whoever refers the seller who takes the gig. For "
 "referral deals, this is not used — the price is the reward."
@@ -4276,7 +4731,7 @@ msgstr ""
 "Para gigs: pagada a quien refiera al prestador que acepta el gig. Para "
 "ofertas de referido, esto no se usa — el precio es la recompensa."
 
-#: templates/deals/post.html:119
+#: templates/deals/post.html:211
 msgid ""
 "For gigs: the place where the work happens. For deposits: where the "
 "booking happens."
@@ -4284,21 +4739,29 @@ msgstr ""
 "Para trabajos: el lugar donde se realiza el trabajo. Para depósitos: el "
 "lugar donde se realiza la reserva."
 
-#: templates/deals/post.html:124
+#: templates/deals/post.html:216
 msgid "For sales and group buys: where the buyer picks the item up."
 msgstr "Para ventas y compras grupales: dónde recoge el artículo el comprador."
 
-#: templates/deals/post.html:129
-msgid "For gigs: the day the work happens. For deposits: the booking date."
+#: templates/deals/post.html:221
+msgid ""
+"For gigs: the day the work happens. For deposits: the booking date. For "
+"events: the day it happens (required). For collections: the deadline "
+"(required)."
 msgstr ""
-"Para trabajos: el día en que se realiza el trabajo. Para depósitos: la "
-"fecha de la reserva."
+"Para trabajos: el día en que se hace el trabajo. Para depósitos: la fecha"
+" de la reserva. Para eventos: el día en que se realiza (obligatorio). "
+"Para colectas: la fecha límite (obligatoria)."
 
-#: templates/deals/post.html:135
-msgid "For deposits: the time of the booking (optional)."
-msgstr "Para depósitos: la hora de la reserva (opcional)."
+#: templates/deals/post.html:227
+msgid ""
+"For deposits: the time of the booking (optional). For events: the time it"
+" starts (optional)."
+msgstr ""
+"Para depósitos: la hora de la reserva (opcional). Para eventos: la hora "
+"de inicio (opcional)."
 
-#: templates/deals/post.html:148
+#: templates/deals/post.html:240
 msgid ""
 "Prohibited: weapons, firearms, ammunition, explosives, stolen goods, "
 "counterfeit goods, illegal drugs, prescription drugs, adult services, "
@@ -4464,11 +4927,6 @@ msgstr ""
 #: templates/intro_bounties/detail.html:28
 msgid "Claims"
 msgstr "Reclamaciones"
-
-#: templates/intro_bounties/detail.html:37
-#: templates/intro_bounties/detail.html:80
-msgid "Pending"
-msgstr "Pendiente"
 
 #: templates/intro_bounties/detail.html:41
 #: templates/intro_bounties/detail.html:84 templates/profile/linked.html:21
@@ -7711,137 +8169,315 @@ msgstr "No te quedan impulsos gratuitos."
 msgid "You have no pack bumps left."
 msgstr "No te quedan impulsos del pack."
 
-#: utils/deals.py:332
+#: utils/deals.py:361 utils/deals.py:372
 msgid "A group buy is funded by its participants — join it instead."
 msgstr "Una compra grupal la financian sus participantes — únete a ella."
 
-#: utils/deals.py:337
+#: utils/deals.py:364
+msgid "An event is funded by its attendees — join it instead."
+msgstr "Un evento lo financian sus asistentes — únete a él."
+
+#: utils/deals.py:367
+msgid "A collection is funded by its contributors — contribute to it instead."
+msgstr "Una colecta la financian sus contribuidores — contribuye a ella."
+
+#: utils/deals.py:377
 msgid "Only a sale can be funded by a buyer."
 msgstr "Solo una venta puede ser financiada por un comprador."
 
-#: utils/deals.py:360
+#: utils/deals.py:409
 #, python-format
 msgid "Deal posted: \"%(title)s\""
 msgstr "Oferta publicada: «%(title)s»"
 
-#: utils/deals.py:361
+#: utils/deals.py:410
 msgid "Your free deal is live on the board."
 msgstr "Tu oferta gratuita ya está publicada en el tablón."
 
-#: utils/deals.py:474 utils/deals.py:776
+#: utils/deals.py:541 utils/deals.py:1116
 #, python-format
 msgid "Payment secured for \"%(title)s\""
 msgstr "Pago garantizado para «%(title)s»"
 
-#: utils/deals.py:475
+#: utils/deals.py:542
 msgid "Stripe is holding the money — the buyer paid. Arrange the pickup."
 msgstr "Stripe retiene el dinero: el comprador pagó. Organicen la recogida."
 
-#: utils/deals.py:478
+#: utils/deals.py:545
 msgid "Stripe is holding the money — your deal is now live on the board."
 msgstr "Stripe retiene el dinero — tu oferta ya está publicada en el tablón."
 
-#: utils/deals.py:574
-msgid "Only a group buy can be joined."
-msgstr "Solo se puede unir a una compra grupal."
+#: utils/deals.py:754
+msgid "Only a group buy, event or collection can be joined."
+msgstr "Solo se puede unirse a una compra grupal, un evento o una colecta."
 
-#: utils/deals.py:576
+#: utils/deals.py:758
 msgid "This group buy is no longer open to join."
 msgstr "Esta compra grupal ya no está abierta para unirse."
 
-#: utils/deals.py:578
+#: utils/deals.py:759
+msgid "This event is no longer open to join."
+msgstr "Este evento ya no está abierto para unirse."
+
+#: utils/deals.py:760
+msgid "This collection is no longer open to join."
+msgstr "Esta colecta ya no está abierta para unirse."
+
+#: utils/deals.py:771
 msgid "The organizer doesn't join their own group buy."
 msgstr "El organizador no se une a su propia compra grupal."
 
-#: utils/deals.py:580
+#: utils/deals.py:772
+msgid "The organizer doesn't join their own event."
+msgstr "El organizador no se une a su propio evento."
+
+#: utils/deals.py:773
+msgid "The organizer doesn't join their own collection."
+msgstr "El organizador no se une a su propia colecta."
+
+#: utils/deals.py:777
 msgid "This account cannot join a group buy."
 msgstr "Esta cuenta no puede unirse a una compra grupal."
 
-#: utils/deals.py:600
+#: utils/deals.py:778
+msgid "This account cannot join an event."
+msgstr "Esta cuenta no puede unirse a un evento."
+
+#: utils/deals.py:779
+msgid "This account cannot join a collection."
+msgstr "Esta cuenta no puede unirse a una colecta."
+
+#: utils/deals.py:789
+#, python-format
+msgid "Enter a contribution of at least $%(floor)s."
+msgstr "Ingresa una contribución de al menos %(floor)s $."
+
+#: utils/deals.py:793
+#, python-format
+msgid "A contribution needs to be at least $%(floor)s."
+msgstr "Una contribución debe ser de al menos %(floor)s $."
+
+#: utils/deals.py:797
+msgid "A contribution cannot be more than $100,000."
+msgstr "Una contribución no puede ser de más de $100,000."
+
+#: utils/deals.py:821
 msgid "You already joined this group buy."
 msgstr "Ya te uniste a esta compra grupal."
 
-#: utils/deals.py:606 utils/deals.py:624
+#: utils/deals.py:822
+msgid "You already joined this event."
+msgstr "Ya te uniste a este evento."
+
+#: utils/deals.py:823
+msgid "You already joined this collection."
+msgstr "Ya te uniste a esta colecta."
+
+#: utils/deals.py:831 utils/deals.py:853
 msgid "This group buy is full."
 msgstr "Esta compra grupal está completa."
 
-#: utils/deals.py:627
+#: utils/deals.py:832 utils/deals.py:854
+msgid "This event is full."
+msgstr "Este evento está lleno."
+
+#: utils/deals.py:833 utils/deals.py:855
+msgid "This collection is full."
+msgstr "Esta colecta está llena."
+
+#: utils/deals.py:860
 #, python-format
 msgid "Someone joined your group buy: \"%(title)s\""
 msgstr "Alguien se unió a tu compra grupal: «%(title)s»"
 
-#: utils/deals.py:628
+#: utils/deals.py:862
+#, python-format
+msgid "Someone joined your event: \"%(title)s\""
+msgstr "Alguien se unió a tu evento: «%(title)s»"
+
+#: utils/deals.py:864
+#, python-format
+msgid "Someone joined your collection: \"%(title)s\""
+msgstr "Alguien se unió a tu colecta: «%(title)s»"
+
+#: utils/deals.py:868
 #, python-format
 msgid "%(name)s joined your group buy."
 msgstr "%(name)s se unió a tu compra grupal."
 
-#: utils/deals.py:643
+#: utils/deals.py:870
+#, python-format
+msgid "%(name)s joined your event."
+msgstr "%(name)s se unió a tu evento."
+
+#: utils/deals.py:872
+#, python-format
+msgid "%(name)s joined your collection."
+msgstr "%(name)s se unió a tu colecta."
+
+#: utils/deals.py:892
 msgid "Only a group buy can be left."
 msgstr "Solo se puede salir de una compra grupal."
 
-#: utils/deals.py:645
+#: utils/deals.py:893
+msgid "Only an event can be left."
+msgstr "Solo se puede salir de un evento."
+
+#: utils/deals.py:894
+msgid "Only a collection can be left."
+msgstr "Solo se puede salir de una colecta."
+
+#: utils/deals.py:898
 msgid "This share was not found."
 msgstr "Esta parte no se encontró."
 
-#: utils/deals.py:647
+#: utils/deals.py:899
+msgid "This ticket was not found."
+msgstr "Esta entrada no se encontró."
+
+#: utils/deals.py:900
+msgid "This contribution was not found."
+msgstr "Esta contribución no se encontró."
+
+#: utils/deals.py:904
 msgid "You can only leave your own group buy join."
 msgstr "Solo puedes salir de tu propia participación en la compra grupal."
 
-#: utils/deals.py:651
+#: utils/deals.py:905
+msgid "You can only leave your own event join."
+msgstr "Solo puedes salir de tu propia participación en el evento."
+
+#: utils/deals.py:906
+msgid "You can only leave your own collection join."
+msgstr "Solo puedes salir de tu propia participación en la colecta."
+
+#: utils/deals.py:911
 msgid "A paid share cannot be left — open a dispute if something is wrong."
 msgstr ""
 "No se puede salir de una parte pagada — abre una disputa si algo no está "
 "bien."
 
-#: utils/deals.py:657
+#: utils/deals.py:913
+msgid "A paid ticket cannot be left — open a dispute if something is wrong."
+msgstr ""
+"No se puede salir de una entrada pagada — abre una disputa si algo no "
+"está bien."
+
+#: utils/deals.py:915
+msgid "A paid contribution cannot be left — open a dispute if something is wrong."
+msgstr ""
+"No se puede salir de una contribución pagada — abre una disputa si algo "
+"no está bien."
+
+#: utils/deals.py:927
 #, python-format
 msgid "Someone left your group buy: \"%(title)s\""
 msgstr "Alguien salió de tu compra grupal: «%(title)s»"
 
-#: utils/deals.py:658
+#: utils/deals.py:929
+#, python-format
+msgid "Someone left your event: \"%(title)s\""
+msgstr "Alguien salió de tu evento: «%(title)s»"
+
+#: utils/deals.py:931
+#, python-format
+msgid "Someone left your collection: \"%(title)s\""
+msgstr "Alguien salió de tu colecta: «%(title)s»"
+
+#: utils/deals.py:935
 #, python-format
 msgid "%(name)s left your group buy before paying — their share is open again."
 msgstr ""
 "%(name)s salió de tu compra grupal antes de pagar — su parte está "
 "disponible de nuevo."
 
-#: utils/deals.py:663
+#: utils/deals.py:938
+#, python-format
+msgid "%(name)s left your event before paying — their ticket is open again."
+msgstr ""
+"%(name)s salió de tu evento antes de pagar — su entrada está disponible "
+"de nuevo."
+
+#: utils/deals.py:941
+#, python-format
+msgid ""
+"%(name)s left your collection before paying — their contribution is open "
+"again."
+msgstr ""
+"%(name)s salió de tu colecta antes de pagar — su contribución está "
+"disponible de nuevo."
+
+#: utils/deals.py:949
 msgid "You left the group buy — your unpaid share was cancelled."
 msgstr "Saliste de la compra grupal — tu parte sin pagar fue cancelada."
 
-#: utils/deals.py:682
+#: utils/deals.py:951
+msgid "You left the event — your unpaid ticket was cancelled."
+msgstr "Saliste del evento — tu entrada sin pagar fue cancelada."
+
+#: utils/deals.py:952
+msgid "You left the collection — your unpaid contribution was cancelled."
+msgstr "Saliste de la colecta — tu contribución sin pagar fue cancelada."
+
+#: utils/deals.py:975
 msgid "Only a group buy contribution can be funded this way."
 msgstr "Solo la parte de una compra grupal se puede financiar así."
 
-#: utils/deals.py:777
+#: utils/deals.py:976
+msgid "Only an event contribution can be funded this way."
+msgstr "Solo la contribución de un evento se puede financiar así."
+
+#: utils/deals.py:977
+msgid "Only a collection contribution can be funded this way."
+msgstr "Solo la contribución de una colecta se puede financiar así."
+
+#: utils/deals.py:1102 utils/deals.py:1112
 #, python-format
 msgid "Stripe is holding %(name)s's share — the money is held until delivery."
 msgstr ""
 "Stripe retiene la parte de %(name)s — el dinero queda retenido hasta la "
 "entrega."
 
-#: utils/deals.py:796
+#: utils/deals.py:1105
+#, python-format
+msgid ""
+"Stripe is holding %(name)s's ticket — the money is held until the event "
+"happens."
+msgstr ""
+"Stripe está reteniendo la entrada de %(name)s — el dinero se retiene "
+"hasta que se realice el evento."
+
+#: utils/deals.py:1108
+#, python-format
+msgid ""
+"Stripe is holding %(name)s's contribution — the money is held until the "
+"collection closes."
+msgstr ""
+"Stripe está reteniendo la contribución de %(name)s — el dinero se retiene"
+" hasta que se cierre la colecta."
+
+#: utils/deals.py:1135
 msgid "Only a group buy can be marked delivered."
 msgstr "Solo una compra grupal se puede marcar como entregada."
 
-#: utils/deals.py:798
+#: utils/deals.py:1137
 msgid "Only the organizer can mark a group buy delivered."
 msgstr "Solo el organizador puede marcar una compra grupal como entregada."
 
-#: utils/deals.py:800
+#: utils/deals.py:1139
 msgid "This group buy is not in progress."
 msgstr "Esta compra grupal no está en curso."
 
-#: utils/deals.py:804
+#: utils/deals.py:1143
 msgid "Nobody has paid in yet — there is nothing to deliver."
 msgstr "Nadie ha pagado todavía — no hay nada que entregar."
 
-#: utils/deals.py:811
+#: utils/deals.py:1150
 #, python-format
 msgid "Group buy closed to new payments: \"%(title)s\""
 msgstr "Compra grupal cerrada a nuevos pagos: «%(title)s»"
 
-#: utils/deals.py:813
+#: utils/deals.py:1152
 msgid ""
 "The organizer marked the group buy delivered before your share was paid, "
 "so your unpaid share was cancelled — you were not charged."
@@ -7849,12 +8485,12 @@ msgstr ""
 "El organizador marcó la compra grupal como entregada antes de que pagaras"
 " tu parte, así que tu parte sin pagar fue cancelada — no se te cobró."
 
-#: utils/deals.py:825
+#: utils/deals.py:1164
 #, python-format
 msgid "Group buy delivered: \"%(title)s\""
 msgstr "Compra grupal entregada: «%(title)s»"
 
-#: utils/deals.py:826
+#: utils/deals.py:1165
 #, python-format
 msgid ""
 "%(name)s marked the group buy delivered — the shares release in 48 hours "
@@ -7863,46 +8499,202 @@ msgstr ""
 "%(name)s marcó la compra grupal como entregada — las partes se liberarán "
 "en 48 horas salvo que alguien reclame."
 
-#: utils/deals.py:831
+#: utils/deals.py:1170
 msgid "Marked delivered — the shares release in 48 hours unless someone disputes."
 msgstr ""
 "Marcada como entregada — las partes se liberarán en 48 horas salvo que "
 "alguien reclame."
 
-#: utils/deals.py:912 utils/deals.py:1665
+#: utils/deals.py:1190
+msgid "Only an event can be marked as happened."
+msgstr "Solo un evento se puede marcar como realizado."
+
+#: utils/deals.py:1192
+msgid "Only the organizer can mark an event as happened."
+msgstr "Solo el organizador puede marcar un evento como realizado."
+
+#: utils/deals.py:1194
+msgid "This event is not in progress."
+msgstr "Este evento no está en curso."
+
+#: utils/deals.py:1197
+msgid "This event has no date — it cannot be marked as happened."
+msgstr "Este evento no tiene fecha — no se puede marcar como realizado."
+
+#: utils/deals.py:1200
+msgid ""
+"The event hasn't happened yet — you can mark it as happened after the "
+"event date and time."
+msgstr ""
+"El evento aún no se ha realizado — puedes marcarlo como realizado después"
+" de la fecha y la hora del evento."
+
+#: utils/deals.py:1205
+msgid "Nobody has bought a ticket yet — there is nothing to mark as happened."
+msgstr ""
+"Nadie ha comprado una entrada todavía — no hay nada que marcar como "
+"realizado."
+
+#: utils/deals.py:1212
+#, python-format
+msgid "Event closed to new tickets: \"%(title)s\""
+msgstr "Evento cerrado a nuevas entradas: «%(title)s»"
+
+#: utils/deals.py:1214
+msgid ""
+"The organizer marked the event as happened before your ticket was paid, "
+"so your unpaid ticket was cancelled — you were not charged."
+msgstr ""
+"El organizador marcó el evento como realizado antes de que pagaras tu "
+"entrada, así que tu entrada sin pagar fue cancelada — no se te cobró."
+
+#: utils/deals.py:1226
+#, python-format
+msgid "Event happened: \"%(title)s\""
+msgstr "Evento realizado: «%(title)s»"
+
+#: utils/deals.py:1227
+#, python-format
+msgid ""
+"%(name)s marked the event as happened — the tickets release in 48 hours "
+"unless someone disputes."
+msgstr ""
+"%(name)s marcó el evento como realizado — las entradas se liberan en 48 "
+"horas salvo que alguien dispute."
+
+#: utils/deals.py:1232
+msgid ""
+"Marked as happened — the tickets release in 48 hours unless someone "
+"disputes."
+msgstr ""
+"Marcado como realizado — las entradas se liberan en 48 horas salvo que "
+"alguien dispute."
+
+#: utils/deals.py:1251
+#, python-format
+msgid "Collection closed to new contributions: \"%(title)s\""
+msgstr "Colecta cerrada a nuevas contribuciones: «%(title)s»"
+
+#: utils/deals.py:1253
+msgid ""
+"The collection closed before your contribution was paid, so your unpaid "
+"contribution was cancelled — you were not charged."
+msgstr ""
+"La colecta se cerró antes de que pagaras tu contribución, así que tu "
+"contribución sin pagar fue cancelada — no se te cobró."
+
+#: utils/deals.py:1266 utils/deals.py:1279
+#, python-format
+msgid "Collection closed: \"%(title)s\""
+msgstr "Colecta cerrada: «%(title)s»"
+
+#: utils/deals.py:1267
+msgid "The collection closed with no contributions — nothing was collected."
+msgstr "La colecta se cerró sin contribuciones — no se recaudó nada."
+
+#: utils/deals.py:1280
+msgid ""
+"The collection closed — the contributions release in 48 hours unless "
+"someone disputes."
+msgstr ""
+"La colecta se cerró — las contribuciones se liberan en 48 horas salvo que"
+" alguien dispute."
+
+#: utils/deals.py:1296
+msgid "Only a collection can be closed."
+msgstr "Solo una colecta se puede cerrar."
+
+#: utils/deals.py:1298
+msgid "Only the organizer can close a collection."
+msgstr "Solo el organizador puede cerrar una colecta."
+
+#: utils/deals.py:1300
+msgid "This collection is not open."
+msgstr "Esta colecta no está abierta."
+
+#: utils/deals.py:1304
+msgid "Nobody has contributed yet — there is nothing to close."
+msgstr "Nadie ha contribuido todavía — no hay nada que cerrar."
+
+#: utils/deals.py:1306
+msgid ""
+"Collection closed — the contributions release in 48 hours unless someone "
+"disputes."
+msgstr ""
+"Colecta cerrada — las contribuciones se liberan en 48 horas salvo que "
+"alguien dispute."
+
+#: utils/deals.py:1388 utils/deals.py:2422 utils/deals.py:3248
 msgid "This deal can no longer be paid out."
 msgstr "Esta oferta ya no se puede pagar."
 
-#: utils/deals.py:919
+#: utils/deals.py:1398 utils/deals.py:1405
 msgid "This group buy has not been marked delivered yet."
 msgstr "Esta compra grupal aún no se ha marcado como entregada."
 
-#: utils/deals.py:925 utils/deals.py:991 utils/deals.py:1072
-#: utils/deals.py:1816
+#: utils/deals.py:1400
+msgid "This event has not been marked as happened yet."
+msgstr "Este evento aún no se ha marcado como realizado."
+
+#: utils/deals.py:1401
+msgid "This collection has not closed yet."
+msgstr "Esta colecta aún no se ha cerrado."
+
+#: utils/deals.py:1418
+msgid "No shares could be paid — the deal was refunded."
+msgstr "No se pudo pagar ninguna parte — la oferta fue reembolsada."
+
+#: utils/deals.py:1420
+msgid "No tickets could be paid — the deal was refunded."
+msgstr "No se pudo pagar ninguna entrada — la oferta fue reembolsada."
+
+#: utils/deals.py:1422
+msgid "No contributions could be paid — the deal was refunded."
+msgstr "No se pudo pagar ninguna contribución — la oferta fue reembolsada."
+
+#: utils/deals.py:1424 utils/deals.py:1513 utils/deals.py:1621
+#: utils/deals.py:2627 utils/deals.py:3402
 msgid "Payout completed."
 msgstr "Pago completado."
 
-#: utils/deals.py:945
+#: utils/deals.py:1444
 msgid "A payout is still waiting — the release did not complete."
 msgstr "Un pago sigue pendiente — la liberación no se completó."
 
-#: utils/deals.py:947
+#: utils/deals.py:1448
 msgid "No held shares to release."
 msgstr "No hay partes retenidas para liberar."
 
-#: utils/deals.py:957
+#: utils/deals.py:1449
+msgid "No held tickets to release."
+msgstr "No hay entradas retenidas para liberar."
+
+#: utils/deals.py:1450
+msgid "No held contributions to release."
+msgstr "No hay contribuciones retenidas para liberar."
+
+#: utils/deals.py:1461
 msgid "Every held share is frozen by an open dispute."
 msgstr "Cada parte retenida está congelada por una disputa abierta."
 
-#: utils/deals.py:963 utils/deals.py:1741 utils/paid_spaces.py:246
+#: utils/deals.py:1462
+msgid "Every held ticket is frozen by an open dispute."
+msgstr "Cada entrada retenida está congelada por una disputa abierta."
+
+#: utils/deals.py:1463
+msgid "Every held contribution is frozen by an open dispute."
+msgstr "Cada contribución retenida está congelada por una disputa abierta."
+
+#: utils/deals.py:1470 utils/deals.py:2486 utils/deals.py:3327
+#: utils/paid_spaces.py:246
 msgid "Payments are currently disabled."
 msgstr "Los pagos están desactivados actualmente."
 
-#: utils/deals.py:976
+#: utils/deals.py:1483 utils/deals.py:1495
 msgid "Your group buy payout is waiting on payout setup"
 msgstr "Tu pago de compra grupal espera la configuración de pagos"
 
-#: utils/deals.py:977
+#: utils/deals.py:1484 utils/deals.py:1496
 msgid ""
 "Your group buy was delivered, but your payout is on hold until you finish"
 " setting up Stripe payouts."
@@ -7910,20 +8702,39 @@ msgstr ""
 "Tu compra grupal fue entregada, pero tu pago está en espera hasta que "
 "termines de configurar los pagos de Stripe."
 
-#: utils/deals.py:981
+#: utils/deals.py:1487
+msgid "Your event payout is waiting on payout setup"
+msgstr "Tu pago del evento está esperando la configuración de pagos"
+
+#: utils/deals.py:1488
+msgid ""
+"Your event happened, but your payout is on hold until you finish setting "
+"up Stripe payouts."
+msgstr ""
+"Tu evento se realizó, pero tu pago está en espera hasta que termines de "
+"configurar los pagos de Stripe."
+
+#: utils/deals.py:1491
+msgid "Your collection payout is waiting on payout setup"
+msgstr "Tu pago de la colecta está esperando la configuración de pagos"
+
+#: utils/deals.py:1492
+msgid ""
+"Your collection closed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
+msgstr ""
+"Tu colecta se cerró, pero tu pago está en espera hasta que termines de "
+"configurar los pagos de Stripe."
+
+#: utils/deals.py:1503
 msgid "The organizer has not completed payout setup yet."
 msgstr "El organizador aún no completó la configuración de pagos."
 
-#: utils/deals.py:992 utils/deals.py:1707
+#: utils/deals.py:1514 utils/deals.py:2483 utils/deals.py:3293
 msgid "Payout already in progress."
 msgstr "Pago ya en curso."
 
-#: utils/deals.py:1024
-#, python-format
-msgid "Your group buy share was cancelled: \"%(title)s\""
-msgstr "Tu parte de la compra grupal fue cancelada: «%(title)s»"
-
-#: utils/deals.py:1026
+#: utils/deals.py:1551 utils/deals.py:1564
 msgid ""
 "The payment hold expired before the delivery was released, so your share "
 "was cancelled and you were not charged."
@@ -7931,29 +8742,95 @@ msgstr ""
 "La retención del pago venció antes de que se liberara la entrega, así que"
 " tu parte fue cancelada y no se te cobró."
 
-#: utils/deals.py:1066 utils/deals.py:1810 utils/paid_spaces.py:278
+#: utils/deals.py:1555
+msgid ""
+"The payment hold expired before the event was released, so your ticket "
+"was cancelled and you were not charged."
+msgstr ""
+"La retención del pago venció antes de que se liberara el evento, así que "
+"tu entrada fue cancelada y no se te cobró."
+
+#: utils/deals.py:1559
+msgid ""
+"The payment hold expired before the collection was released, so your "
+"contribution was cancelled and you were not charged."
+msgstr ""
+"La retención del pago venció antes de que se liberara la colecta, así que"
+" tu contribución fue cancelada y no se te cobró."
+
+#: utils/deals.py:1571
+#, python-format
+msgid "Your group buy share was cancelled: \"%(title)s\""
+msgstr "Tu parte de la compra grupal fue cancelada: «%(title)s»"
+
+#: utils/deals.py:1573
+#, python-format
+msgid "Your event ticket was cancelled: \"%(title)s\""
+msgstr "Tu entrada del evento fue cancelada: «%(title)s»"
+
+#: utils/deals.py:1575
+#, python-format
+msgid "Your collection contribution was cancelled: \"%(title)s\""
+msgstr "Tu contribución a la colecta fue cancelada: «%(title)s»"
+
+#: utils/deals.py:1615 utils/deals.py:2609 utils/deals.py:3396
+#: utils/paid_spaces.py:278
 #, python-format
 msgid "Transfer failed: %(error)s"
 msgstr "La transferencia falló: %(error)s"
 
-#: utils/deals.py:1082
+#: utils/deals.py:1633
 #, python-format
 msgid "Your group buy share was released: \"%(title)s\""
 msgstr "Tu parte de la compra grupal fue liberada: «%(title)s»"
 
-#: utils/deals.py:1084
+#: utils/deals.py:1635
+#, python-format
+msgid "Your event ticket was released: \"%(title)s\""
+msgstr "Tu entrada del evento fue liberada: «%(title)s»"
+
+#: utils/deals.py:1637
+#, python-format
+msgid "Your collection contribution was released: \"%(title)s\""
+msgstr "Tu contribución a la colecta fue liberada: «%(title)s»"
+
+#: utils/deals.py:1641
 msgid "Your share was released to the organizer."
 msgstr "Tu parte fue liberada al organizador."
 
-#: utils/deals.py:1088 utils/deals.py:1822
+#: utils/deals.py:1642
+msgid "Your ticket was released to the organizer."
+msgstr "Tu entrada fue liberada al organizador."
+
+#: utils/deals.py:1643
+msgid "Your contribution was released to the organizer."
+msgstr "Tu contribución fue liberada al organizador."
+
+#: utils/deals.py:1647 utils/deals.py:2647 utils/deals.py:3408
 msgid "Payout in progress."
 msgstr "Pago en curso."
 
-#: utils/deals.py:1100 utils/deals.py:1156
+#: utils/deals.py:1670
+msgid ""
+"Could not verify whether a payout is in progress — nothing was refunded. "
+"Try again."
+msgstr ""
+"No se pudo verificar si hay un pago en curso — no se reembolsó nada. "
+"Inténtalo de nuevo."
+
+#: utils/deals.py:1690 utils/deals.py:1693 utils/deals.py:1778
 msgid "This share is not held."
 msgstr "Esta parte no está retenida."
 
-#: utils/deals.py:1110 utils/deals.py:2011
+#: utils/deals.py:1694 utils/deals.py:1779
+msgid "This ticket is not held."
+msgstr "Esta entrada no está retenida."
+
+#: utils/deals.py:1695 utils/deals.py:1780
+msgid "This contribution is not held."
+msgstr "Esta contribución no está retenida."
+
+#: utils/deals.py:1705 utils/deals.py:1955 utils/deals.py:3806
 msgid ""
 "Could not reach Stripe to check the payment — nothing was refunded. Try "
 "again."
@@ -7961,99 +8838,450 @@ msgstr ""
 "No se pudo contactar a Stripe para verificar el pago — no se reembolsó "
 "nada. Inténtalo de nuevo."
 
-#: utils/deals.py:1118 utils/deals.py:1975 utils/deals.py:2022
+#: utils/deals.py:1717 utils/deals.py:1725
+msgid ""
+"A payout for this share is already in progress — it cannot be refunded "
+"right now."
+msgstr ""
+"Ya hay un pago en curso para esta parte — no se puede reembolsar por "
+"ahora."
+
+#: utils/deals.py:1719
+msgid ""
+"A payout for this ticket is already in progress — it cannot be refunded "
+"right now."
+msgstr ""
+"Ya hay un pago en curso para esta entrada — no se puede reembolsar por "
+"ahora."
+
+#: utils/deals.py:1721
+msgid ""
+"A payout for this contribution is already in progress — it cannot be "
+"refunded right now."
+msgstr ""
+"Ya hay un pago en curso para esta contribución — no se puede reembolsar "
+"por ahora."
+
+#: utils/deals.py:1736 utils/deals.py:1975 utils/deals.py:3685
+#: utils/deals.py:3829
 #, python-format
 msgid "Refund failed: %(error)s"
 msgstr "Falló el reembolso: %(error)s"
 
-#: utils/deals.py:1122 utils/deals.py:1980 utils/deals.py:2026
+#: utils/deals.py:1740 utils/deals.py:1983 utils/deals.py:3690
+#: utils/deals.py:3833
 #, python-format
 msgid "Could not release the hold: %(error)s"
 msgstr "No se pudo liberar la retención: %(error)s"
 
-#: utils/deals.py:1162
+#: utils/deals.py:1788
 #, python-format
 msgid "Your group buy share was refunded: \"%(title)s\""
 msgstr "Tu parte de la compra grupal fue reembolsada: «%(title)s»"
 
-#: utils/deals.py:1164
+#: utils/deals.py:1790
+#, python-format
+msgid "Your event ticket was refunded: \"%(title)s\""
+msgstr "Tu entrada del evento fue reembolsada: «%(title)s»"
+
+#: utils/deals.py:1792
+#, python-format
+msgid "Your collection contribution was refunded: \"%(title)s\""
+msgstr "Tu contribución a la colecta fue reembolsada: «%(title)s»"
+
+#: utils/deals.py:1796
 msgid "Your share was refunded in full."
 msgstr "Tu parte fue reembolsada en su totalidad."
 
-#: utils/deals.py:1170
+#: utils/deals.py:1797
+msgid "Your ticket was refunded in full."
+msgstr "Tu entrada fue reembolsada en su totalidad."
+
+#: utils/deals.py:1798
+msgid "Your contribution was refunded in full."
+msgstr "Tu contribución fue reembolsada en su totalidad."
+
+#: utils/deals.py:1806
 #, python-format
 msgid "A group buy share was refunded: \"%(title)s\""
 msgstr "Se reembolsó una parte de la compra grupal: «%(title)s»"
 
-#: utils/deals.py:1172
+#: utils/deals.py:1808
+#, python-format
+msgid "An event ticket was refunded: \"%(title)s\""
+msgstr "Se reembolsó una entrada del evento: «%(title)s»"
+
+#: utils/deals.py:1810
+#, python-format
+msgid "A collection contribution was refunded: \"%(title)s\""
+msgstr "Se reembolsó una contribución a la colecta: «%(title)s»"
+
+#: utils/deals.py:1814
 msgid "One participant's share was refunded."
 msgstr "Se reembolsó la parte de un participante."
 
-#: utils/deals.py:1177
+#: utils/deals.py:1815
+msgid "One attendee's ticket was refunded."
+msgstr "Se reembolsó la entrada de un asistente."
+
+#: utils/deals.py:1816
+msgid "One contributor's contribution was refunded."
+msgstr "Se reembolsó la contribución de un contribuidor."
+
+#: utils/deals.py:1822 utils/deals.py:1826
 msgid "Share refunded."
 msgstr "Parte reembolsada."
 
-#: utils/deals.py:1235
+#: utils/deals.py:1823
+msgid "Ticket refunded."
+msgstr "Entrada reembolsada."
+
+#: utils/deals.py:1824
+msgid "Contribution refunded."
+msgstr "Contribución reembolsada."
+
+#: utils/deals.py:1861
+#, python-format
+msgid "A milestone job has at most %(count)s steps."
+msgstr "Un trabajo por hitos tiene como máximo %(count)s pasos."
+
+#: utils/deals.py:1866
+#, python-format
+msgid "Each milestone step needs at least $%(floor)s."
+msgstr "Cada paso debe ser de al menos %(floor)s $."
+
+#: utils/deals.py:1875
+msgid "Each milestone step needs a title."
+msgstr "Cada paso necesita un título."
+
+#: utils/deals.py:1968
+msgid ""
+"A payout for this step is already in progress — it cannot be refunded "
+"right now."
+msgstr "Ya hay un pago en curso para este paso — no se puede reembolsar por ahora."
+
+#: utils/deals.py:2006
+#, python-format
+msgid "Fund step %(number)s: \"%(title)s\""
+msgstr "Financiar el paso %(number)s: «%(title)s»"
+
+#: utils/deals.py:2008
+#, python-format
+msgid ""
+"Step %(number)s (\"%(step)s\", %(amount)s) is ready — fund it to let the "
+"provider start work. Only this step is charged now; later steps are "
+"funded when their turn comes."
+msgstr ""
+"El paso %(number)s («%(step)s», %(amount)s) está listo — fináncialo para "
+"que el proveedor pueda empezar. Solo este paso se cobra ahora; los pasos "
+"siguientes se financiarán cuando les toque."
+
+#: utils/deals.py:2032
+#, python-format
+msgid "Fund step %(number)s again: \"%(title)s\""
+msgstr "Financiar el paso %(number)s de nuevo: «%(title)s»"
+
+#: utils/deals.py:2034
+#, python-format
+msgid ""
+"The hold for step %(number)s (\"%(step)s\") could no longer be used, so "
+"it was released — fund the step again to let the provider continue. You "
+"were not charged for the expired hold."
+msgstr ""
+"La retención del paso %(number)s («%(step)s») ya no se podía usar, así "
+"que se liberó — financia el paso de nuevo para que el proveedor pueda "
+"continuar. No se te cobró por la retención vencida."
+
+#: utils/deals.py:2044
+#, python-format
+msgid "Step %(number)s needs funding again: \"%(title)s\""
+msgstr "El paso %(number)s necesita financiación de nuevo: «%(title)s»"
+
+#: utils/deals.py:2046
+#, python-format
+msgid ""
+"The hold for step %(number)s (\"%(step)s\") expired before it could be "
+"released — the poster has been asked to fund it again, and you can "
+"continue once it is funded."
+msgstr ""
+"La retención del paso %(number)s («%(step)s») venció antes de poder "
+"liberarse — se le pidió al autor que la financiara de nuevo, y podrás "
+"continuar una vez que esté financiada."
+
+#: utils/deals.py:2121
+msgid "Only a milestone step can be funded this way."
+msgstr "Solo un paso de un trabajo por hitos se puede financiar así."
+
+#: utils/deals.py:2124 utils/deals.py:2295 utils/deals.py:2783
+msgid "This deal is not in progress."
+msgstr "Esta oferta no está en curso."
+
+#: utils/deals.py:2126 utils/deals.py:2299 utils/deals.py:2352
+#: utils/deals.py:2424
+msgid "This step was not found."
+msgstr "Este paso no fue encontrado."
+
+#: utils/deals.py:2130 utils/deals.py:2303 utils/deals.py:2367
+#: utils/deals.py:2436
+msgid "Finish the current step first — steps pay out in order."
+msgstr "Termina primero el paso actual — los pasos se pagan en orden."
+
+#: utils/deals.py:2133
+msgid "This step is already funded."
+msgstr "Este paso ya está financiado."
+
+#: utils/deals.py:2264
+#, python-format
+msgid "Step funded: \"%(title)s\" — %(step)s"
+msgstr "Paso financiado: «%(title)s» — %(step)s"
+
+#: utils/deals.py:2266
+#, python-format
+msgid ""
+"The poster funded step \"%(step)s\" (%(amount)s) — you can start work on "
+"it."
+msgstr ""
+"El autor financió el paso «%(step)s» (%(amount)s) — puedes empezar a "
+"trabajar en él."
+
+#: utils/deals.py:2293
+msgid "Only a milestone job has steps to mark done."
+msgstr "Solo un trabajo por hitos tiene pasos para marcar como terminados."
+
+#: utils/deals.py:2297
+msgid "Only the provider can mark a step done."
+msgstr "Solo el proveedor puede marcar un paso como terminado."
+
+#: utils/deals.py:2306 utils/deals.py:2314
+msgid "This step needs funding first — the poster has not secured it yet."
+msgstr "Este paso necesita financiación primero — el autor aún no lo ha asegurado."
+
+#: utils/deals.py:2309
+msgid "This step is already marked done."
+msgstr "Este paso ya está marcado como terminado."
+
+#: utils/deals.py:2328 utils/deals.py:2564 utils/deals.py:2580
+msgid ""
+"The hold for this step expired — the poster has been asked to fund it "
+"again."
+msgstr ""
+"La retención de este paso venció — se le pidió al autor que la financiara"
+" de nuevo."
+
+#: utils/deals.py:2334
+#, python-format
+msgid "Step done: \"%(title)s\" — %(step)s"
+msgstr "Paso terminado: «%(title)s» — %(step)s"
+
+#: utils/deals.py:2336
+#, python-format
+msgid ""
+"%(name)s marked the step \"%(step)s\" done — please confirm it within 3 "
+"days."
+msgstr ""
+"%(name)s marcó el paso «%(step)s» como terminado — confírmalo dentro de 3"
+" días."
+
+#: utils/deals.py:2341
+msgid "Step marked done — waiting for the poster to confirm it."
+msgstr ""
+"Paso marcado como terminado — esperando que el autor de la oferta lo "
+"confirme."
+
+#: utils/deals.py:2350
+msgid "Only a milestone job has steps to confirm."
+msgstr "Solo un trabajo por hitos tiene pasos para confirmar."
+
+#: utils/deals.py:2354 utils/deals.py:2426
+msgid "This step is not waiting for confirmation."
+msgstr "Este paso no está esperando confirmación."
+
+#: utils/deals.py:2356
+msgid "Only the poster can confirm a step."
+msgstr "Solo el autor de la oferta puede confirmar un paso."
+
+#: utils/deals.py:2372 utils/deals.py:2385
+#, python-format
+msgid "Step confirmed: \"%(title)s\" — %(step)s"
+msgstr "Paso confirmado: «%(title)s» — %(step)s"
+
+#: utils/deals.py:2374
+msgid "The poster confirmed the step — its share is being released."
+msgstr "El autor de la oferta confirmó el paso — su parte se está liberando."
+
+#: utils/deals.py:2387
+msgid ""
+"The poster confirmed the step — the payout is waiting on payout setup and"
+" will go out once that is done."
+msgstr ""
+"El autor de la oferta confirmó el paso — el pago está esperando la "
+"configuración de cobros y se enviará cuando esté lista."
+
+#: utils/deals.py:2420
+msgid "Only a milestone job releases step by step."
+msgstr "Solo un trabajo por hitos libera paso a paso."
+
+#: utils/deals.py:2461 utils/deals.py:3264 utils/deals.py:3276
+msgid ""
+"This deal has an open dispute — the payout is on hold until the dispute "
+"is resolved."
+msgstr ""
+"Esta oferta tiene una disputa abierta — el pago está en espera hasta que "
+"se resuelva la disputa."
+
+#: utils/deals.py:2466
+msgid "This step has nothing to pay out."
+msgstr "Este paso no tiene nada que pagar."
+
+#: utils/deals.py:2482 utils/deals.py:3292
+msgid "Payout already completed."
+msgstr "Pago ya completado."
+
+#: utils/deals.py:2497
+msgid "Your milestone payout is waiting on payout setup"
+msgstr "El pago de tu trabajo por hitos está esperando la configuración de cobros"
+
+#: utils/deals.py:2498
+msgid ""
+"A step was confirmed, but your payout is on hold until you finish setting"
+" up Stripe payouts."
+msgstr ""
+"Se confirmó un paso, pero tu pago está en espera hasta que termines de "
+"configurar los cobros de Stripe."
+
+#: utils/deals.py:2502
+msgid "The provider has not completed payout setup yet."
+msgstr "El proveedor aún no completó la configuración de cobros."
+
+#: utils/deals.py:2506
+msgid "No payment was secured for this step."
+msgstr "No se aseguró ningún pago para este paso."
+
+#: utils/deals.py:2520
+msgid ""
+"Could not reach Stripe to check the payment — nothing was released. Try "
+"again."
+msgstr ""
+"No se pudo contactar a Stripe para verificar el pago — no se liberó nada."
+" Inténtalo de nuevo."
+
+#: utils/deals.py:2552
+msgid ""
+"This step's payment was already captured — the payout cannot be released "
+"automatically. Please contact support."
+msgstr ""
+"El pago de este paso ya fue capturado — el pago no se puede liberar "
+"automáticamente. Por favor, contacta con soporte."
+
+#: utils/deals.py:2583 utils/deals.py:3358
+#, python-format
+msgid "Payment capture failed: %(error)s"
+msgstr "Falló la captura del pago: %(error)s"
+
+#: utils/deals.py:2630 utils/deals.py:2640
+#, python-format
+msgid "Step released: \"%(title)s\" — %(step)s"
+msgstr "Paso liberado: «%(title)s» — %(step)s"
+
+#: utils/deals.py:2632
+#, python-format
+msgid "The step \"%(step)s\" was released to you: %(amount)s."
+msgstr "El paso «%(step)s» te fue liberado: %(amount)s."
+
+#: utils/deals.py:2642
+#, python-format
+msgid "The step \"%(step)s\" was released to the provider."
+msgstr "El paso «%(step)s» fue liberado al proveedor."
+
+#: utils/deals.py:2705
 msgid "To buy this item, use the Buy button — paying secures it."
 msgstr "Para comprar este artículo, usa el botón Comprar: el pago lo reserva."
 
-#: utils/deals.py:1237
+#: utils/deals.py:2707
 msgid "To join this group buy, use the Join button — paying secures your share."
 msgstr ""
 "Para unirte a esta compra grupal, usa el botón Unirse — el pago asegura "
 "tu parte."
 
-#: utils/deals.py:1239
+#: utils/deals.py:2709
+msgid "To join this event, use the Join button — paying secures your ticket."
+msgstr "Para unirte a este evento, usa el botón Unirse — pagar asegura tu entrada."
+
+#: utils/deals.py:2711
+msgid ""
+"To contribute to this collection, use the Contribute button — paying "
+"secures your contribution."
+msgstr ""
+"Para contribuir a esta colecta, usa el botón Contribuir — pagar asegura "
+"tu contribución."
+
+#: utils/deals.py:2713
 msgid "This deal is not open to take."
 msgstr "Esta oferta ya no está abierta."
 
-#: utils/deals.py:1241
+#: utils/deals.py:2715
 msgid "You cannot take your own deal."
 msgstr "No puedes aceptar tu propia oferta."
 
-#: utils/deals.py:1255
+#: utils/deals.py:2719
+msgid "This account cannot take a deal."
+msgstr "Esta cuenta no puede aceptar una oferta."
+
+#: utils/deals.py:2733
 msgid "This deal already has someone on it."
 msgstr "Esta oferta ya tiene a alguien."
 
-#: utils/deals.py:1266
+#: utils/deals.py:2750
 #, python-format
 msgid "Deal taken: \"%(title)s\""
 msgstr "Oferta aceptada: «%(title)s»"
 
-#: utils/deals.py:1267
+#: utils/deals.py:2751
 #, python-format
 msgid "%(name)s took your deal."
 msgstr "%(name)s aceptó tu oferta."
 
-#: utils/deals.py:1270
+#: utils/deals.py:2754
 msgid "Deal taken."
 msgstr "Oferta aceptada."
 
-#: utils/deals.py:1299
-msgid "This deal is not in progress."
-msgstr "Esta oferta no está en curso."
-
-#: utils/deals.py:1301
+#: utils/deals.py:2785
 msgid "Only the two sides of this deal can mark it done."
 msgstr "Solo las dos partes de esta oferta pueden marcarla como terminada."
 
-#: utils/deals.py:1307
+#: utils/deals.py:2791
 msgid "Mark a group buy delivered from its page instead."
 msgstr "Marca una compra grupal como entregada desde su página."
 
-#: utils/deals.py:1309
+#: utils/deals.py:2796
+msgid "Mark an event as happened from its page instead."
+msgstr "Marca un evento como realizado desde su página."
+
+#: utils/deals.py:2801
+msgid "Close a collection from its page instead."
+msgstr "Cierra una colecta desde su página."
+
+#: utils/deals.py:2808
+msgid ""
+"Mark a milestone step done from its page instead — milestone jobs release"
+" one step at a time."
+msgstr ""
+"Marca un paso como terminado desde su página — los trabajos por hitos "
+"liberan un paso a la vez."
+
+#: utils/deals.py:2811
 msgid "Only the seller can mark a sale handed over."
 msgstr "Solo el vendedor puede marcar una venta como entregada."
 
-#: utils/deals.py:1311
+#: utils/deals.py:2813
 msgid "A buyer no-show can only be marked on a deposit."
 msgstr "La ausencia del comprador solo se puede marcar en un depósito."
 
-#: utils/deals.py:1318
+#: utils/deals.py:2820
 msgid "Only the provider can mark a deposit done."
 msgstr "Solo el proveedor puede marcar una reserva como completada."
 
-#: utils/deals.py:1323
+#: utils/deals.py:2825
 msgid ""
 "The booking hasn't happened yet — you can mark it done after the booking "
 "date and time."
@@ -8061,12 +9289,12 @@ msgstr ""
 "La reserva aún no ha tenido lugar — podrás marcar la reserva como "
 "completada después de la fecha y la hora de la reserva."
 
-#: utils/deals.py:1336
+#: utils/deals.py:2838
 #, python-format
 msgid "Buyer no-show: \"%(title)s\""
 msgstr "Comprador ausente: «%(title)s»"
 
-#: utils/deals.py:1337
+#: utils/deals.py:2839
 #, python-format
 msgid ""
 "%(name)s marked the buyer as a no-show — the deposit releases in 48 hours"
@@ -8075,7 +9303,7 @@ msgstr ""
 "%(name)s marcó al comprador como ausente: el depósito se entrega en 48 "
 "horas, a menos que el comprador abra una disputa."
 
-#: utils/deals.py:1342
+#: utils/deals.py:2844
 msgid ""
 "Marked buyer no-show — the deposit releases to the provider in 48 hours "
 "unless the buyer disputes it."
@@ -8083,25 +9311,33 @@ msgstr ""
 "Ausencia del comprador marcada: el depósito se entrega al proveedor en 48"
 " horas, a menos que el comprador abra una disputa."
 
-#: utils/deals.py:1346
+#: utils/deals.py:2848
 #, python-format
 msgid "Deal marked done: \"%(title)s\""
 msgstr "Oferta marcada como terminada: «%(title)s»"
 
-#: utils/deals.py:1347
+#: utils/deals.py:2849
 #, python-format
 msgid "%(name)s marked the deal done — please confirm it."
 msgstr "%(name)s marcó la oferta como terminada — confírmala."
 
-#: utils/deals.py:1352
+#: utils/deals.py:2854
 msgid "Handed over — waiting for the buyer to confirm receipt."
 msgstr "Entregado: esperando que el comprador confirme la recepción."
 
-#: utils/deals.py:1353
+#: utils/deals.py:2855
 msgid "Marked done — waiting for both sides to confirm."
 msgstr "Marcada como terminada — esperando la confirmación de ambas partes."
 
-#: utils/deals.py:1364
+#: utils/deals.py:2868
+msgid ""
+"Milestone jobs confirm one step at a time — confirm the step from its "
+"page."
+msgstr ""
+"Los trabajos por hitos confirman un paso a la vez — confirma el paso "
+"desde su página."
+
+#: utils/deals.py:2872
 msgid ""
 "Group buys release automatically 48 hours after delivery — there is "
 "nothing to confirm."
@@ -8109,24 +9345,40 @@ msgstr ""
 "Las compras grupales se liberan automáticamente 48 horas después de la "
 "entrega — no hay nada que confirmar."
 
-#: utils/deals.py:1367
+#: utils/deals.py:2876
+msgid ""
+"Events release automatically 48 hours after the event — there is nothing "
+"to confirm."
+msgstr ""
+"Los eventos se liberan automáticamente 48 horas después del evento — no "
+"hay nada que confirmar."
+
+#: utils/deals.py:2880
+msgid ""
+"Collections release automatically 48 hours after closing — there is "
+"nothing to confirm."
+msgstr ""
+"Las colectas se liberan automáticamente 48 horas después de cerrarse — no"
+" hay nada que confirmar."
+
+#: utils/deals.py:2883
 msgid "This deal is not waiting for confirmation."
 msgstr "Esta oferta no está esperando confirmación."
 
-#: utils/deals.py:1373
+#: utils/deals.py:2889
 msgid "Only the two sides of this deal can confirm it."
 msgstr "Solo las dos partes de esta oferta pueden confirmarla."
 
-#: utils/deals.py:1379 utils/deals.py:1390
+#: utils/deals.py:2895 utils/deals.py:2906
 #, python-format
 msgid "Deal confirmed: \"%(title)s\""
 msgstr "Oferta confirmada: «%(title)s»"
 
-#: utils/deals.py:1380
+#: utils/deals.py:2896
 msgid "Both sides confirmed — the payment is being released."
 msgstr "Ambas partes confirmaron — el pago se está liberando."
 
-#: utils/deals.py:1391
+#: utils/deals.py:2907
 msgid ""
 "Both sides confirmed — the payout is waiting on payout setup and will go "
 "out once that is done."
@@ -8134,63 +9386,77 @@ msgstr ""
 "Ambas partes confirmaron — el pago está esperando la configuración de "
 "cobros y se enviará cuando esté lista."
 
-#: utils/deals.py:1398
+#: utils/deals.py:2914
 #, python-format
 msgid "Deal confirmed by one side: \"%(title)s\""
 msgstr "Oferta confirmada por una parte: «%(title)s»"
 
-#: utils/deals.py:1399
+#: utils/deals.py:2915
 #, python-format
 msgid "%(name)s confirmed the deal — waiting for the other side."
 msgstr "%(name)s confirmó la oferta — esperando a la otra parte."
 
-#: utils/deals.py:1403
+#: utils/deals.py:2919
 msgid "Confirmed — waiting for the other side."
 msgstr "Confirmado — esperando a la otra parte."
 
-#: utils/deals.py:1503
-#, python-format
-msgid "Group buy paid out: \"%(title)s\""
-msgstr "Compra grupal pagada: «%(title)s»"
-
-#: utils/deals.py:1504
-msgid "The held shares were released to the organizer."
-msgstr "Las partes retenidas se liberaron al organizador."
-
-#: utils/deals.py:1517
+#: utils/deals.py:3009 utils/deals.py:3093
 #, python-format
 msgid "Deal paid out: \"%(title)s\""
 msgstr "Oferta pagada: «%(title)s»"
 
-#: utils/deals.py:1518
+#: utils/deals.py:3010 utils/deals.py:3094
 msgid "The held payment was released."
 msgstr "El pago retenido fue liberado."
 
-#: utils/deals.py:1657
+#: utils/deals.py:3067 utils/deals.py:3077
+#, python-format
+msgid "Group buy paid out: \"%(title)s\""
+msgstr "Compra grupal pagada: «%(title)s»"
+
+#: utils/deals.py:3068 utils/deals.py:3078
+msgid "The held shares were released to the organizer."
+msgstr "Las partes retenidas se liberaron al organizador."
+
+#: utils/deals.py:3070
+#, python-format
+msgid "Event paid out: \"%(title)s\""
+msgstr "Evento pagado: «%(title)s»"
+
+#: utils/deals.py:3071
+msgid "The held tickets were released to the organizer."
+msgstr "Las entradas retenidas se liberaron al organizador."
+
+#: utils/deals.py:3073
+#, python-format
+msgid "Collection paid out: \"%(title)s\""
+msgstr "Colecta pagada: «%(title)s»"
+
+#: utils/deals.py:3074
+msgid "The held contributions were released to the organizer."
+msgstr "Las contribuciones retenidas se liberaron al organizador."
+
+#: utils/deals.py:3237
+msgid ""
+"Milestone jobs release one step at a time — confirm the step from its "
+"page."
+msgstr ""
+"Los trabajos por hitos liberan un paso a la vez — confirma el paso desde "
+"su página."
+
+#: utils/deals.py:3240
 msgid "Deal is not confirmed by both sides yet."
 msgstr "La oferta aún no está confirmada por ambas partes."
 
-#: utils/deals.py:1678 utils/deals.py:1690
-msgid ""
-"This deal has an open dispute — the payout is on hold until the dispute "
-"is resolved."
-msgstr ""
-"Esta oferta tiene una disputa abierta — el pago está en espera hasta que "
-"se resuelva la disputa."
-
-#: utils/deals.py:1698
+#: utils/deals.py:3284
 msgid "Free deal — nothing to pay out."
 msgstr "Oferta gratuita — no hay nada que pagar."
 
-#: utils/deals.py:1706
-msgid "Payout already completed."
-msgstr "Pago ya completado."
-
-#: utils/deals.py:1726
+#: utils/deals.py:3312
 msgid "Your deal payout is waiting on payout setup"
 msgstr "El pago de tu oferta está esperando la configuración de cobros"
 
-#: utils/deals.py:1727
+#: utils/deals.py:3313
 msgid ""
 "Your deal was confirmed, but your payout is on hold until you finish "
 "setting up Stripe payouts."
@@ -8198,41 +9464,60 @@ msgstr ""
 "Tu oferta fue confirmada, pero tu pago está en espera hasta que termines "
 "de configurar los cobros de Stripe."
 
-#: utils/deals.py:1736
+#: utils/deals.py:3322
 msgid "Recipients have not completed payout setup yet."
 msgstr "Los destinatarios aún no han completado la configuración de cobros."
 
-#: utils/deals.py:1746
+#: utils/deals.py:3332
 msgid "No payment was secured for this deal."
 msgstr "No se garantizó ningún pago para esta oferta."
 
-#: utils/deals.py:1766 utils/deals.py:1984
+#: utils/deals.py:3352 utils/deals.py:3654 utils/deals.py:3694
 #, python-format
 msgid "Deal cancelled: \"%(title)s\""
 msgstr "Oferta cancelada: «%(title)s»"
 
-#: utils/deals.py:1767 utils/deals.py:1770
+#: utils/deals.py:3353 utils/deals.py:3356
 msgid "The payment could no longer be captured, so the deal was cancelled."
 msgstr "Ya no se pudo capturar el pago, por lo que la transacción fue cancelada."
 
-#: utils/deals.py:1772
-#, python-format
-msgid "Payment capture failed: %(error)s"
-msgstr "Falló la captura del pago: %(error)s"
-
-#: utils/deals.py:1819
+#: utils/deals.py:3405
 msgid "Payout in progress. Some shares are waiting on their payout setup."
 msgstr "Pago en curso. Algunas partes están esperando la configuración de cobros."
 
-#: utils/deals.py:1900
+#: utils/deals.py:3512
+msgid "Refunded — the share was refunded."
+msgstr "Reembolsado — la parte fue reembolsada."
+
+#: utils/deals.py:3513
+msgid "Refunded — the ticket was refunded."
+msgstr "Reembolsado — la entrada fue reembolsada."
+
+#: utils/deals.py:3514
+msgid "Refunded — the contribution was refunded."
+msgstr "Reembolsada — la contribución fue reembolsada."
+
+#: utils/deals.py:3518
+msgid "Cancelled — the share was refunded."
+msgstr "Cancelado — la parte fue reembolsada."
+
+#: utils/deals.py:3519
+msgid "Cancelled — the ticket was refunded."
+msgstr "Cancelado — la entrada fue reembolsada."
+
+#: utils/deals.py:3520
+msgid "Cancelled — the contribution was refunded."
+msgstr "Cancelada — la contribución fue reembolsada."
+
+#: utils/deals.py:3542
 msgid "This deal can no longer be cancelled."
 msgstr "Esta oferta ya no se puede cancelar."
 
-#: utils/deals.py:1902
+#: utils/deals.py:3544
 msgid "Only the poster can cancel this deal."
 msgstr "Solo quien publicó la oferta puede cancelarla."
 
-#: utils/deals.py:1918
+#: utils/deals.py:3561
 msgid ""
 "This group buy can no longer be cancelled — some shares have already been"
 " paid out."
@@ -8240,68 +9525,205 @@ msgstr ""
 "Esta compra grupal ya no se puede cancelar — algunas partes ya se han "
 "pagado."
 
-#: utils/deals.py:1944
-msgid "Cancelled — the share was refunded."
-msgstr "Cancelado — la parte fue reembolsada."
+#: utils/deals.py:3563
+msgid ""
+"This event can no longer be cancelled — some tickets have already been "
+"paid out."
+msgstr "Este evento ya no se puede cancelar — algunas entradas ya se han pagado."
 
-#: utils/deals.py:1952
+#: utils/deals.py:3565
+msgid ""
+"This collection can no longer be cancelled — some contributions have "
+"already been paid out."
+msgstr ""
+"Esta colecta ya no se puede cancelar — algunas contribuciones ya se han "
+"pagado."
+
+#: utils/deals.py:3593
 #, python-format
 msgid "Group buy cancelled: \"%(title)s\""
 msgstr "Compra grupal cancelada: «%(title)s»"
 
-#: utils/deals.py:1953
+#: utils/deals.py:3595
+#, python-format
+msgid "Event cancelled: \"%(title)s\""
+msgstr "Evento cancelado: «%(title)s»"
+
+#: utils/deals.py:3596
+#, python-format
+msgid "Collection cancelled: \"%(title)s\""
+msgstr "Colecta cancelada: «%(title)s»"
+
+#: utils/deals.py:3600
 msgid "The group buy was cancelled — every held share was refunded."
 msgstr "La compra grupal fue cancelada — cada parte retenida fue reembolsada."
 
-#: utils/deals.py:1957
+#: utils/deals.py:3602
+msgid "The event was cancelled — every held ticket was refunded."
+msgstr "El evento fue cancelado — cada entrada retenida fue reembolsada."
+
+#: utils/deals.py:3604
+msgid "The collection was cancelled — every held contribution was refunded."
+msgstr "La colecta fue cancelada — cada contribución retenida fue reembolsada."
+
+#: utils/deals.py:3610
 msgid "Group buy cancelled — every held share was refunded."
 msgstr "Compra grupal cancelada — cada parte retenida fue reembolsada."
 
-#: utils/deals.py:1985
+#: utils/deals.py:3611
+msgid "Event cancelled — every held ticket was refunded."
+msgstr "Evento cancelado — cada entrada retenida fue reembolsada."
+
+#: utils/deals.py:3612
+msgid "Collection cancelled — every held contribution was refunded."
+msgstr "Colecta cancelada — cada contribución retenida fue reembolsada."
+
+#: utils/deals.py:3637
+msgid ""
+"The milestone job was cancelled — the current step's hold was released "
+"back to the poster."
+msgstr ""
+"El trabajo por hitos se canceló — la retención del paso actual se "
+"devolvió al autor."
+
+#: utils/deals.py:3640
+msgid ""
+"Milestone job cancelled — the step's hold was released and you were not "
+"charged."
+msgstr ""
+"Trabajo por hitos cancelado — la retención del paso se liberó y no se te "
+"cobró nada."
+
+#: utils/deals.py:3644
+msgid ""
+"The milestone job was cancelled — no money was held, so nothing was "
+"charged."
+msgstr ""
+"El trabajo por hitos se canceló — no había dinero retenido, así que no se"
+" cobró nada."
+
+#: utils/deals.py:3647
+msgid "Milestone job cancelled — no money was held, nothing was charged."
+msgstr "Trabajo por hitos cancelado — no había dinero retenido, no se cobró nada."
+
+#: utils/deals.py:3650 utils/deals.py:3651 utils/deals.py:3752
+#: utils/deals.py:3753
+msgid "Steps already paid stay paid."
+msgstr "Los pasos ya pagados siguen pagados."
+
+#: utils/deals.py:3676 utils/deals.py:3820
+msgid ""
+"A payout for this deal is already in progress — it cannot be refunded "
+"right now."
+msgstr ""
+"Ya hay un pago en curso para esta oferta — no se puede reembolsar por "
+"ahora."
+
+#: utils/deals.py:3695
 msgid "The deal was cancelled."
 msgstr "La oferta fue cancelada."
 
-#: utils/deals.py:1993
+#: utils/deals.py:3703
 msgid "Deal cancelled."
 msgstr "Oferta cancelada."
 
-#: utils/deals.py:2001
+#: utils/deals.py:3711
 msgid "This deal can no longer be refunded."
 msgstr "Esta oferta ya no se puede reembolsar."
 
-#: utils/deals.py:2033
+#: utils/deals.py:3737
+msgid ""
+"The dispute was upheld — the milestone job was refunded. The current "
+"step's hold was released back to the poster."
+msgstr ""
+"La disputa se resolvió a favor del reclamante — el trabajo por hitos fue "
+"reembolsado. La retención del paso actual se devolvió al autor."
+
+#: utils/deals.py:3741
+msgid ""
+"Milestone job refunded — the step's hold was released and the poster was "
+"not charged."
+msgstr ""
+"Trabajo por hitos reembolsado — la retención del paso se liberó y no se "
+"le cobró al autor."
+
+#: utils/deals.py:3745
+msgid ""
+"The dispute was upheld — the milestone job was refunded. No money was "
+"held, so nothing was charged."
+msgstr ""
+"La disputa se resolvió a favor del reclamante — el trabajo por hitos fue "
+"reembolsado. No había dinero retenido, así que no se cobró nada."
+
+#: utils/deals.py:3749
+msgid "Milestone job refunded — no money was held, nothing was charged."
+msgstr ""
+"Trabajo por hitos reembolsado — no había dinero retenido, no se cobró "
+"nada."
+
+#: utils/deals.py:3756 utils/deals.py:3788 utils/deals.py:3840
 #, python-format
 msgid "Deal refunded: \"%(title)s\""
 msgstr "Oferta reembolsada: «%(title)s»"
 
-#: utils/deals.py:2034
-msgid "The held payment was refunded."
-msgstr "El pago retenido fue reembolsado."
+#: utils/deals.py:3791
+msgid "Every held share was refunded."
+msgstr "Cada parte retenida fue reembolsada."
 
-#: utils/deals.py:2046
+#: utils/deals.py:3792
+msgid "Every held ticket was refunded."
+msgstr "Cada entrada retenida fue reembolsada."
+
+#: utils/deals.py:3793
+msgid "Every held contribution was refunded."
+msgstr "Cada contribución retenida fue reembolsada."
+
+#: utils/deals.py:3796 utils/deals.py:3853
 msgid "Deal refunded."
 msgstr "Oferta reembolsada."
 
-#: utils/deals.py:2098
+#: utils/deals.py:3841
+msgid "The held payment was refunded."
+msgstr "El pago retenido fue reembolsado."
+
+#: utils/deals.py:3905
 msgid "This deal cannot be disputed right now."
 msgstr "Esta oferta no se puede disputar ahora mismo."
 
-#: utils/deals.py:2114
+#: utils/deals.py:3922 utils/deals.py:3933
 msgid "Only a participant whose share is held can dispute this group buy."
 msgstr ""
 "Solo un participante cuya parte esté retenida puede disputar esta compra "
 "grupal."
 
-#: utils/deals.py:2121
+#: utils/deals.py:3925
+msgid "Only an attendee whose ticket is held can dispute this event."
+msgstr "Solo un asistente cuya entrada esté retenida puede disputar este evento."
+
+#: utils/deals.py:3928
+msgid "Only a contributor whose contribution is held can dispute this collection."
+msgstr ""
+"Solo un contribuidor cuya contribución esté retenida puede disputar esta "
+"colecta."
+
+#: utils/deals.py:3942
 msgid "Your share already has an open dispute."
 msgstr "Tu parte ya tiene una disputa abierta."
 
-#: utils/deals.py:2131 utils/deals.py:2159
+#: utils/deals.py:3943
+msgid "Your ticket already has an open dispute."
+msgstr "Tu entrada ya tiene una disputa abierta."
+
+#: utils/deals.py:3944
+msgid "Your contribution already has an open dispute."
+msgstr "Tu contribución ya tiene una disputa abierta."
+
+#: utils/deals.py:3954 utils/deals.py:3991
 #, python-format
 msgid "Dispute opened: \"%(title)s\""
 msgstr "Disputa abierta: «%(title)s»"
 
-#: utils/deals.py:2132
+#: utils/deals.py:3957
 #, python-format
 msgid ""
 "%(name)s opened a dispute on their share — that share is frozen until it "
@@ -8310,63 +9732,92 @@ msgstr ""
 "%(name)s abrió una disputa sobre su parte — esa parte queda congelada "
 "hasta que se resuelva."
 
-#: utils/deals.py:2140
+#: utils/deals.py:3960
+#, python-format
+msgid ""
+"%(name)s opened a dispute on their ticket — that ticket is frozen until "
+"it is resolved."
+msgstr ""
+"%(name)s abrió una disputa sobre su entrada — esa entrada queda congelada"
+" hasta que se resuelva."
+
+#: utils/deals.py:3963
+#, python-format
+msgid ""
+"%(name)s opened a dispute on their contribution — that contribution is "
+"frozen until it is resolved."
+msgstr ""
+"%(name)s abrió una disputa sobre su contribución — esa contribución queda"
+" congelada hasta que se resuelva."
+
+#: utils/deals.py:3972
 msgid "Only the two sides of this deal can dispute it."
 msgstr "Solo las dos partes de esta oferta pueden abrir una disputa."
 
-#: utils/deals.py:2145
+#: utils/deals.py:3977
 msgid "This deal already has an open dispute."
 msgstr "Esta oferta ya tiene una disputa abierta."
 
-#: utils/deals.py:2160
+#: utils/deals.py:3992
 #, python-format
 msgid "%(name)s opened a dispute — the payment is frozen until it is resolved."
 msgstr "%(name)s abrió una disputa — el pago está congelado hasta que se resuelva."
 
-#: utils/deals.py:2185
+#: utils/deals.py:4017
 msgid "Deal not found."
 msgstr "Oferta no encontrada."
 
-#: utils/deals.py:2187 utils/deals.py:2193
+#: utils/deals.py:4019 utils/deals.py:4025
 msgid "You cannot resolve disputes on this deal."
 msgstr "No puedes resolver las disputas de esta oferta."
 
-#: utils/deals.py:2189
+#: utils/deals.py:4021
 msgid "This dispute is already resolved."
 msgstr "Esta disputa ya está resuelta."
 
-#: utils/deals.py:2191
+#: utils/deals.py:4023
 msgid "Outcome must be upheld or dismissed."
 msgstr "El resultado debe ser «confirmado» o «desestimado»."
 
-#: utils/deals.py:2206
+#: utils/deals.py:4038
 msgid "Dispute not found."
 msgstr "Disputa no encontrada."
 
-#: utils/deals.py:2225 utils/deals.py:2281
+#: utils/deals.py:4057 utils/deals.py:4131
 #, python-format
 msgid "Dispute resolved: \"%(title)s\""
 msgstr "Disputa resuelta: «%(title)s»"
 
-#: utils/deals.py:2226 utils/deals.py:2282
+#: utils/deals.py:4058 utils/deals.py:4132
 #, python-format
 msgid "The dispute was %(outcome)s."
 msgstr "La disputa fue %(outcome)s."
 
-#: utils/deals.py:2230 utils/deals.py:2285
+#: utils/deals.py:4062 utils/deals.py:4135
 msgid "Dispute resolved."
 msgstr "Disputa resuelta."
 
-#: utils/deals.py:2326
+#: utils/deals.py:4203
 #, python-format
 msgid "Deal auto-released: \"%(title)s\""
 msgstr "Oferta liberada automáticamente: «%(title)s»"
 
-#: utils/deals.py:2327
+#: utils/deals.py:4204
 msgid "Neither side disputed it in time, so the held payment was released."
 msgstr ""
 "Ninguna de las dos partes la disputó a tiempo, así que el pago retenido "
 "fue liberado."
+
+#: utils/deals.py:4241
+#, python-format
+msgid "Step auto-released: \"%(title)s\" — %(step)s"
+msgstr "Paso liberado automáticamente: «%(title)s» — %(step)s"
+
+#: utils/deals.py:4243
+msgid "The poster did not confirm the step in 3 days, so its share was released."
+msgstr ""
+"El autor de la oferta no confirmó el paso en 3 días, así que su parte fue"
+" liberada."
 
 #: utils/feed.py:36
 msgid ""
@@ -8557,20 +10008,20 @@ msgstr ""
 "Stripe no pudo enviar tu parte de %(amount)s por %(name)s. Revisa tus "
 "datos de pago."
 
-#: utils/payments.py:1362
+#: utils/payments.py:1474 utils/payments.py:1590
 msgid "Your payout was sent"
 msgstr "Tu pago fue enviado"
 
-#: utils/payments.py:1363
+#: utils/payments.py:1475 utils/payments.py:1591
 #, python-format
 msgid "Your payout of $%(amount)s CAD is on its way to your Stripe account."
 msgstr "Tu pago de $%(amount)s CAD está en camino a tu cuenta de Stripe."
 
-#: utils/payments.py:1379
+#: utils/payments.py:1491
 msgid "Your payout failed"
 msgstr "Tu pago falló"
 
-#: utils/payments.py:1380
+#: utils/payments.py:1492
 msgid ""
 "Stripe could not send your payout. Please check your payout details, then"
 " retry it from your payouts page."
@@ -9653,4 +11104,48 @@ msgstr ""
 
 #~ msgid "Household"
 #~ msgstr "Hogar"
+
+#~ msgid "This group buy is no longer open."
+#~ msgstr "Esta compra grupal ya no está abierta."
+
+#~ msgid "This share was not found."
+#~ msgstr "Esta parte no se encontró."
+
+#~ msgid "Group buy cancelled: \"%(title)s\""
+#~ msgstr "Compra grupal cancelada: «%(title)s»"
+
+#~ msgid "group buy"
+#~ msgstr "compra grupal"
+
+#~ msgid "event"
+#~ msgstr "evento"
+
+#~ msgid "collection"
+#~ msgstr "colecta"
+
+#~ msgid "%(kind_cap)s cancelled: \"%(title)s\""
+#~ msgstr "%(kind_cap)s cancelado: «%(title)s»"
+
+#~ msgid ""
+#~ "Split the job into 2 to 5 "
+#~ "steps. Each step needs at least "
+#~ "$5, and the steps must add up "
+#~ "to the total price exactly. Stripe "
+#~ "holds the full price and releases "
+#~ "one step at a time as the "
+#~ "poster confirms each step done."
+#~ msgstr ""
+#~ "Divide el trabajo en 2 a 5 "
+#~ "pasos. Cada paso debe ser de al"
+#~ " menos 5 $, y los pasos deben"
+#~ " sumar exactamente el precio total. "
+#~ "Stripe retiene el precio completo y "
+#~ "libera un paso a la vez, a "
+#~ "medida que el autor de la oferta"
+#~ " confirma cada paso terminado."
+
+#~ msgid "The remaining held balance was refunded. Steps already paid stay paid."
+#~ msgstr ""
+#~ "El saldo retenido restante se reembolsó."
+#~ " Los pasos ya pagados siguen pagados."
 

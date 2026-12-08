@@ -7,10 +7,12 @@ All Stripe calls are mocked (unittest.mock.patch on the stripe
 module) — no network calls, no real keys.
 """
 from datetime import datetime, time, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from types import SimpleNamespace
 from unittest.mock import patch
 import io
+import logging
+import re
 import threading
 import uuid
 
@@ -22,6 +24,7 @@ from models import AdminSettings, ConnectAccount, utc_now
 from models.deal import Deal
 from models.deal_contribution import DealContribution
 from models.deal_dispute import DealDispute
+from models.deal_milestone import DealMilestone
 from models.deal_payout import DealPayout
 from models.deal_review import (
     DealReview, maybe_reveal_deal_reviews,
@@ -32,21 +35,30 @@ from models.message import Message
 from models.notification import Notification
 from utils.deals import (
     auto_release_sweep, cancel_deal, can_resolve_deal_dispute,
+    close_collection,
     compute_deal_referral_split,
-    compute_deal_split, confirm_deal, contribution_checkout_total,
+    compute_deal_split, confirm_deal, confirm_milestone,
+    contribution_checkout_total, contribution_window_closed,
+    current_milestone,
     deal_capture_amount,
     deal_funded_amount, deal_referral_token, fund_deal,
-    fund_group_buy_contribution, join_group_buy, leave_group_buy,
-    mark_contribution_secured, mark_done,
-    mark_deal_secured, mark_group_buy_delivered, open_dispute,
+    fund_group_buy_contribution, fund_milestone_step,
+    join_group_buy, leave_group_buy,
+    mark_contribution_secured, mark_done, mark_event_happened,
+    mark_milestone_done, mark_milestone_secured,
+    mark_deal_secured, mark_group_buy_delivered,
+    milestone_released_total, open_dispute,
     refund_contribution, refund_deal, release_deal_escrow,
-    release_group_buy_escrow, resolve_dispute, retry_deal_payouts,
+    release_group_buy_escrow, release_milestone_escrow,
+    resolve_dispute, retry_deal_payouts,
     take_deal,
-    validate_deal_referrer, verify_deal_referral_token,
+    validate_deal_referrer, validate_milestone_set,
+    verify_deal_referral_token,
+    _as_aware_utc,
     _find_or_create_deal_payouts, _find_or_create_group_buy_payout,
 )
 from utils.payments import (
-    ensure_captured, handle_transfer_event, stripe_fee_for,
+    ensure_captured, handle_transfer_event, stripe_fee_for, to_cents,
 )
 
 
@@ -367,7 +379,8 @@ class TestDealEngine:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   return_value=SimpleNamespace(id='re_1')):
+                   return_value=SimpleNamespace(id='re_1')), \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(dispute, sample_admin, 'upheld', 'Refund the poster.')
         assert ok is True
         assert deal.status == 'refunded'
@@ -552,10 +565,14 @@ class TestDealRoutes:
         assert '/deals/' in resp.location and '/fund' in resp.location
 
     def test_post_offers_referral_gig_sale_and_deposit(
-            self, app, client, sample_user):
+            self, app, client, sample_user, monkeypatch):
         """Phase 4 unlocks group_buy in the post kind selector (gig +
-        referral + sale + deposit + group_buy); the later kinds
-        stay locked."""
+        referral + sale + deposit + group_buy); Phase 5 unlocks
+        milestone — the Phase 5 audit DISABLED milestone posting
+        again while the money-movement redesign was built, and the
+        redesign's re-audit flipped the flag back ON; Phase 6
+        unlocks event and collection. With the flag off, milestone
+        is absent again (the kill-switch still works)."""
         resp = client.get('/deals/post')
         assert resp.status_code == 200
         assert b'value="gig"' in resp.data
@@ -563,9 +580,15 @@ class TestDealRoutes:
         assert b'value="sale"' in resp.data
         assert b'value="deposit"' in resp.data
         assert b'value="group_buy"' in resp.data
+        assert b'value="event"' in resp.data
+        assert b'value="collection"' in resp.data
+        assert b'value="milestone"' in resp.data
+        import utils.deals as deal_engine
+        monkeypatch.setattr(
+            deal_engine, 'MILESTONE_POSTING_ENABLED', False)
+        resp = client.get('/deals/post')
+        assert resp.status_code == 200
         assert b'value="milestone"' not in resp.data
-        assert b'value="event"' not in resp.data
-        assert b'value="collection"' not in resp.data
 
     def test_banned_keyword_refused(self, app, client, sample_user,
                                     login_as):
@@ -822,6 +845,297 @@ def _mock_transfers(*ids):
     ])
 
 
+def _mock_transfer_list_empty():
+    """Patch stripe.Transfer.list to report no transfers at all —
+    the refund guard's 'nothing drew on this charge' answer, for
+    tests using the plain _mock_pi mocks (which do not run
+    _RealisticStripe). Without it the guard would call the real
+    Stripe API."""
+    return patch('stripe.Transfer.list',
+                 return_value=SimpleNamespace(data=[], has_more=False))
+
+
+class _RealisticStripe:
+    """A Stripe mock that behaves like REAL Stripe for
+    PaymentIntents — the mock the Phase 5 tests used did not,
+    which is how audit M1 slipped through:
+
+    * A PaymentIntent captures ONCE. A capture (full or partial)
+      succeeds the PI and auto-releases the remainder — a second
+      capture attempt RAISES (real Stripe: the PI is already
+      succeeded). ensure_captured's succeeded-shortcut returns
+      success without calling capture, so a code path that
+      captures from an already-succeeded PI must be caught by
+      asserting on ``capture_calls`` (never 2 for one PI).
+    * A transfer cannot exceed the charge's remaining balance:
+      captured minus Stripe's fee (2.9% + $0.30 on the captured
+      amount) minus prior transfers. The old M1 failure was
+      exactly this: step 2's transfer asked 4584c against a
+      charge with 241c left.
+    * Cancel works only from requires_capture; a succeeded PI
+      cannot be cancelled (refund it instead).
+    * PaymentIntent.retrieve reports ``amount`` (authorized) and
+      ``amount_received`` (captured) like real Stripe — the
+      release's crash-healing check compares amount_received to
+      the step amount.
+    * Transfer.create honors idempotency keys like real Stripe:
+      the same key returns the SAME transfer without moving money
+      twice — the concurrent-release guard relies on it.
+    * Transfer.retrieve returns a recorded transfer (metadata
+      included) for the orphan-transfer reconciliation path.
+    * Transfer.list returns the recorded transfers, most recent
+      first, for the refund guard (charge_transferred_cents) —
+      real Stripe has no source_transaction filter on the list,
+      so the guard matches client-side. Transfers carry
+      ``amount_reversed`` (0 unless a test marks a reversal), so
+      the guard can tell a transfer that drew on the charge from
+      one whose money came back.
+    * PaymentIntent.retrieve reports ``latest_charge`` as the
+      charge id behind the PI (``ch_<pi id>``) — real Stripe
+      records the CHARGE id as a transfer's source_transaction,
+      while this codebase passes the PI id; the guard matches
+      both.
+
+    Use as a context manager — it patches
+    stripe.PaymentIntent.retrieve/capture/cancel,
+    stripe.Transfer.create/retrieve/list and stripe.Refund.create,
+    and yields itself so the test can read capture_calls /
+    transfers / cancel_calls / refunds afterwards.
+    """
+
+    # Class-level sequences: transfer (and refund) ids must be
+    # unique across mock instances in one test — the lifecycle
+    # test releases step 1 under one instance and step 2 under
+    # another, and handle_transfer_event looks payouts up BY
+    # transfer id. Two 'tr_real_1's would make the second
+    # transfer.paid event re-mark payout 1 and leave payout 2
+    # processing forever (deal never completes).
+    _transfer_seq = 0
+    _refund_seq = 0
+
+    def __init__(self):
+        self.pis = {}  # pi_id -> dict(status, authorized, captured)
+        self.capture_calls = []  # (pi_id, amount_cents or None)
+        self.transfers = []  # dicts: id, amount, source, destination
+        self._transfer_keys = {}  # idempotency_key -> transfer dict
+        self.cancel_calls = []
+        self.refunds = []  # dicts: id, payment_intent, amount
+        self._patches = []
+
+    def add_pi(self, pi_id, authorized_cents):
+        """Register a manual-capture hold for authorized_cents."""
+        self.pis[pi_id] = {
+            'status': 'requires_capture',
+            'authorized': int(authorized_cents),
+            'captured': 0,
+            'transferred': 0,
+        }
+
+    def set_pi_status(self, pi_id, status, captured_cents=0):
+        """Force a PI into a state (expiry / already-captured
+        setups): 'canceled', or 'succeeded' with the amount that
+        was captured."""
+        pi = self.pis.setdefault(pi_id, {
+            'status': 'requires_capture', 'authorized': 0,
+            'captured': 0, 'transferred': 0})
+        pi['status'] = status
+        pi['captured'] = int(captured_cents)
+
+    def expire_pi(self, pi_id):
+        """The hold died at Stripe (the ~7-day auth window)."""
+        self.set_pi_status(pi_id, 'canceled')
+
+    def __enter__(self):
+        self._patches = [
+            patch('stripe.PaymentIntent.retrieve',
+                  side_effect=self.retrieve),
+            patch('stripe.PaymentIntent.capture',
+                  side_effect=self.capture),
+            patch('stripe.PaymentIntent.cancel',
+                  side_effect=self.cancel),
+            patch('stripe.Transfer.create',
+                  side_effect=self.transfer_create),
+            patch('stripe.Transfer.retrieve',
+                  side_effect=self.transfer_retrieve),
+            patch('stripe.Transfer.list',
+                  side_effect=self.transfer_list),
+            patch('stripe.Refund.create',
+                  side_effect=self.refund_create),
+        ]
+        for p in self._patches:
+            p.start()
+        return self
+
+    def __exit__(self, *exc):
+        for p in self._patches:
+            p.stop()
+        self._patches = []
+        return False
+
+    # -- PaymentIntent ------------------------------------------------
+
+    def retrieve(self, pi_id):
+        pi = self.pis.get(pi_id)
+        if pi is None:
+            # A PI the test never registered: treat it as a fresh
+            # manual-capture hold (the authorized amount is
+            # unknown, so the capture amount is what counts).
+            pi = self.pis[pi_id] = {
+                'status': 'requires_capture', 'authorized': None,
+                'captured': 0, 'transferred': 0}
+        return SimpleNamespace(
+            id=pi_id, status=pi['status'],
+            amount=pi['authorized'],
+            amount_received=pi['captured'],
+            latest_charge=f'ch_{pi_id}')
+
+    def capture(self, pi_id, amount_to_capture=None):
+        pi = self.pis.get(pi_id)
+        if pi is None or pi['status'] != 'requires_capture':
+            raise stripe.error.InvalidRequestError(
+                f'PaymentIntent {pi_id} cannot be captured: its '
+                f'status is '
+                f'{pi["status"] if pi else "unknown"} — a '
+                'PaymentIntent captures only once.',
+                None)
+        amount = (int(amount_to_capture) if amount_to_capture
+                  is not None else pi['authorized'])
+        if amount is None:
+            raise stripe.error.InvalidRequestError(
+                f'PaymentIntent {pi_id} has no authorized amount '
+                'to capture.',
+                None)
+        self.capture_calls.append((pi_id, amount))
+        pi['captured'] = amount
+        pi['status'] = 'succeeded'
+        return SimpleNamespace(id=pi_id, status='succeeded')
+
+    def cancel(self, pi_id):
+        pi = self.pis.get(pi_id)
+        if pi is None or pi['status'] == 'succeeded':
+            raise stripe.error.InvalidRequestError(
+                f'PaymentIntent {pi_id} cannot be cancelled: it '
+                'was already captured.',
+                None)
+        self.cancel_calls.append(pi_id)
+        if pi is not None:
+            pi['status'] = 'canceled'
+        return SimpleNamespace(id=pi_id, status='canceled')
+
+    # -- Transfers / refunds ------------------------------------------
+
+    def _stripe_fee_cents(self, captured_cents):
+        """2.9% + $0.30 on the captured amount, half-up."""
+        return int(
+            (Decimal(captured_cents) * Decimal('0.029')
+             + Decimal('30')).quantize(
+                Decimal('1'), rounding=ROUND_HALF_UP))
+
+    def transfer_create(self, amount, currency, destination,
+                        source_transaction=None, metadata=None,
+                        idempotency_key=None):
+        # Real Stripe replays the original transfer for a repeated
+        # idempotency key instead of moving the money twice.
+        if (idempotency_key is not None
+                and idempotency_key in self._transfer_keys):
+            prior = self._transfer_keys[idempotency_key]
+            return SimpleNamespace(id=prior['id'])
+        pi = self.pis.get(source_transaction)
+        if pi is None or pi['status'] != 'succeeded':
+            raise stripe.error.InvalidRequestError(
+                'Transfer source charge is not a captured payment.',
+                None)
+        remaining = (pi['captured']
+                     - self._stripe_fee_cents(pi['captured'])
+                     - pi['transferred'])
+        if int(amount) > remaining:
+            raise stripe.error.InvalidRequestError(
+                f'Transfer of {amount} exceeds the charge balance '
+                f'({remaining} available).',
+                None)
+        pi['transferred'] += int(amount)
+        _RealisticStripe._transfer_seq += 1
+        tr_id = f'tr_real_{_RealisticStripe._transfer_seq}'
+        transfer = {
+            'id': tr_id, 'amount': int(amount),
+            'source': source_transaction,
+            'destination': destination,
+            'metadata': metadata or {},
+            'amount_reversed': 0,
+        }
+        self.transfers.append(transfer)
+        if idempotency_key is not None:
+            self._transfer_keys[idempotency_key] = transfer
+        return SimpleNamespace(id=tr_id)
+
+    def transfer_retrieve(self, tr_id):
+        """Retrieve a recorded transfer (metadata included), as
+        the orphan-transfer reconciliation does — an unknown id
+        raises like real Stripe."""
+        for t in self.transfers:
+            if t['id'] == tr_id:
+                return SimpleNamespace(
+                    id=t['id'], amount=t['amount'],
+                    metadata=t['metadata'],
+                    destination=t['destination'],
+                    source_transaction=t['source'])
+        raise stripe.error.InvalidRequestError(
+            f'Transfer {tr_id} not found.', None)
+
+    def transfer_list(self, limit=100, starting_after=None, **kwargs):
+        """List recorded transfers, most recent first, like real
+        Stripe's Transfer.list — no source_transaction filter
+        (real Stripe has none), so the caller matches client-side.
+        Honors starting_after for the guard's page walk; the
+        whole test ledger always fits one page (has_more False)."""
+        ordered = list(reversed(self.transfers))
+        if starting_after is not None:
+            skip = 0
+            for i, t in enumerate(ordered):
+                if t['id'] == starting_after:
+                    skip = i + 1
+                    break
+            ordered = ordered[skip:]
+        page = ordered[:int(limit)]
+        return SimpleNamespace(
+            object='list', data=[
+                SimpleNamespace(
+                    id=t['id'], amount=t['amount'],
+                    source_transaction=t['source'],
+                    amount_reversed=t.get('amount_reversed', 0),
+                    metadata=t['metadata'],
+                    destination=t['destination'])
+                for t in page],
+            has_more=len(ordered) > len(page))
+
+    def refund_create(self, payment_intent, amount,
+                      idempotency_key=None):
+        pi = self.pis.get(payment_intent)
+        if pi is None or pi['status'] != 'succeeded':
+            raise stripe.error.InvalidRequestError(
+                'Only a captured payment can be refunded.',
+                None)
+        _RealisticStripe._refund_seq += 1
+        re_id = f're_real_{_RealisticStripe._refund_seq}'
+        self.refunds.append({
+            'id': re_id, 'payment_intent': payment_intent,
+            'amount': int(amount)})
+        return SimpleNamespace(id=re_id)
+
+    # -- assertions ----------------------------------------------------
+
+    def capture_count(self, pi_id):
+        """How many times this PI was captured (must be 0 or 1)."""
+        return sum(1 for pi, _ in self.capture_calls if pi == pi_id)
+
+    def captured_amount(self, pi_id):
+        """The amount captured from this PI, or None."""
+        for pi, amount in self.capture_calls:
+            if pi == pi_id:
+                return amount
+        return None
+
+
 class TestPhase0MustFixes:
     def test_gig_with_reward_accepted_at_form(
             self, app, client, sample_user, login_as):
@@ -994,7 +1308,8 @@ class TestPhase0MustFixes:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   side_effect=stripe.error.StripeError('declined')):
+                   side_effect=stripe.error.StripeError('declined')), \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(
                 dispute, sample_admin, 'upheld', 'Refund the poster.')
         assert ok is False
@@ -1018,7 +1333,8 @@ class TestPhase0MustFixes:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   side_effect=stripe.error.StripeError('declined')):
+                   side_effect=stripe.error.StripeError('declined')), \
+             _mock_transfer_list_empty():
             resp = client.post(
                 f'/deals/disputes/{dispute.id}/resolve',
                 data={'outcome': 'upheld', 'resolution': 'Refund.'})
@@ -1952,6 +2268,270 @@ class TestPhase1Gigs:
         assert ok is True
         assert capture.call_args.kwargs == {}
 
+    def _gig_ready(self, app, sample_user, second_user, price=50,
+                   pi='pi_deal_test'):
+        """A gig taken + marked done + confirmed once by the
+        poster — awaiting_confirmation, no payout rows yet (the
+        release has not run). Returns the deal."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal = _make_deal(sample_user, kind='gig', price=price)
+        deal.stripe_payment_intent = pi
+        db.session.commit()
+        assert take_deal(deal, second_user)[0] is True
+        assert mark_done(deal, second_user)[0] is True
+        assert confirm_deal(deal, sample_user)[0] is True
+        return deal
+
+    def test_refund_refused_when_transfer_drew_on_gig_hold(
+            self, app, sample_user, second_user):
+        """MUST (fix round 2, deal-level): the release crashes
+        AFTER the seller Transfer.create but BEFORE the commit,
+        and an upheld dispute (refund_deal) arrives BEFORE
+        transfer.paid. It must be REFUSED: the $50 capture
+        already paid the seller $45.84 at Stripe. The deal stays
+        awaiting_confirmation, no refund is issued, the dispute
+        stays open, and the late webhook then reconciles the
+        orphan: the seller payout completes, the deal completes,
+        exactly one transfer."""
+        deal = self._gig_ready(app, sample_user, second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        with rs:
+            # THE CRASH, replayed exactly: capture + transfer land
+            # at Stripe, the DB commit never happens — no payout
+            # row exists for the gig.
+            stripe.PaymentIntent.capture(
+                'pi_deal_test', amount_to_capture=5000)
+            tr = stripe.Transfer.create(
+                amount=4584, currency='CAD',
+                destination='acct_deal_test',
+                source_transaction='pi_deal_test',
+                metadata={'deal_id': deal.id,
+                          'payout_id': 'rolled-back-row-id'},
+                idempotency_key='deal-payout-rolled-back-row-id')
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 0
+        # An upheld dispute's refund arrives BEFORE the webhook.
+        # (A poster cancel cannot be the actor here: a gig in
+        # awaiting_confirmation is not cancellable at all — the
+        # status check refuses it before any money moves. The
+        # cancel path is pinned by the test below, on an active
+        # gig with a succeeded PI.)
+        with rs:
+            ok, msg = refund_deal(deal)
+        db.session.commit()
+        assert ok is False, msg
+        assert 'already in progress' in msg
+        assert rs.refunds == []
+        assert db.session.get(Deal, deal.id).status == \
+            'awaiting_confirmation'
+        # The late webhook arrives and reconciles the orphan.
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id'}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').first()
+        assert payout is not None
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert payout.amount == Decimal('45.84')
+        assert db.session.get(Deal, deal.id).status == 'completed'
+        assert len(rs.transfers) == 1
+        assert rs.refunds == []
+
+    def test_cancel_refused_when_transfer_drew_on_gig_hold(
+            self, app, sample_user, second_user):
+        """The cancel_deal generic path carries the same guard:
+        an ACTIVE gig whose PI was captured (e.g. a legacy
+        immediate-capture payment, or a manual capture) with a
+        transfer already drawn on it cannot be cancelled into a
+        refund — the cancel is refused, nothing is refunded, and
+        the late webhook still reconciles the seller payout."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal = _make_deal(sample_user, kind='gig', price=50)
+        assert take_deal(deal, second_user)[0] is True
+        assert deal.status == 'active'
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        with rs:
+            stripe.PaymentIntent.capture(
+                'pi_deal_test', amount_to_capture=5000)
+            tr = stripe.Transfer.create(
+                amount=4584, currency='CAD',
+                destination='acct_deal_test',
+                source_transaction='pi_deal_test',
+                metadata={'deal_id': deal.id,
+                          'payout_id': 'rolled-back-row-id'},
+                idempotency_key='deal-payout-rolled-back-row-id')
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 0
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is False, msg
+        assert 'already in progress' in msg
+        assert rs.refunds == []
+        assert db.session.get(Deal, deal.id).status == 'active'
+        assert db.session.get(Deal, deal.id).fulfiller_id == \
+            second_user.id
+        # The late webhook reconciles the orphan (the payout
+        # completes; the deal stays active — it never entered
+        # awaiting_confirmation, so there is nothing to complete).
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id'}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').first()
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert len(rs.transfers) == 1
+        assert rs.refunds == []
+
+    def test_gig_refund_proceeds_when_no_transfer_drew(
+            self, app, sample_user, second_user):
+        """Negative (deal-level): a succeeded gig PI with NO
+        transfer drawn on it still refunds in full — the guard
+        must not block legitimate refunds. (The capture landed,
+        the transfer never did.)"""
+        deal = self._gig_ready(app, sample_user, second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        rs.set_pi_status('pi_deal_test', 'succeeded', captured_cents=5000)
+        with rs:
+            ok, msg = refund_deal(deal)
+        db.session.commit()
+        assert ok is True, msg
+        assert len(rs.refunds) == 1
+        assert rs.refunds[0]['payment_intent'] == 'pi_deal_test'
+        assert rs.refunds[0]['amount'] == 5000
+        assert db.session.get(Deal, deal.id).status == 'refunded'
+
+    def test_refund_refused_when_transfer_drew_via_charge_id(
+            self, app, sample_user, second_user):
+        """The guard matches the PI's CHARGE id too, not just the
+        PI id: real Stripe records the charge id as a transfer's
+        source_transaction (this codebase passes the PI id), so a
+        transfer drawn on ch_<pi> must block the refund exactly
+        like one drawn on the PI itself."""
+        deal = self._gig_ready(app, sample_user, second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        rs.set_pi_status('pi_deal_test', 'succeeded', captured_cents=5000)
+        # A transfer recorded against the CHARGE id, as real
+        # Stripe stores it (the mock's retrieve reports
+        # latest_charge ch_pi_deal_test for this PI).
+        rs.transfers.append({
+            'id': 'tr_charge_linked', 'amount': 4584,
+            'source': 'ch_pi_deal_test',
+            'destination': 'acct_deal_test',
+            'metadata': {'deal_id': deal.id},
+            'amount_reversed': 0,
+        })
+        with rs:
+            ok, msg = refund_deal(deal)
+        db.session.commit()
+        assert ok is False, msg
+        assert 'already in progress' in msg
+        assert rs.refunds == []
+
+    def test_refund_proceeds_when_transfer_fully_reversed(
+            self, app, sample_user, second_user):
+        """A transfer whose money came back (fully reversed)
+        does not block the refund: net, nothing drew on the
+        charge, so refunding the capture is safe again."""
+        deal = self._gig_ready(app, sample_user, second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        rs.set_pi_status('pi_deal_test', 'succeeded', captured_cents=5000)
+        rs.transfers.append({
+            'id': 'tr_reversed', 'amount': 4584,
+            'source': 'pi_deal_test',
+            'destination': 'acct_deal_test',
+            'metadata': {'deal_id': deal.id},
+            'amount_reversed': 4584,
+        })
+        with rs:
+            ok, msg = refund_deal(deal)
+        db.session.commit()
+        assert ok is True, msg
+        assert len(rs.refunds) == 1
+        assert rs.refunds[0]['amount'] == 5000
+
+    def test_deal_level_orphan_without_amount_not_matched(
+            self, app, sample_user, second_user):
+        """LOW (deal-level): an orphan transfer naming the deal
+        but carrying NO amount must not match on metadata alone
+        — it is left alone, the seller payout stays pending, and
+        the deal does not complete."""
+        deal = self._gig_ready(app, sample_user, second_user)
+        _find_or_create_deal_payouts(deal)
+        db.session.commit()
+        seller = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').first()
+        assert seller is not None
+        assert seller.status == 'pending'
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        with rs:
+            result = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id='tr_no_amount_gig', amount=None,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id'}))
+        db.session.commit()
+        assert result is None
+        assert db.session.get(
+            DealPayout, seller.id).status == 'pending'
+        assert db.session.get(
+            DealPayout, seller.id).stripe_transfer_id is None
+        assert db.session.get(
+            Deal, deal.id).status == 'awaiting_confirmation'
+
+    def test_deal_level_orphan_does_not_overwrite_processing_payout(
+            self, app, sample_user, second_user):
+        """LOW (deal-level): the seller payout is already
+        'processing' under transfer A — a spurious second
+        transfer for the same $45.84 must not re-match it (the
+        candidate set excludes payouts that already carry a
+        transfer id). The payout keeps transfer A, and the
+        spurious event is left alone."""
+        deal = self._gig_ready(app, sample_user, second_user)
+        seller, _referral, _admin, _created = (
+            _find_or_create_deal_payouts(deal))
+        seller.stripe_transfer_id = 'tr_gig_first'
+        seller.set_status('processing')
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_deal_test', 5000)
+        with rs:
+            result = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id='tr_gig_second', amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'copied-row-id'}))
+        db.session.commit()
+        assert result is None
+        assert db.session.get(
+            DealPayout, seller.id).status == 'processing'
+        assert db.session.get(
+            DealPayout, seller.id).stripe_transfer_id == 'tr_gig_first'
+        assert db.session.get(
+            Deal, deal.id).status == 'awaiting_confirmation'
+
 
 # ---------------------------------------------------------------------------
 # Phase 1 fixes round — regression tests (MUST + SHOULD items)
@@ -2699,7 +3279,8 @@ class TestPhase2Sale:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   return_value=SimpleNamespace(id='re_sale')) as refund:
+                   return_value=SimpleNamespace(id='re_sale')) as refund, \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(dispute, sample_admin, 'upheld',
                                        'Refund the buyer.')
         assert ok is True
@@ -3434,7 +4015,8 @@ class TestPhase3Deposit:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   return_value=SimpleNamespace(id='re_dep')) as refund:
+                   return_value=SimpleNamespace(id='re_dep')) as refund, \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(dispute, sample_admin, 'upheld',
                                        'Provider no-show — refund the buyer.')
         assert ok is True
@@ -3787,7 +4369,8 @@ class TestPhase3Deposit:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   return_value=SimpleNamespace(id='re_x')):
+                   return_value=SimpleNamespace(id='re_x')), \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(
                 dispute, sample_admin, 'upheld', 'Buyer was right.')
         assert ok is True
@@ -4423,7 +5006,8 @@ class TestPhase4GroupBuy:
         with patch('stripe.PaymentIntent.retrieve',
                    return_value=_mock_pi('succeeded')), \
              patch('stripe.Refund.create',
-                   return_value=SimpleNamespace(id='re_gb_1')) as refund:
+                   return_value=SimpleNamespace(id='re_gb_1')) as refund, \
+             _mock_transfer_list_empty():
             ok, _msg = resolve_dispute(
                 dispute, sample_admin, 'upheld', 'No delivery proof.')
         assert ok is True
@@ -4810,6 +5394,200 @@ class TestPhase4GroupBuy:
         assert deal.status == 'completed'
         assert deal.payment_status == 'released'
         assert retry_deal_payouts(sample_user.id) == []
+        assert auto_release_sweep() == []
+
+    def test_orphan_transfer_reconciles_group_buy_share(
+            self, app, client, sample_user, second_user, login_as):
+        """S2 (pooled): the release crashes AFTER Transfer.create
+        but BEFORE the commit — the organizer's transfer exists at
+        Stripe, the payout row rolled back. The transfer.paid
+        webhook reconciles the orphan from the transfer's
+        metadata (deal_id + contribution_id): the payout is
+        recreated and marked paid, the share releases, the deal
+        completes — with exactly one transfer, never two."""
+        _set_stripe_keys()
+        _connect_account(sample_user)  # the organizer is the payee
+        deal = self._group_buy_held(app, client, sample_user, login_as)
+        contribution = self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_po_1')
+        login_as(client, 'testuser@example.com')
+        deal = self._deliver(client, deal)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_po_1', 5150)
+        with rs:
+            # THE CRASH, replayed exactly: capture + transfer land
+            # at Stripe, the DB commit never happens — no payout
+            # row exists for the share.
+            stripe.PaymentIntent.capture(
+                'pi_po_1', amount_to_capture=5000)
+            tr = stripe.Transfer.create(
+                amount=4584, currency='CAD',
+                destination='acct_deal_test',
+                source_transaction='pi_po_1',
+                metadata={'deal_id': deal.id,
+                          'payout_id': 'rolled-back-row-id',
+                          'contribution_id': contribution.id},
+                idempotency_key='deal-payout-rolled-back-row-id')
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 0
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id',
+                              'contribution_id': contribution.id}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(deal_id=deal.id).first()
+        assert payout is not None
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert payout.captured_at is not None
+        assert payout.amount == Decimal('45.84')
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'released'
+        assert db.session.get(Deal, deal.id).status == 'completed'
+        assert len(rs.transfers) == 1
+
+    def test_cancel_refused_when_transfer_drew_on_share_hold(
+            self, app, client, sample_user, second_user, login_as):
+        """MUST (fix round 2, pooled): the release crashes AFTER
+        Transfer.create but BEFORE the commit, and the organizer
+        cancels BEFORE transfer.paid arrives. The cancel must be
+        REFUSED — the $50 share capture already paid the
+        organizer $45.84 at Stripe, so refunding the share would
+        double-pay. The share stays held, no refund is issued,
+        and the late webhook then reconciles it: the share
+        releases, the deal completes, exactly one transfer."""
+        _set_stripe_keys()
+        _connect_account(sample_user)  # the organizer is the payee
+        deal = self._group_buy_held(app, client, sample_user, login_as)
+        contribution = self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_pc_1')
+        login_as(client, 'testuser@example.com')
+        deal = self._deliver(client, deal)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_pc_1', 5150)
+        with rs:
+            # THE CRASH, replayed exactly: capture + transfer land
+            # at Stripe, the DB commit never happens — no payout
+            # row exists for the share.
+            stripe.PaymentIntent.capture(
+                'pi_pc_1', amount_to_capture=5000)
+            tr = stripe.Transfer.create(
+                amount=4584, currency='CAD',
+                destination='acct_deal_test',
+                source_transaction='pi_pc_1',
+                metadata={'deal_id': deal.id,
+                          'payout_id': 'rolled-back-row-id',
+                          'contribution_id': contribution.id},
+                idempotency_key='deal-payout-rolled-back-row-id')
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 0
+        # The organizer cancels BEFORE the webhook arrives.
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is False, msg
+        assert 'already in progress' in msg
+        assert rs.refunds == []
+        assert db.session.get(
+            Deal, deal.id).status == 'awaiting_confirmation'
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'held'
+        # The late webhook arrives and reconciles the orphan.
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id',
+                              'contribution_id': contribution.id}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(deal_id=deal.id).first()
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert payout.amount == Decimal('45.84')
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'released'
+        assert db.session.get(Deal, deal.id).status == 'completed'
+        assert len(rs.transfers) == 1
+        assert rs.refunds == []
+
+    def test_share_refund_proceeds_when_no_transfer_drew(
+            self, app, client, sample_user, second_user, login_as):
+        """Negative (pooled): a succeeded share PI with NO
+        transfer drawn on it still refunds in full — the guard
+        must not block legitimate share refunds. (The capture
+        landed, the transfer never did.)"""
+        _set_stripe_keys()
+        _connect_account(sample_user)
+        deal = self._group_buy_held(app, client, sample_user, login_as)
+        contribution = self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_pn_1')
+        login_as(client, 'testuser@example.com')
+        deal = self._deliver(client, deal)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_pn_1', 5150)
+        # The capture landed at Stripe; no transfer was ever
+        # created for this charge.
+        rs.set_pi_status('pi_pn_1', 'succeeded', captured_cents=5000)
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is True, msg
+        assert len(rs.refunds) == 1
+        assert rs.refunds[0]['payment_intent'] == 'pi_pn_1'
+        assert rs.refunds[0]['amount'] == 5150
+        assert db.session.get(Deal, deal.id).status == 'cancelled'
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'refunded'
+
+    def test_all_shares_uncapturable_ends_refunded_not_paid_out(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """SHOULD-1 (Phase 4 re-audit): 2 shares, BOTH holds die
+        before release — the buy ends REFUNDED, not "paid out"
+        for $0: no 'Group buy paid out' notification, no
+        auto-released notification, and the sweep never lists it
+        again (a second sweep returns [])."""
+        _set_stripe_keys()
+        _connect_account(sample_user)
+        deal = self._group_buy_held(app, client, sample_user, login_as)
+        c1 = self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_all_1')
+        c2 = self._join_and_fund(
+            client, deal, 'third@example.com', login_as, 'pi_all_2')
+        login_as(client, 'testuser@example.com')
+        deal = self._deliver(client, deal)
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+
+        # Both holds are dead (expired / canceled) when the sweep
+        # runs: each share drops out, no payout row survives.
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=SimpleNamespace(
+                       id='pi_dead', status='canceled')), \
+             patch('stripe.PaymentIntent.capture'):
+            first = auto_release_sweep()
+        assert db.session.get(
+            DealContribution, c1.id).status == 'cancelled'
+        assert db.session.get(
+            DealContribution, c2.id).status == 'cancelled'
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 0
+        # The next sweep settles the buy as refunded — not
+        # completed, and with no paid-out notice.
+        second = auto_release_sweep()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'refunded'
+        assert deal.payment_status == 'refunded'
+        assert Notification.query.filter_by(
+            type='deal_paid').count() == 0
+        assert Notification.query.filter_by(
+            type='deal_auto_released').count() == 0
+        # And it is never listed again.
         assert auto_release_sweep() == []
 
     def test_transfer_failed_after_paid_reopens_group_buy(
@@ -5257,3 +6035,3999 @@ class TestPhase4GroupBuy:
         # A never-joined admin still can.
         assert can_resolve_deal_dispute(
             db.session.get(Deal, deal.id), sample_admin) is True
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 — Milestone jobs
+# ---------------------------------------------------------------------------
+
+class TestPhase5Milestone:
+    @pytest.fixture(autouse=True)
+    def _enable_milestone_posting(self, monkeypatch):
+        """Milestone posting defaults ON since the one-hold-per-step
+        redesign passed audit + re-audit — the flag is set here
+        explicitly so these tests keep passing even if the default
+        is ever flipped off again (kill-switch)."""
+        import utils.deals as deal_engine
+        monkeypatch.setattr(
+            deal_engine, 'MILESTONE_POSTING_ENABLED', True)
+
+    def _steps_data(self, steps=(('Design the kitchen', '50'),
+                                  ('Build the cabinets', '50'))):
+        """Milestone form fields for the given (title, amount) rows."""
+        data = {}
+        for i, (title, amount) in enumerate(steps, start=1):
+            data[f'milestone_title_{i}'] = title
+            data[f'milestone_amount_{i}'] = amount
+        return data
+
+    def _post_milestone(self, client, price='100',
+                        steps=(('Design the kitchen', '50'),
+                               ('Build the cabinets', '50')),
+                        **overrides):
+        data = {
+            'kind': 'milestone', 'category': 'home_services',
+            'title': 'Renovate my kitchen cabinets',
+            'description': 'Design and build new kitchen cabinets in Laval, two steps.',
+            'price': price, 'currency': 'CAD',
+            'location': 'Laval, QC', 'attestation': 'y',
+        }
+        data.update(self._steps_data(steps))
+        data.update(overrides)
+        return client.post('/deals/post', data=data)
+
+    def _deal_webhook(self, client, deal_id, pi='pi_ms_test',
+                      milestone_id=None):
+        """Deliver a checkout.session.completed event for a
+        poster-funded deal Checkout session (no buyer_id — the
+        poster funded, like a gig) — or, with milestone_id, for
+        ONE step's hold (the redesign's per-step Checkout)."""
+        metadata = {'deal_id': deal_id}
+        if milestone_id is not None:
+            metadata['milestone_id'] = milestone_id
+        event = {
+            'id': f'evt_{uuid.uuid4().hex[:8]}',
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': f'cs_{uuid.uuid4().hex[:8]}',
+                'payment_intent': pi,
+                'metadata': metadata,
+            }},
+        }
+        with patch('stripe.Webhook.construct_event', return_value=event):
+            return client.post(
+                '/bounties/stripe-webhook', data=b'{}',
+                headers={'Stripe-Signature': 't=1,v1=fake'})
+
+    def _milestone_posted(self, app, client, sample_user, login_as,
+                          price='100',
+                          steps=(('Design the kitchen', '50'),
+                                 ('Build the cabinets', '50'))):
+        """A posted milestone job: held on the board at once, NO
+        money held yet, NO deal-level Checkout at posting (one
+        hold per step — the redesign). The steps are stored
+        pending; step 1 becomes current only when the provider
+        takes the job."""
+        _set_stripe_keys()
+        login_as(client, 'testuser@example.com')
+        session = SimpleNamespace(url='https://checkout.stripe.test/ms')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = self._post_milestone(
+                client, price=price, steps=steps)
+        assert resp.status_code == 302, resp.data
+        # No Checkout session is created at posting — a milestone
+        # job holds no money until its first step is funded.
+        assert create.called is False
+        deal = Deal.query.first()
+        assert deal is not None
+        assert deal.kind == 'milestone'
+        assert deal.status == 'held'
+        assert deal.payment_status == 'unsecured'
+        assert deal.stripe_payment_intent is None
+        assert DealMilestone.query.filter_by(
+            deal_id=deal.id).count() == len(steps)
+        return deal
+
+    def _fund_step(self, app, deal, milestone, pi='pi_ms_step'):
+        """Fund ONE step's hold (engine level): the poster pays
+        the step amount + 3% (a $50 step holds $51.50), the
+        webhook secures the step, and the step becomes pending
+        (workable) with its own PaymentIntent. Returns the
+        PaymentIntent id."""
+        _set_stripe_keys()
+        total, fee = contribution_checkout_total(milestone.amount)
+        session = SimpleNamespace(
+            url='https://checkout.stripe.test/ms-step')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            url = fund_milestone_step(
+                deal, milestone,
+                'https://example.test/success',
+                'https://example.test/cancel')
+        assert url == 'https://checkout.stripe.test/ms-step'
+        kwargs = create.call_args.kwargs
+        assert kwargs['payment_intent_data'] == {'capture_method': 'manual'}
+        assert kwargs['metadata'] == {
+            'deal_id': deal.id, 'milestone_id': milestone.id}
+        assert kwargs['idempotency_key'] == (
+            f'deal-{deal.id}-milestone-{milestone.id}-'
+            f'{to_cents(total)}')
+        assert kwargs['line_items'][0]['price_data']['unit_amount'] == (
+            to_cents(total))
+        assert mark_milestone_secured(deal, milestone, pi) is True
+        db.session.commit()
+        milestone = db.session.get(DealMilestone, milestone.id)
+        assert milestone.status == 'pending'
+        assert milestone.payment_intent_id == pi
+        return pi
+
+    def _milestone_active(self, app, sample_user, second_user,
+                          price=100,
+                          steps=(('Design the kitchen', 50),
+                                 ('Build the cabinets', 50))):
+        """Engine-level: a milestone job taken by the provider.
+        Step 1 is current in 'awaiting_funding' (the poster
+        still has to fund it — no money held yet); later steps
+        stay pending. Returns (deal, [milestones in order])."""
+        deal = _make_deal(
+            sample_user, kind='milestone', price=price,
+            payment_status='unsecured',
+            category='home_services',
+            title='Renovate my kitchen cabinets')
+        milestones = []
+        for order, (title, amount) in enumerate(steps):
+            milestone = DealMilestone(
+                deal_id=deal.id, title=title, amount=amount,
+                sort_order=order)
+            db.session.add(milestone)
+            milestones.append(milestone)
+        db.session.commit()
+        assert take_deal(deal, second_user)[0] is True
+        assert deal.status == 'active'
+        assert deal.fulfiller_id == second_user.id
+        assert db.session.get(
+            DealMilestone, milestones[0].id).status == 'awaiting_funding'
+        assert all(
+            db.session.get(DealMilestone, m.id).status == 'pending'
+            for m in milestones[1:])
+        return deal, milestones
+
+    def _pay_step_1(self, app, sample_user, second_user):
+        """An active milestone job with step 1 released via the
+        poster's confirmation (realistic Stripe mock): the $50
+        step's own $51.50 hold is captured for exactly $50 —
+        provider $45.84 / platform $2.41. Returns (deal, [m1, m2],
+        transfer_id, realistic_mock) — the mock is returned so
+        the caller can assert per-PI capture counts."""
+        _set_stripe_keys()
+        if ConnectAccount.query.filter_by(
+                user_id=second_user.id).first() is None:
+            _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_ms_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        rs = _RealisticStripe()
+        rs.add_pi('pi_ms_1', 5150)
+        with rs:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        db.session.commit()
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(Deal, deal.id).status == 'active'
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        assert db.session.get(
+            DealMilestone, m2.id).payment_intent_id is None
+        assert rs.capture_count('pi_ms_1') == 1
+        assert rs.captured_amount('pi_ms_1') == 5000
+        assert len(rs.transfers) == 1
+        return deal, milestones, rs.transfers[0]['id'], rs
+
+    # -- Phase 5 audit follow-ups (pre-work) ------------------------
+
+    def test_dismissed_dispute_restores_step_clock(
+            self, app, sample_user, second_user, sample_admin):
+        """P-A: a step marked done, dispute opened, clock expires
+        during the dispute — dismissal mints a FRESH 3-day step
+        clock instead of leaving the step's auto_release_at in
+        the past (the next sweep would have released it at once)."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_pa_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'The first step does not look finished to me, please check.')
+        assert dispute is not None, error
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'disputed'
+        # The 3-day clock expires while the dispute is open.
+        m1 = db.session.get(DealMilestone, m1.id)
+        m1.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        ok, _msg = resolve_dispute(dispute, sample_admin, 'dismissed')
+        assert ok is True
+        db.session.commit()
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'awaiting_confirmation'
+        assert m1.auto_release_at is not None
+        assert _as_aware_utc(m1.auto_release_at) > utc_now()
+        assert _as_aware_utc(m1.auto_release_at) > (
+            utc_now() + timedelta(days=2))
+        assert _as_aware_utc(m1.auto_release_at) <= (
+            utc_now() + timedelta(days=3, minutes=5))
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # And the sweep does NOT release it now.
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             _mock_transfers('tr_pa_1'):
+            released = auto_release_sweep()
+        assert deal.id not in released
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+
+    def test_dismissed_dispute_mints_fresh_step_clock_always(
+            self, app, sample_user, second_user, sample_admin):
+        """S1: a step marked done, dispute opened + dismissed with
+        most of the 3-day clock still left — dismissal mints a
+        FRESH 3-day step clock (gig parity), not the leftover
+        minutes: a dispute must never shrink the poster's window
+        to confirm or dispute again, however long the dispute
+        took. The dispute is LONG on purpose: the clock is moved
+        to ~1 day left at dismissal, so the old code (which kept
+        the leftover) FAILS this test while the fresh-clock code
+        passes — an instantaneous dispute cannot discriminate,
+        since its leftover reads ~3d either way. The sweep does
+        NOT release the step afterwards."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_s1_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'The first step does not look finished to me, please check.')
+        assert dispute is not None, error
+        db.session.commit()
+        # Simulate a LONG dispute: 2 days pass while it is open,
+        # so only ~1 day of the original clock is left at
+        # dismissal.
+        m1 = db.session.get(DealMilestone, m1.id)
+        m1.auto_release_at = utc_now() + timedelta(days=1)
+        db.session.commit()
+        leftover_at_dismissal = timedelta(days=1)
+        ok, _msg = resolve_dispute(dispute, sample_admin, 'dismissed')
+        assert ok is True
+        db.session.commit()
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'awaiting_confirmation'
+        fresh = _as_aware_utc(m1.auto_release_at) - utc_now()
+        # Fresh clock: ~3 days, NOT the ~1 day leftover.
+        assert fresh > timedelta(days=2), fresh
+        assert fresh <= timedelta(days=3, minutes=5), fresh
+        assert fresh > leftover_at_dismissal + timedelta(hours=1), (
+            f'clock not refreshed: fresh={fresh} '
+            f'leftover={leftover_at_dismissal}')
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # And the sweep does NOT release it now.
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             _mock_transfers('tr_s1_1'):
+            released = auto_release_sweep()
+        assert deal.id not in released
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+
+    def test_out_of_order_confirm_refused_after_reversal_reopen(
+            self, app, sample_user, second_user):
+        """P-B: step 1 released, step 2 marked done, step 1's
+        transfer then fails — step 1 returns to awaiting
+        confirmation while step 2 is awaiting too. Confirming
+        (or releasing) step 2 while step 1 is still unpaid is
+        refused; step 1 itself still confirms fine."""
+        deal, milestones, tr1, rs1 = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        # Step 2 is current and awaiting funding — fund it before
+        # it can be marked done.
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        self._fund_step(app, deal, m2, pi='pi_ms_2')
+        assert mark_milestone_done(deal, m2, second_user)[0] is True
+        db.session.commit()
+        # Step 1's transfer fails after it was reported paid: the
+        # step reopens to awaiting_confirmation.
+        handle_transfer_event(
+            'transfer.failed', SimpleNamespace(id=tr1))
+        db.session.commit()
+        m1 = db.session.get(DealMilestone, m1.id)
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m1.status == 'awaiting_confirmation'
+        assert m2.status == 'awaiting_confirmation'
+        assert db.session.get(Deal, deal.id).status == 'active'
+        ok, msg = confirm_milestone(deal, m2, sample_user)
+        assert ok is False
+        assert 'order' in msg
+        ok, msg = release_milestone_escrow(deal, m2)
+        assert ok is False
+        assert 'order' in msg
+        # Step 1 is the current step again — it still confirms,
+        # and the retry does NOT capture its PI a second time
+        # (captured_at is set: only the transfer is re-attempted).
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_ms_1', 5150)
+        rs2.set_pi_status('pi_ms_1', 'succeeded', captured_cents=5000)
+        rs2.add_pi('pi_ms_2', 5150)
+        with rs2:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        assert rs2.capture_count('pi_ms_1') == 0
+        assert len(rs2.transfers) == 1
+        assert rs2.transfers[0]['source'] == 'pi_ms_1'
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+
+    def test_blank_step_title_rejected_by_engine(
+            self, app, sample_user):
+        """P-C: a blank / whitespace-only step title is refused
+        by validate_milestone_set (the form already refuses it —
+        this is the engine backstop, so a bypassed form can never
+        fund a nameless step)."""
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                100, [('   ', 50), ('Build the cabinets', 50)])
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                100, [('', 50), ('Build the cabinets', 50)])
+        deal = _make_deal(sample_user, kind='milestone', price=100)
+        db.session.add(DealMilestone(
+            deal_id=deal.id, title='  ', amount=50, sort_order=0))
+        db.session.add(DealMilestone(
+            deal_id=deal.id, title='Build the cabinets', amount=50,
+            sort_order=1))
+        db.session.commit()
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                deal.price, list(deal.milestones))
+        # A titled set still passes.
+        assert validate_milestone_set(
+            100, [('Design the kitchen', 50),
+                  ('Build the cabinets', 50)]) == [
+            Decimal('50'), Decimal('50')]
+
+    # -- floors / validation --------------------------------------------
+
+    def test_milestone_floor_model(self, app, sample_user):
+        """$20 is the milestone total floor — $19 raises, $20
+        passes, $0 and None raise (a $0 total could never split
+        into $5+ steps), and the kwarg-order bypass is closed
+        (price before kind)."""
+        from models.deal import MIN_MILESTONE_PRICE_CAD
+        assert MIN_MILESTONE_PRICE_CAD == 20
+        with pytest.raises(ValueError):
+            Deal(kind='milestone', poster_id=sample_user.id, price=19,
+                 title='Cheap milestone job', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='milestone', poster_id=sample_user.id, price=0,
+                 title='Free milestone job', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='milestone', poster_id=sample_user.id, price=None,
+                 title='Priceless milestone', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(price=19, kind='milestone', poster_id=sample_user.id,
+                 title='Cheap milestone job', description='y' * 30)
+        ok = Deal(kind='milestone', poster_id=sample_user.id, price=20,
+                  title='Twenty dollar job', description='y' * 30)
+        db.session.add(ok)
+        db.session.commit()
+
+    def test_milestone_floor_at_form(
+            self, app, client, sample_user, login_as):
+        """The form rejects a $19 total and accepts $20."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(
+            client, price='19',
+            steps=(('Only step one', '10'), ('Only step two', '9')))
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'at least $20' in resp.data
+        resp = self._post_milestone(
+            client, price='20',
+            steps=(('Only step one', '10'), ('Only step two', '10')))
+        assert resp.status_code == 302
+        assert Deal.query.count() == 1
+
+    def test_milestone_sum_mismatch_rejected(
+            self, app, client, sample_user, second_user, login_as):
+        """Steps must add up to the total exactly: 40 + 50 != 100
+        is refused at the form, at the engine validator, and at
+        the fund backstop (a persisted mismatched set cannot be
+        funded) — never silently adjusted."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(
+            client, price='100',
+            steps=(('Design the kitchen', '40'),
+                   ('Build the cabinets', '50')))
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'add up to the total price' in resp.data
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                100, [('Design the kitchen', Decimal('40')),
+                      ('Build the cabinets', Decimal('50'))])
+        ok = validate_milestone_set(
+            100, [('Design the kitchen', Decimal('50')),
+                  ('Build the cabinets', Decimal('50'))])
+        assert ok == [Decimal('50'), Decimal('50')]
+        # The fund backstop: a milestone job NEVER funds at the
+        # deal level (one hold per step) — fund_deal refuses it
+        # outright, so a mismatched set persisted behind the
+        # form's back can never hold the poster's money.
+        deal = _make_deal(sample_user, kind='milestone', price=100)
+        for order, amount in enumerate((40, 50)):
+            db.session.add(DealMilestone(
+                deal_id=deal.id, title=f'Step {order + 1}',
+                amount=amount, sort_order=order))
+        db.session.commit()
+        with pytest.raises(ValueError, match='one step at a time'):
+            fund_deal(deal, 'https://example.test/success',
+                      'https://example.test/cancel')
+
+    def test_milestone_count_rules(
+            self, app, client, sample_user, login_as):
+        """At least 2 steps (a 1-step job is a gig — the form
+        points at gigs) and at most 5 (the engine validator
+        refuses 6); 5 steps pass the validator."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(
+            client, price='50', steps=(('Only step', '50'),))
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'at least 2 steps' in resp.data
+        assert b'one-step job is a gig' in resp.data
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                100, [(f'Step {i}', Decimal('20'))
+                      for i in range(6)])
+        ok = validate_milestone_set(
+            100, [(f'Step {i}', Decimal('20')) for i in range(5)])
+        assert len(ok) == 5
+
+    def test_milestone_amount_floor(
+            self, app, client, sample_user, login_as):
+        """Each step needs at least $5 — a $4 step is refused at
+        the form and at the engine validator."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(
+            client, price='100',
+            steps=(('Design the kitchen', '4'),
+                   ('Build the cabinets', '96')))
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'at least $5' in resp.data
+        with pytest.raises(ValueError):
+            validate_milestone_set(
+                100, [('Design the kitchen', Decimal('4')),
+                      ('Build the cabinets', Decimal('96'))])
+
+    # -- posting / board / detail ----------------------------------------
+
+    def test_milestone_post_stores_steps(
+            self, app, client, sample_user, login_as):
+        """Posting stores the steps (titles, amounts, order) on
+        the held deal, and the post page offers milestone in the
+        kind selector with the steps block. No money is held at
+        posting — the job lists at once, waiting for a provider."""
+        login_as(client, 'testuser@example.com')
+        resp = client.get('/deals/post?kind=milestone')
+        assert resp.status_code == 200
+        assert b'selected value="milestone"' in resp.data
+        assert b'Milestone steps' in resp.data
+        resp = self._post_milestone(client)
+        assert resp.status_code == 302
+        deal = Deal.query.first()
+        assert deal is not None
+        assert deal.kind == 'milestone'
+        assert deal.status == 'held'
+        assert deal.payment_status == 'unsecured'
+        assert deal.stripe_payment_intent is None
+        assert deal.price == Decimal('100')
+        assert deal.payer_is_poster is True
+        milestones = DealMilestone.query.filter_by(
+            deal_id=deal.id).order_by(
+            DealMilestone.sort_order).all()
+        assert [(m.title, m.amount) for m in milestones] == [
+            ('Design the kitchen', Decimal('50')),
+            ('Build the cabinets', Decimal('50')),
+        ]
+        assert all(m.status == 'pending' for m in milestones)
+        assert all(m.payment_intent_id is None for m in milestones)
+
+    def test_milestone_board_and_detail(
+            self, app, client, sample_user, second_user, login_as):
+        """A posted milestone job lists on the board (kind filter
+        finds it, the gig filter does not — it is visible from
+        'held' with no money held yet) and the detail shows the
+        step checklist, the progress line and the per-step
+        protection explainer. Before take, both steps show
+        Pending (neither is funded)."""
+        deal = self._milestone_posted(
+            app, client, sample_user, login_as)
+        resp = client.get('/deals/?kind=milestone')
+        assert resp.status_code == 200
+        assert b'Renovate my kitchen cabinets' in resp.data
+        resp = client.get('/deals/?kind=gig')
+        assert b'Renovate my kitchen cabinets' not in resp.data
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Milestone steps' in resp.data
+        assert b'Design the kitchen' in resp.data
+        assert b'Build the cabinets' in resp.data
+        assert b'Step 1 of 2' in resp.data
+        assert b'CA$0.00 of CA$100.00 released' in resp.data
+        assert b'Each step gets its own hold' in resp.data
+        assert b'Current step' in resp.data
+        assert b'Pending' in resp.data
+        assert b'Funded' not in resp.data
+        assert b'Awaiting funding' not in resp.data
+
+    def test_milestone_role_buttons(
+            self, app, client, sample_user, second_user, login_as):
+        """Only the current step has action buttons, and only for
+        the right side: while step 1 awaits funding, the POSTER
+        sees 'Fund step 1 ($50.00)' and the provider sees no
+        action at all; once funded, the provider sees 'Mark step
+        done' (the poster does not); once marked, the poster sees
+        'Confirm step done' (the provider does not). The
+        gig-style mark-done/confirm buttons never show for
+        milestone jobs."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1 = milestones[0]
+        # Step 1 awaits funding: only the poster has an action.
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Fund step 1 (CA$50.00)' in resp.data
+        assert b'Awaiting funding' in resp.data
+        assert b'Mark step done' not in resp.data
+        assert b'Confirm step done' not in resp.data
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Fund step 1' not in resp.data
+        assert b'Mark step done' not in resp.data
+        assert b'Confirm step done' not in resp.data
+        assert b'>Mark done<' not in resp.data
+        assert b'>Confirm<' not in resp.data
+        # Funded: the provider marks done, the poster does not.
+        self._fund_step(app, deal, m1, pi='pi_rb_1')
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Mark step done' in resp.data
+        assert b'Fund step 1' not in resp.data
+        assert b'Confirm step done' not in resp.data
+        assert b'Funded' in resp.data
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert b'Mark step done' not in resp.data
+        assert b'Confirm step done' not in resp.data
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert b'Confirm step done' in resp.data
+        assert b'Mark step done' not in resp.data
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert b'Confirm step done' not in resp.data
+        assert b'Waiting for confirmation' in resp.data
+
+    def test_milestone_draft_round_trip(
+            self, app, client, sample_user, login_as):
+        """Draft-first posting keeps the step list: an anonymous
+        submit stashes the titles + amounts, and after sign-in
+        the draft restores them on the post page."""
+        resp = self._post_milestone(client)
+        assert resp.status_code == 302
+        assert '/auth/login' in resp.location
+        assert Deal.query.count() == 0
+        login_as(client, 'testuser@example.com')
+        resp = client.get('/deals/post?draft=1')
+        assert resp.status_code == 200
+        assert b'Design the kitchen' in resp.data
+        assert b'Build the cabinets' in resp.data
+        assert b'Milestone steps' in resp.data
+        resp = self._post_milestone(client)
+        assert resp.status_code == 302
+        deal = Deal.query.first()
+        assert deal is not None
+        assert deal.status == 'held'
+        assert DealMilestone.query.filter_by(
+            deal_id=deal.id).count() == 2
+
+    # -- take ------------------------------------------------------------
+
+    def test_milestone_take_rules(
+            self, app, client, sample_user, second_user, login_as):
+        """The poster cannot take their own job; a deactivated
+        user cannot take; the provider takes and the deal goes
+        active — step 1 becomes current in 'awaiting_funding'
+        (the poster is told to fund it), step 2 stays pending
+        with no hold."""
+        deal = self._milestone_posted(
+            app, client, sample_user, login_as)
+        # The poster cannot take their own job (route + engine).
+        login_as(client, 'testuser@example.com')
+        resp = client.post(f'/deals/{deal.id}/take')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).fulfiller_id is None
+        assert take_deal(deal, sample_user)[0] is False
+        # A deactivated user is refused. (The fixture object is
+        # stale — the fixtures live in another session — so the
+        # take uses the freshly loaded row, like the engine does.)
+        from models.user import User
+        deactivated = db.session.get(User, second_user.id)
+        deactivated.is_active = False
+        db.session.commit()
+        assert take_deal(deal, deactivated)[0] is False
+        deactivated.is_active = True
+        db.session.commit()
+        # The provider takes: active, step 1 awaiting funding,
+        # step 2 still pending with no hold.
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/{deal.id}/take')
+        assert resp.status_code == 302
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert deal.fulfiller_id == second_user.id
+        steps = DealMilestone.query.filter_by(
+            deal_id=deal.id).order_by(
+            DealMilestone.sort_order).all()
+        assert steps[0].status == 'awaiting_funding'
+        assert steps[0].payment_intent_id is None
+        assert steps[1].status == 'pending'
+        assert steps[1].payment_intent_id is None
+        # The poster was told to fund step 1.
+        fund_note = Notification.query.filter_by(
+            recipient_id=sample_user.id, type='deal_funded').all()
+        assert any('Fund step 1' in (n.title or '')
+                   for n in fund_note)
+
+    # -- full lifecycle ---------------------------------------------------
+
+    def test_milestone_lifecycle_end_to_end(
+            self, app, client, sample_user, second_user, login_as):
+        """Post -> NO Checkout at posting, deal held with no money
+        held -> provider takes -> step 1 awaiting funding (step 2
+        has no hold, poster not charged) -> poster funds step 1
+        ($51.50 hold, its own PI) -> webhook secures -> provider
+        marks done -> poster confirms -> capture $50 from step
+        1's PI ONLY -> provider $45.84 / platform $2.41, step 1
+        released -> step 2 becomes current awaiting funding
+        (still no PI) -> poster funds step 2 ($51.50, a DIFFERENT
+        PI) -> mark done -> 3-day sweep releases -> provider
+        another $45.84 / platform $2.41, deal completed. Totals:
+        provider $91.68 / platform $4.82 / poster charged $51.50
+        + $51.50 across the two holds (never $103 up front).
+        Step 1's PI was captured exactly once and never touched
+        again — the realistic mock raises on a second capture."""
+        _set_stripe_keys()
+        _connect_account(second_user)  # the provider is the payee
+        deal = self._milestone_posted(
+            app, client, sample_user, login_as)
+        milestones = DealMilestone.query.filter_by(
+            deal_id=deal.id).order_by(
+            DealMilestone.sort_order).all()
+        m1, m2 = milestones
+        # The provider takes it: step 1 awaits funding.
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/{deal.id}/take')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).status == 'active'
+        m1 = db.session.get(DealMilestone, m1.id)
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m1.status == 'awaiting_funding'
+        assert m1.payment_intent_id is None
+        assert m2.status == 'pending'
+        assert m2.payment_intent_id is None
+        # Step 1: the poster funds it through the route — a $50
+        # step holds $51.50 (step + 3%), its own PI, its own
+        # idempotency key.
+        login_as(client, 'testuser@example.com')
+        session = SimpleNamespace(url='https://checkout.stripe.test/ms1')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(f'/deals/milestones/{m1.id}/fund')
+        assert resp.status_code == 302
+        assert resp.location == 'https://checkout.stripe.test/ms1'
+        kwargs = create.call_args.kwargs
+        assert kwargs['payment_intent_data'] == {'capture_method': 'manual'}
+        assert kwargs['metadata'] == {
+            'deal_id': deal.id, 'milestone_id': m1.id}
+        assert kwargs['idempotency_key'] == (
+            f'deal-{deal.id}-milestone-{m1.id}-5150')
+        assert kwargs['line_items'][0]['price_data']['unit_amount'] == 5150
+        resp = self._deal_webhook(client, deal.id, pi='pi_ms_1',
+                                  milestone_id=m1.id)
+        assert resp.status_code == 200
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'pending'
+        assert m1.payment_intent_id == 'pi_ms_1'
+        # The provider is told the step is funded.
+        fund_note = Notification.query.filter_by(
+            recipient_id=second_user.id, type='deal_funded').all()
+        assert any('Step funded' in (n.title or '')
+                   for n in fund_note)
+        # Step 1: provider marks done (route), poster confirms
+        # (route) — the release captures exactly $50 from step
+        # 1's OWN PI, under the realistic mock.
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/milestones/{m1.id}/mark-done')
+        assert resp.status_code == 302
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'awaiting_confirmation'
+        assert m1.auto_release_at is not None
+        # The 3-day clock: the gig default, not 48h. (SQLite
+        # reads the stored deadline back naive — normalize it
+        # before comparing with the aware utc_now().)
+        assert _as_aware_utc(
+            m1.auto_release_at) - utc_now() > timedelta(days=2)
+        assert _as_aware_utc(
+            m1.auto_release_at) - utc_now() <= timedelta(days=3)
+        login_as(client, 'testuser@example.com')
+        rs1 = _RealisticStripe()
+        rs1.add_pi('pi_ms_1', 5150)
+        with rs1:
+            resp = client.post(f'/deals/milestones/{m1.id}/confirm')
+        assert resp.status_code == 302
+        assert rs1.capture_calls == [('pi_ms_1', 5000)]
+        assert len(rs1.transfers) == 1
+        assert rs1.transfers[0]['amount'] == 4584
+        assert rs1.transfers[0]['source'] == 'pi_ms_1'
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'released'
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert milestone_released_total(deal) == Decimal('50')
+        assert current_milestone(deal).id == m2.id
+        # Step 2 became current and awaits funding — still no PI,
+        # poster still not charged for it.
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m2.status == 'awaiting_funding'
+        assert m2.payment_intent_id is None
+        payout1 = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout1 is not None
+        assert payout1.kind == 'seller'
+        assert payout1.recipient_id == second_user.id
+        assert payout1.gross_amount == Decimal('50')
+        assert payout1.amount == Decimal('45.84')
+        assert payout1.platform_fee == Decimal('2.41')
+        assert payout1.status == 'processing'
+        assert payout1.stripe_transfer_id == rs1.transfers[0]['id']
+        # Step 2: the poster funds it — a DIFFERENT PI, another
+        # $51.50 hold. The poster was never charged $103 up front.
+        session2 = SimpleNamespace(url='https://checkout.stripe.test/ms2')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session2) as create2:
+            resp = client.get(f'/deals/milestones/{m2.id}/fund')
+        assert resp.status_code == 302
+        assert resp.location == 'https://checkout.stripe.test/ms2'
+        kwargs2 = create2.call_args.kwargs
+        assert kwargs2['metadata'] == {
+            'deal_id': deal.id, 'milestone_id': m2.id}
+        assert kwargs2['idempotency_key'] == (
+            f'deal-{deal.id}-milestone-{m2.id}-5150')
+        assert kwargs2['line_items'][0]['price_data']['unit_amount'] == 5150
+        assert kwargs2['idempotency_key'] != kwargs['idempotency_key']
+        resp = self._deal_webhook(client, deal.id, pi='pi_ms_2',
+                                  milestone_id=m2.id)
+        assert resp.status_code == 200
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m2.status == 'pending'
+        assert m2.payment_intent_id == 'pi_ms_2'
+        assert m2.payment_intent_id != m1.payment_intent_id
+        # Step 2: provider marks done, the poster stays silent —
+        # the 3-day sweep releases exactly that step, from ITS
+        # OWN PI. Step 1's PI is never touched again.
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/milestones/{m2.id}/mark-done')
+        assert resp.status_code == 302
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m2.status == 'awaiting_confirmation'
+        # The sweep does nothing before the deadline.
+        assert auto_release_sweep() == []
+        m2.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_ms_1', 5150)
+        rs2.set_pi_status('pi_ms_1', 'succeeded', captured_cents=5000)
+        rs2.add_pi('pi_ms_2', 5150)
+        with rs2:
+            released = auto_release_sweep()
+        assert deal.id in released
+        assert rs2.capture_calls == [('pi_ms_2', 5000)]
+        assert rs2.capture_count('pi_ms_1') == 0
+        assert len(rs2.transfers) == 1
+        assert rs2.transfers[0]['source'] == 'pi_ms_2'
+        m2 = db.session.get(DealMilestone, m2.id)
+        assert m2.status == 'released'
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert current_milestone(deal) is None
+        payout2 = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m2.id).first()
+        assert payout2 is not None
+        assert payout2.id != payout1.id
+        assert payout2.amount == Decimal('45.84')
+        assert payout2.platform_fee == Decimal('2.41')
+        # Both transfers landing completes the deal — not before.
+        handle_transfer_event(
+            'transfer.paid',
+            SimpleNamespace(id=rs1.transfers[0]['id']))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'active'
+        handle_transfer_event(
+            'transfer.paid',
+            SimpleNamespace(id=rs2.transfers[0]['id']))
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'completed'
+        assert deal.payment_status == 'released'
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id).order_by(DealPayout.created_at).all()
+        assert len(payouts) == 2
+        assert sum(p.amount for p in payouts) == Decimal('91.68')
+        assert sum(p.platform_fee for p in payouts) == Decimal('4.82')
+        assert all(p.status == 'completed' for p in payouts)
+
+    # -- sequential steps -------------------------------------------------
+
+    def test_milestone_sequential_mark_done_refused(
+            self, app, client, sample_user, second_user, login_as):
+        """Step 2 cannot be marked done before step 1 is released
+        — refused by the engine and by the route, and step 2 stays
+        pending. An unfunded step cannot be marked done either
+        (the poster has to fund it first). Once step 1 releases,
+        step 2 still needs funding before it is markable."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        ok, _msg = mark_milestone_done(deal, m2, second_user)
+        assert ok is False
+        assert db.session.get(DealMilestone, m2.id).status == 'pending'
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/milestones/{m2.id}/mark-done')
+        assert resp.status_code == 302
+        assert db.session.get(DealMilestone, m2.id).status == 'pending'
+        # Step 1 itself is unfunded: marking it done is refused
+        # until the poster funds it.
+        ok, msg = mark_milestone_done(deal, m1, second_user)
+        assert ok is False
+        assert 'funding' in msg
+        self._fund_step(app, deal, m1, pi='pi_seq_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        _set_stripe_keys()
+        _connect_account(second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_seq_1', 5150)
+        with rs:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        # Step 2 is current now, but still unfunded — marking
+        # done is refused until the poster funds it too.
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        ok, msg = mark_milestone_done(deal, m2, second_user)
+        assert ok is False
+        assert 'funding' in msg
+        self._fund_step(app, deal, m2, pi='pi_seq_2')
+        assert mark_milestone_done(deal, m2, second_user)[0] is True
+
+    def test_milestone_confirm_roles_refused(
+            self, app, sample_user, second_user):
+        """Out-of-order confirm is refused; the provider cannot
+        confirm their own step (poster-only); the poster cannot
+        mark a step done (provider-only); an unfunded step cannot
+        be marked done at all."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        # Out of order: step 2 is not awaiting confirmation.
+        ok, _msg = confirm_milestone(deal, m2, sample_user)
+        assert ok is False
+        # The poster cannot mark a step done.
+        ok, _msg = mark_milestone_done(deal, m1, sample_user)
+        assert ok is False
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_funding'
+        # An unfunded step cannot be marked done, by anyone.
+        ok, msg = mark_milestone_done(deal, m1, second_user)
+        assert ok is False
+        assert 'funding' in msg
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_funding'
+        # The provider cannot confirm their own step.
+        self._fund_step(app, deal, m1, pi='pi_cr_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        ok, _msg = confirm_milestone(deal, m1, second_user)
+        assert ok is False
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+
+    # -- sweep ------------------------------------------------------------
+
+    def test_milestone_sweep_releases_only_current_step(
+            self, app, sample_user, second_user):
+        """3 steps ($40/$30/$30): step 1 confirmed and paid, step 2
+        marked done and left past its 3-day deadline — the sweep
+        releases exactly step 2 (from step 2's own PI), step 3
+        becomes current awaiting funding, and the deal is NOT
+        completed."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user,
+            steps=(('Step one', 40), ('Step two', 30), ('Step three', 30)))
+        m1, m2, m3 = milestones
+        self._fund_step(app, deal, m1, pi='pi_sw_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        rs1 = _RealisticStripe()
+        rs1.add_pi('pi_sw_1', 4120)
+        with rs1:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        assert rs1.capture_calls == [('pi_sw_1', 4000)]
+        db.session.commit()
+        self._fund_step(app, deal, m2, pi='pi_sw_2')
+        assert mark_milestone_done(deal, m2, second_user)[0] is True
+        db.session.commit()
+        # The sweep does nothing before the deadline.
+        assert auto_release_sweep() == []
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_confirmation'
+        m2.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_sw_1', 4120)
+        rs2.set_pi_status('pi_sw_1', 'succeeded', captured_cents=4000)
+        rs2.add_pi('pi_sw_2', 3090)
+        with rs2:
+            released = auto_release_sweep()
+        assert deal.id in released
+        assert rs2.capture_calls == [('pi_sw_2', 3000)]
+        assert rs2.capture_count('pi_sw_1') == 0
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'released'
+        assert db.session.get(DealMilestone, m3.id).status == 'awaiting_funding'
+        assert db.session.get(
+            DealMilestone, m3.id).payment_intent_id is None
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert current_milestone(deal).id == m3.id
+        assert milestone_released_total(deal) == Decimal('70')
+
+    # -- disputes ----------------------------------------------------------
+
+    def test_milestone_dispute_upheld_mid_job_unfunded_step(
+            self, app, sample_user, second_user, sample_admin):
+        """Dispute after step 1 was paid, step 2 still UNFUNDED
+        (awaiting funding, no hold): upheld ends the deal
+        refunded, step 2 is cancelled, step 1 stays released/paid
+        — and NO Stripe call happens at all, because nothing was
+        held. The message says exactly that: no money was held,
+        nothing was charged."""
+        deal, milestones, _tr_id, _rs = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        assert db.session.get(
+            DealMilestone, m2.id).payment_intent_id is None
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'The second step was never started, I want my money back.')
+        assert dispute is not None, error
+        assert db.session.get(Deal, deal.id).status == 'disputed'
+        db.session.commit()
+        rs = _RealisticStripe()
+        with rs:
+            ok, _msg = resolve_dispute(
+                dispute, sample_admin, 'upheld', 'Step 2 never started.')
+        assert ok is True
+        # Nothing was held, so Stripe was never touched — no
+        # cancel, no capture, no refund.
+        assert rs.cancel_calls == []
+        assert rs.capture_calls == []
+        assert rs.refunds == []
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'refunded'
+        assert deal.payment_status == 'refunded'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'cancelled'
+        # The provider stays on the deal: they did step 1 and were
+        # paid for it.
+        assert deal.fulfiller_id == second_user.id
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).count() == 1
+        refund_note = Notification.query.filter_by(
+            recipient_id=sample_user.id, type='deal_refunded').all()
+        assert any('No money was held' in (n.body or '')
+                   for n in refund_note)
+
+    def test_milestone_dispute_upheld_mid_job_funded_step(
+            self, app, sample_user, second_user, sample_admin):
+        """Dispute after step 1 was paid, step 2 FUNDED ($50
+        held): upheld cancels step 2's hold — and only that hold
+        — back to the poster, step 2 is cancelled, the deal ends
+        refunded, step 1 stays paid. The message says the hold
+        was released, not that a balance was refunded."""
+        deal, milestones, _tr_id, _rs = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m2, pi='pi_du_2')
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'The second step was never started, I want my money back.')
+        assert dispute is not None, error
+        assert db.session.get(Deal, deal.id).status == 'disputed'
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_du_2', 5150)
+        with rs:
+            ok, _msg = resolve_dispute(
+                dispute, sample_admin, 'upheld', 'Step 2 never started.')
+        assert ok is True
+        # Step 2's hold — and only step 2's hold — was released.
+        assert rs.cancel_calls == ['pi_du_2']
+        assert rs.capture_calls == []
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'refunded'
+        assert deal.payment_status == 'refunded'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'cancelled'
+        assert deal.fulfiller_id == second_user.id
+        refund_note = Notification.query.filter_by(
+            recipient_id=sample_user.id, type='deal_refunded').all()
+        assert any('hold was released back to the poster'
+                   in (n.body or '') for n in refund_note)
+        assert not any('remaining held balance' in (n.body or '')
+                       for n in refund_note)
+
+    def test_milestone_dispute_upheld_uneven_steps(
+            self, app, sample_user, second_user, sample_admin):
+        """Uneven $30/$70 steps: step 1 ($30) paid, step 2 ($70)
+        funded — upheld cancels step 2's $72.10 hold, step 1
+        stays paid at $27.39 / $1.44, deal refunded."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user,
+            price=100,
+            steps=(('First part', 30), ('Second part', 70)))
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_un_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        rs1 = _RealisticStripe()
+        rs1.add_pi('pi_un_1', 3090)
+        with rs1:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        payout1 = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout1.amount == Decimal('27.39')
+        assert payout1.platform_fee == Decimal('1.44')
+        self._fund_step(app, deal, m2, pi='pi_un_2')
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'The second part was never started.')
+        assert dispute is not None, error
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_un_2', 7210)
+        with rs2:
+            ok, _msg = resolve_dispute(
+                dispute, sample_admin, 'upheld', 'Step 2 never started.')
+        assert ok is True
+        assert rs2.cancel_calls == ['pi_un_2']
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'refunded'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'cancelled'
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).count() == 1
+
+    def test_milestone_dispute_dismissed_resumes(
+            self, app, sample_user, second_user, sample_admin):
+        """Dispute after step 1 was paid: while it is open the
+        step cannot release (frozen); dismissed, the deal resumes
+        where it was and step 2 — still awaiting funding — can be
+        funded and marked done again."""
+        deal, milestones, _tr_id, _rs = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        dispute, error = open_dispute(
+            deal, sample_user,
+            'I think step 2 should have started already, please check.')
+        assert dispute is not None, error
+        db.session.commit()
+        assert mark_milestone_done(deal, m2, second_user)[0] is False
+        ok, _msg = release_milestone_escrow(deal, m2)
+        assert ok is False
+        ok, _msg = resolve_dispute(dispute, sample_admin, 'dismissed')
+        assert ok is True
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        self._fund_step(app, deal, m2, pi='pi_dd_2')
+        assert mark_milestone_done(deal, m2, second_user)[0] is True
+
+    # -- cancel ------------------------------------------------------------
+
+    def test_milestone_cancel_mid_job(
+            self, app, sample_user, second_user):
+        """Cancel after step 1 was paid and step 2 FUNDED: step
+        2's hold is released, the deal ends cancelled, step 2 is
+        cancelled and step 1 stays paid. The provider cannot
+        cancel; after all steps release, cancel is refused."""
+        deal, milestones, _tr_id, _rs = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m2, pi='pi_cx_2')
+        # The provider cannot cancel unilaterally — a dispute is
+        # their remedy.
+        ok, _msg = cancel_deal(deal, second_user)
+        assert ok is False
+        assert db.session.get(Deal, deal.id).status == 'active'
+        rs = _RealisticStripe()
+        rs.add_pi('pi_cx_2', 5150)
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        assert ok is True
+        assert 'hold was released' in msg
+        assert 'Steps already paid stay paid' in msg
+        assert rs.cancel_calls == ['pi_cx_2']
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'cancelled'
+        assert deal.payment_status == 'refunded'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'cancelled'
+        # Cancel after completion is refused.
+        deal2, milestones2, tr2_1, _rs2 = self._pay_step_1(
+            app, sample_user, second_user)
+        self._fund_step(app, deal2, milestones2[1], pi='pi_cx_2b')
+        assert mark_milestone_done(
+            deal2, milestones2[1], second_user)[0] is True
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_cx_2b', 5150)
+        with rs2:
+            ok, _msg = confirm_milestone(
+                deal2, milestones2[1], sample_user)
+        assert ok is True
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id=tr2_1))
+        handle_transfer_event(
+            'transfer.paid',
+            SimpleNamespace(id=rs2.transfers[0]['id']))
+        db.session.commit()
+        assert db.session.get(Deal, deal2.id).status == 'completed'
+        ok, _msg = cancel_deal(deal2, sample_user)
+        assert ok is False
+
+    def test_milestone_cancel_unfunded_step(
+            self, app, sample_user, second_user):
+        """Cancel after step 1 was paid, step 2 still UNFUNDED:
+        no hold exists, so Stripe is never touched, the deal ends
+        cancelled — and the message says exactly that: no money
+        was held, nothing was charged. Step 1 stays paid."""
+        deal, milestones, _tr_id, _rs = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        rs = _RealisticStripe()
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        assert ok is True
+        assert 'no money was held' in msg
+        assert 'Steps already paid stay paid' in msg
+        assert rs.cancel_calls == []
+        assert rs.capture_calls == []
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'cancelled'
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(DealMilestone, m2.id).status == 'cancelled'
+        cancel_note = Notification.query.filter_by(
+            recipient_id=second_user.id, type='deal_cancelled').all()
+        assert any('no money was held' in (n.body or '').lower()
+                   for n in cancel_note)
+
+    # -- reward + gig-style refusals ---------------------------------------
+
+    def test_milestone_reward_rejected(
+            self, app, client, sample_user, second_user, login_as):
+        """No referral reward on milestone jobs — the form rejects
+        it, and fund_deal refuses a milestone deal outright (one
+        hold per step — there is no deal-level fund to attach a
+        reward to)."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(client, referral_reward='50')
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'referral or gig deal' in resp.data
+        deal = _make_deal(
+            sample_user, kind='milestone', price=100,
+            referral_reward=50)
+        for order, amount in enumerate((50, 50)):
+            db.session.add(DealMilestone(
+                deal_id=deal.id, title=f'Step {order + 1}',
+                amount=amount, sort_order=order))
+        db.session.commit()
+        with pytest.raises(ValueError, match='referral reward'):
+            fund_deal(deal, 'https://example.test/success',
+                      'https://example.test/cancel')
+
+    def test_milestone_gig_style_refused(
+            self, app, sample_user, second_user):
+        """mark_done / confirm_deal / release_deal_escrow refuse
+        milestone jobs outright — a gig-style release must never
+        pay out the whole hold."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        ok, _msg = mark_done(deal, second_user)
+        assert ok is False
+        ok, _msg = confirm_deal(deal, sample_user)
+        assert ok is False
+        ok, _msg = release_deal_escrow(deal, require_both=False)
+        assert ok is False
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # The gig-style calls changed nothing: step 1 still
+        # awaits funding, step 2 still pending.
+        assert db.session.get(
+            DealMilestone, milestones[0].id).status == 'awaiting_funding'
+        assert db.session.get(
+            DealMilestone, milestones[1].id).status == 'pending'
+
+    # -- retry --------------------------------------------------------------
+
+    def test_milestone_retry_after_connect_ready(
+            self, app, sample_user, second_user):
+        """The provider confirms a step before finishing Connect
+        onboarding: the payout waits (milestone stays awaiting
+        confirmation). Once they finish setup, retry_deal_payouts
+        releases that step — it does not wait for the 3-day
+        deadline — capturing exactly $50 from the step's own PI."""
+        _set_stripe_keys()
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1 = milestones[0]
+        self._fund_step(app, deal, m1, pi='pi_rt_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is False
+        assert 'payout setup' in _msg
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout is not None
+        assert payout.status == 'pending'
+        assert 'payout setup' in (payout.failure_reason or '')
+        # The provider finishes Connect onboarding.
+        _connect_account(second_user)
+        rs = _RealisticStripe()
+        rs.add_pi('pi_rt_1', 5150)
+        with rs:
+            results = retry_deal_payouts(second_user.id)
+        assert len(results) == 1
+        assert results[0][0] == deal.id
+        assert results[0][1] is True
+        assert rs.capture_calls == [('pi_rt_1', 5000)]
+        assert db.session.get(DealMilestone, m1.id).status == 'released'
+        assert db.session.get(Deal, deal.id).status == 'active'
+
+    # -- redesign: realistic Stripe, one hold per step -------------
+
+    def test_milestone_second_capture_fails_loudly(
+            self, app, sample_user, second_user):
+        """The realistic mock enforces real Stripe: a PI captures
+        ONCE. (a) Releasing an already-released step is refused
+        by the engine WITHOUT any second capture call. (b) A step
+        whose PI is already succeeded with a captured amount that
+        does NOT match the step is refused LOUDLY — no transfer
+        is attempted on the back of ensure_captured's
+        succeeded-shortcut (the Phase 5 M1 failure mode: fake
+        success, then a transfer against an empty charge
+        balance). A succeeded PI whose amount_received DOES match
+        the step heals instead — see
+        test_milestone_capture_crash_heals_on_retry."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        # (a) Duplicate release: step 1 paid, release it again.
+        deal, milestones, _tr_id, rs1 = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        rs = _RealisticStripe()
+        rs.add_pi('pi_ms_1', 5150)
+        rs.set_pi_status('pi_ms_1', 'succeeded', captured_cents=5000)
+        with rs:
+            ok, msg = release_milestone_escrow(deal, m1)
+        assert ok is False
+        assert 'not waiting for confirmation' in msg
+        assert rs.capture_calls == []
+        assert rs.transfers == []
+        # (b) Already-succeeded PI, captured amount != step amount.
+        deal2, milestones2 = self._milestone_active(
+            app, sample_user, second_user)
+        n1 = milestones2[0]
+        self._fund_step(app, deal2, n1, pi='pi_sc_1')
+        assert mark_milestone_done(deal2, n1, second_user)[0] is True
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_sc_1', 5150)
+        # The PI was captured outside this step's release for the
+        # FULL authorized amount ($51.50) — not the $50 step — so
+        # the money is not this step's and the guard must refuse.
+        rs2.set_pi_status('pi_sc_1', 'succeeded', captured_cents=5150)
+        with rs2:
+            ok, msg = confirm_milestone(deal2, n1, sample_user)
+        assert ok is False
+        assert 'already captured' in msg
+        # No transfer was attempted — the engine refused loudly
+        # instead of pretending the capture worked.
+        assert rs2.capture_calls == []
+        assert rs2.transfers == []
+        payout = DealPayout.query.filter_by(
+            deal_id=deal2.id, milestone_id=n1.id).first()
+        assert payout is not None
+        assert payout.status == 'failed'
+        assert 'already captured' in (payout.failure_reason or '')
+        assert db.session.get(
+            DealMilestone, n1.id).status == 'awaiting_confirmation'
+
+    def _crash_step_transfer(self, deal, milestone, rs, pi_id,
+                              capture_cents=5000, transfer_cents=4584):
+        """Replay the release crash exactly (M1 window b): the
+        capture + transfer land at Stripe, the DB commit never
+        happens — so no payout row exists for the step. Must be
+        called inside the mock's context. Returns the created
+        transfer. Defaults are a $50 step (provider $45.84)."""
+        stripe.PaymentIntent.capture(
+            pi_id, amount_to_capture=capture_cents)
+        return stripe.Transfer.create(
+            amount=transfer_cents, currency='CAD',
+            destination='acct_deal_test',
+            source_transaction=pi_id,
+            metadata={'deal_id': deal.id,
+                      'payout_id': 'rolled-back-row-id',
+                      'milestone_id': milestone.id},
+            idempotency_key='deal-payout-rolled-back-row-id')
+
+    def test_milestone_capture_crash_heals_on_retry(
+            self, app, sample_user, second_user):
+        """M1 (crash window a): the release crashes between the
+        capture and the commit — the $50 capture lands at Stripe
+        but the payout row records nothing. The retry must HEAL:
+        the PI is succeeded with amount_received == the step
+        amount, so the release proceeds to the transfer instead
+        of hitting the loud guard forever. Exactly one capture
+        (the outside one) and exactly one transfer."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_hc_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_hc_1', 5150)
+        # The crash: the capture landed at Stripe (outside the
+        # app), the DB commit never happened — captured_at is
+        # unset and no payout row records the capture.
+        rs.set_pi_status('pi_hc_1', 'succeeded', captured_cents=5000)
+        with rs:
+            ok, msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True, msg
+        # No second capture was attempted — the PI already
+        # succeeded; the release went straight to the transfer.
+        assert rs.capture_calls == []
+        assert len(rs.transfers) == 1
+        assert rs.transfers[0]['amount'] == 4584
+        assert rs.transfers[0]['source'] == 'pi_hc_1'
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout is not None
+        assert payout.captured_at is not None
+        assert payout.status == 'processing'
+        assert payout.stripe_transfer_id == rs.transfers[0]['id']
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+        # The transfer landing completes the payout, and a
+        # further release attempt is a no-op, not a second
+        # transfer.
+        handle_transfer_event(
+            'transfer.paid',
+            SimpleNamespace(id=rs.transfers[0]['id']))
+        db.session.commit()
+        assert db.session.get(
+            DealPayout, payout.id).status == 'completed'
+        with rs:
+            ok, msg = release_milestone_escrow(deal, m1)
+        assert ok is False
+        assert 'not waiting for confirmation' in msg
+        assert len(rs.transfers) == 1
+
+    def test_milestone_transfer_crash_reconciles_via_webhook(
+            self, app, sample_user, second_user):
+        """M1 (crash window b) + S2: the release crashes AFTER
+        Transfer.create but BEFORE the commit — the transfer
+        exists at Stripe, the payout row rolled back, and the
+        transfer.paid webhook finds no payout. The retry alone
+        cannot pay twice (Stripe's charge-balance check blocks a
+        second transfer against the $2.41 remainder), and the
+        webhook RECONCILES the orphan from the transfer's
+        metadata (deal_id + milestone_id): the payout is
+        recreated and marked paid, the step releases, the next
+        step advances — and a later cancel must NOT refund the
+        captured $50 (the provider already kept $45.84)."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_tc_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_tc_1', 5150)
+        with rs:
+            tr = self._crash_step_transfer(deal, m1, rs, 'pi_tc_1')
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).count() == 0
+        # The retry comes first: the capture heals (amount
+        # received == step amount) but the transfer is blocked —
+        # the first transfer already drew the charge down to
+        # $2.41 — so no second transfer is ever created.
+        with rs:
+            ok, msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is False
+        assert 'Transfer failed' in msg
+        assert len(rs.transfers) == 1
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout is not None
+        assert payout.status == 'failed'
+        # Then the transfer.paid webhook arrives for the unknown
+        # transfer id — with the transfer's metadata attached,
+        # as the real Stripe event carries it.
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id',
+                              'milestone_id': m1.id}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert payout.captured_at is not None
+        assert payout.amount == Decimal('45.84')
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'awaiting_funding'
+        assert len(rs.transfers) == 1
+        # A further release attempt is a no-op — still exactly
+        # one transfer.
+        with rs:
+            ok, msg = release_milestone_escrow(deal, m1)
+        assert ok is False
+        assert 'not waiting for confirmation' in msg
+        assert len(rs.transfers) == 1
+        # And the poster cancelling now does NOT refund the
+        # captured $50: step 1 already paid the provider.
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is True
+        assert 'Steps already paid stay paid' in msg
+        assert rs.refunds == []
+        assert db.session.get(Deal, deal.id).status == 'cancelled'
+
+    def test_cancel_refused_when_transfer_drew_on_step_hold(
+            self, app, sample_user, second_user):
+        """MUST (fix round 2): the release crashes AFTER
+        Transfer.create but BEFORE the commit, and the poster
+        cancels BEFORE transfer.paid arrives. The cancel must be
+        REFUSED — the $50 capture already paid the provider
+        $45.84 at Stripe, so refunding it would double-pay
+        (poster $50 back + provider $45.84 kept = platform
+        -$47.59). The deal stays awaiting confirmation with the
+        step unpaid and no refund issued, and the late webhook
+        then reconciles the orphan: the step releases, the
+        provider keeps $45.84, the poster is NOT refunded."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_cr_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_cr_1', 5150)
+        with rs:
+            tr = self._crash_step_transfer(deal, m1, rs, 'pi_cr_1')
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).count() == 0
+        # The poster cancels BEFORE the webhook arrives.
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is False, msg
+        assert 'already in progress' in msg
+        assert rs.refunds == []
+        assert db.session.get(Deal, deal.id).status == 'active'
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+        assert db.session.get(
+            DealMilestone, m1.id).payment_intent_id == 'pi_cr_1'
+        # The late webhook arrives and reconciles the orphan.
+        with rs:
+            reconciled = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id=tr.id, amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id',
+                              'milestone_id': m1.id}))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert payout.amount == Decimal('45.84')
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+        # Exactly one transfer, zero refunds: the provider kept
+        # $45.84, the poster got nothing back.
+        assert len(rs.transfers) == 1
+        assert rs.refunds == []
+        # And cancelling NOW (step 1 paid, step 2 unfunded)
+        # succeeds without refunding anything.
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is True
+        assert 'Steps already paid stay paid' in msg
+        assert rs.refunds == []
+
+    def test_cancel_refunds_in_full_when_no_transfer_drew(
+            self, app, sample_user, second_user):
+        """Negative: a succeeded PI with NO transfer drawn on it
+        still refunds in full — the guard must not block
+        legitimate cancels. (Crash window (a): the capture
+        landed, the transfer never did.)"""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_cn_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_cn_1', 5150)
+        # The capture landed at Stripe; no transfer was ever
+        # created for this charge.
+        rs.set_pi_status('pi_cn_1', 'succeeded', captured_cents=5000)
+        with rs:
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is True, msg
+        assert len(rs.refunds) == 1
+        assert rs.refunds[0]['payment_intent'] == 'pi_cn_1'
+        assert rs.refunds[0]['amount'] == 5000
+        assert db.session.get(Deal, deal.id).status == 'cancelled'
+
+    def test_cancel_refused_when_stripe_unreachable_during_transfer_check(
+            self, app, sample_user, second_user):
+        """Fail closed: Stripe answers the PI status check but
+        the transfer list is unreachable — the cancel is refused
+        with 'could not verify', nothing is refunded, and the
+        deal/step are untouched (a blocked legitimate refund is
+        recoverable by retrying; a double-pay is not)."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_cd_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_cd_1', 5150)
+        rs.set_pi_status('pi_cd_1', 'succeeded', captured_cents=5000)
+
+        def list_down(*args, **kwargs):
+            raise stripe.error.APIConnectionError('network down')
+
+        with rs, patch('stripe.Transfer.list', side_effect=list_down):
+            ok, msg = cancel_deal(deal, sample_user)
+        db.session.commit()
+        assert ok is False
+        assert 'Could not verify' in msg
+        assert rs.refunds == []
+        assert db.session.get(Deal, deal.id).status == 'active'
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+        assert db.session.get(
+            DealMilestone, m1.id).payment_intent_id == 'pi_cd_1'
+
+    def test_orphan_transfer_does_not_overwrite_processing_payout(
+            self, app, sample_user, second_user):
+        """LOW: a payout already 'processing' under transfer A
+        must not be re-matched by a spurious second transfer
+        carrying copied metadata — the orphan matcher leaves it
+        alone (its own transfer.paid completes it through the
+        fast path)."""
+        deal, milestones, tr1, rs1 = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout.status == 'processing'
+        assert payout.stripe_transfer_id == tr1
+        # A spurious second transfer naming the same step.
+        with rs1:
+            result = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id='tr_spurious_9', amount=4584,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'copied-row-id',
+                              'milestone_id': m1.id}))
+        db.session.commit()
+        assert result is None
+        payout = db.session.get(DealPayout, payout.id)
+        assert payout.status == 'processing'
+        assert payout.stripe_transfer_id == tr1
+
+    def test_orphan_transfer_without_amount_does_not_match_step(
+            self, app, sample_user, second_user):
+        """LOW: an orphan transfer carrying the step's metadata
+        but NO amount must not match 'anything' — it is left
+        alone, the step stays awaiting confirmation, and no
+        payout is marked paid."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_on_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_on_1', 5150)
+        with rs:
+            result = handle_transfer_event(
+                'transfer.paid',
+                SimpleNamespace(
+                    id='tr_no_amount_9', amount=None,
+                    metadata={'deal_id': deal.id,
+                              'payout_id': 'rolled-back-row-id',
+                              'milestone_id': m1.id}))
+        db.session.commit()
+        assert result is None
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        if payout is not None:
+            # The matcher may create the row while looking, but
+            # it must never mark it paid.
+            assert payout.status == 'pending'
+            assert payout.stripe_transfer_id is None
+
+    def test_milestone_orphan_transfer_reconciles_via_retrieve(
+            self, app, sample_user, second_user):
+        """S2 (retrieve fallback): the transfer.paid webhook
+        object carries no metadata — the reconciliation retrieves
+        the transfer from Stripe and matches it the same way."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_tr_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_tr_1', 5150)
+        with rs:
+            tr = self._crash_step_transfer(deal, m1, rs, 'pi_tr_1')
+            reconciled = handle_transfer_event(
+                'transfer.paid', SimpleNamespace(id=tr.id))
+        db.session.commit()
+        assert reconciled is not None
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout is not None
+        assert payout.status == 'completed'
+        assert payout.stripe_transfer_id == tr.id
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+
+    def test_milestone_orphan_transfer_unmatched_is_logged(
+            self, app, sample_user, second_user):
+        """S2: a transfer.paid for a transfer id the app never
+        recorded, whose metadata names NO deal/step it knows, is
+        NOT silently dropped: it is logged (warning) and returns
+        None, so the space/tip handlers still get their turn.
+        The log is captured with a handler owned by this test:
+        pytest's caplog capture goes missing when the audit27/28
+        files run first — their migration checks execute
+        migrations/env.py, whose fileConfig() disables all
+        already-created loggers (disable_existing_loggers
+        defaults True), so the utils.payments logger is
+        disabled=True by the time this test runs and neither
+        caplog nor a plain handler sees anything. The test
+        re-enables its logger (restored afterwards) instead of
+        relying on global capture state."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_un_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_un_1', 5150)
+        messages = []
+
+        class _ListHandler(logging.Handler):
+            def emit(self, record):
+                messages.append(record.getMessage())
+
+        handler = _ListHandler()
+        handler.setLevel(logging.WARNING)
+        payments_logger = logging.getLogger('utils.payments')
+        old_level = payments_logger.level
+        old_disabled = payments_logger.disabled
+        old_disable = logging.getLogger().manager.disable
+        payments_logger.addHandler(handler)
+        payments_logger.setLevel(logging.WARNING)
+        payments_logger.disabled = False
+        logging.disable(logging.NOTSET)
+        try:
+            with rs:
+                result = handle_transfer_event(
+                    'transfer.paid',
+                    SimpleNamespace(
+                        id='tr_unknown_1', amount=4584,
+                        metadata={'deal_id': 'no-such-deal',
+                                  'milestone_id': 'no-such-step'}))
+        finally:
+            payments_logger.removeHandler(handler)
+            payments_logger.setLevel(old_level)
+            payments_logger.disabled = old_disabled
+            logging.disable(old_disable)
+        assert result is None
+        assert any('tr_unknown_1' in m for m in messages), messages
+        # Nothing was reconciled: no payout, step still waiting.
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id).count() == 0
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'awaiting_confirmation'
+
+    def test_milestone_release_race_threaded(
+            self, app, sample_user, second_user):
+        """S3: two concurrent releases of the same step (a confirm
+        racing the sweep) — exactly ONE transfer is created and
+        the payout ends completed (not failed): the loser sees
+        the winner's processing payout under the row lock instead
+        of overwriting it with a failed one."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_rc_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        deal_id, m1_id = deal.id, m1.id
+        rs = _RealisticStripe()
+        rs.add_pi('pi_rc_1', 5150)
+        loaded = threading.Barrier(2)
+        results = {}
+
+        def racer(key):
+            from models.deal import Deal
+            from models.deal_milestone import DealMilestone
+            try:
+                with app.app_context():
+                    d = db.session.get(Deal, deal_id)
+                    m = db.session.get(DealMilestone, m1_id)
+                    # Detach the stale objects and drop this
+                    # thread's session (releasing its SQLite read
+                    # lock) so the other thread's commit is never
+                    # blocked behind it; the objects are
+                    # re-attached below, still stale — same
+                    # pattern as the join-cap race test.
+                    db.session.expunge(d)
+                    db.session.expunge(m)
+                    db.session.remove()
+                    loaded.wait(timeout=10)
+                    db.session.add(d)
+                    db.session.add(m)
+                    ok, msg = release_milestone_escrow(d, m)
+                    if ok:
+                        db.session.commit()
+                        results[key] = ('released', msg)
+                    else:
+                        db.session.rollback()
+                        results[key] = ('refused', msg)
+            except Exception as exc:  # noqa: BLE001 — record it
+                results[key] = ('error', repr(exc))
+
+        with rs:
+            t1 = threading.Thread(target=racer, args=('A',))
+            t2 = threading.Thread(target=racer, args=('B',))
+            t1.start()
+            t2.start()
+            t1.join(timeout=15)
+            t2.join(timeout=15)
+        assert not t1.is_alive() and not t2.is_alive()
+        assert all(v[0] in ('released', 'refused')
+                   for v in results.values()), results
+        assert len(rs.transfers) == 1
+        assert rs.transfers[0]['amount'] == 4584
+        assert rs.capture_count('pi_rc_1') == 1
+        db.session.expire_all()
+        payout = DealPayout.query.filter_by(
+            deal_id=deal_id, milestone_id=m1_id).first()
+        assert payout is not None
+        assert payout.status in ('processing', 'completed')
+        # Deliver transfer.paid: the payout completes (not failed).
+        handle_transfer_event(
+            'transfer.paid',
+            SimpleNamespace(id=rs.transfers[0]['id']))
+        db.session.commit()
+        assert db.session.get(
+            DealPayout, payout.id).status == 'completed'
+        assert db.session.get(
+            DealMilestone, m1_id).status == 'released'
+
+    def test_milestone_secured_rejects_crossed_and_wrong_amount_pi(
+            self, app, sample_user, second_user):
+        """LOW: mark_milestone_secured verifies the PI before
+        recording it — a crossed PI (step 1's already-captured
+        hold offered for step 2) and a wrong-amount PI ($99.99
+        for a $50 step) are both refused, the authorization is
+        cancelled where possible, and the step stays awaiting
+        funding with no PI recorded. A correctly-funded step
+        still secures afterwards."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        # Pay step 1 normally, so its PI is succeeded.
+        deal, milestones, _tr, _rs1 = self._pay_step_1(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        # Crossed: step 2's webhook carries step 1's PI.
+        rs = _RealisticStripe()
+        rs.add_pi('pi_ms_1', 5150)
+        rs.set_pi_status('pi_ms_1', 'succeeded', captured_cents=5000)
+        with rs:
+            ok = mark_milestone_secured(deal, m2, 'pi_ms_1')
+        assert ok is False
+        m2r = db.session.get(DealMilestone, m2.id)
+        assert m2r.status == 'awaiting_funding'
+        assert m2r.payment_intent_id is None
+        # A succeeded PI cannot be cancelled — no cancel call,
+        # and no orphan recorded for money that already paid
+        # step 1.
+        assert rs.cancel_calls == []
+        assert db.session.get(
+            Deal, deal.id).orphaned_payment_intent is None
+        # Wrong amount: a $99.99 hold for a $50 step.
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_wrong_amt', 9999)
+        with rs2:
+            ok = mark_milestone_secured(deal, m2, 'pi_wrong_amt')
+        assert ok is False
+        assert rs2.cancel_calls == ['pi_wrong_amt']
+        m2r = db.session.get(DealMilestone, m2.id)
+        assert m2r.status == 'awaiting_funding'
+        assert m2r.payment_intent_id is None
+        # The step still funds normally with a correct hold.
+        self._fund_step(app, deal, m2, pi='pi_ms_2')
+        assert db.session.get(
+            DealMilestone, m2.id).status == 'pending'
+        assert db.session.get(
+            DealMilestone, m2.id).payment_intent_id == 'pi_ms_2'
+
+    def test_milestone_hold_expires_before_mark_done(
+            self, app, sample_user, second_user):
+        """A step's hold expires BEFORE the provider marks it done:
+        the mark is refused, the step returns to awaiting_funding
+        with its dead PI cleared, the deal is NOT cancelled, both
+        sides are told to fund again — and the step can then be
+        funded again (new hold) and proceeds normally."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_ex_1')
+        rs = _RealisticStripe()
+        rs.add_pi('pi_ex_1', 5150)
+        rs.expire_pi('pi_ex_1')
+        with rs:
+            ok, msg = mark_milestone_done(deal, m1, second_user)
+        assert ok is False
+        assert 'expired' in msg
+        db.session.commit()
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'awaiting_funding'
+        assert m1.payment_intent_id is None
+        assert m1.auto_release_at is None
+        assert db.session.get(Deal, deal.id).status == 'active'
+        poster_note = Notification.query.filter_by(
+            recipient_id=sample_user.id, type='deal_funded').all()
+        assert any('Fund step 1 again' in (n.title or '')
+                   for n in poster_note)
+        provider_note = Notification.query.filter_by(
+            recipient_id=second_user.id, type='deal_funded').all()
+        assert any('needs funding again' in (n.title or '')
+                   for n in provider_note)
+        # Re-fund with a fresh hold and proceed normally.
+        self._fund_step(app, deal, m1, pi='pi_ex_1b')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_ex_1b', 5150)
+        with rs2:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        assert rs2.capture_calls == [('pi_ex_1b', 5000)]
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+
+    def test_milestone_capture_fails_at_release(
+            self, app, sample_user, second_user):
+        """A step's hold expires AFTER the provider marks it done:
+        the confirm/sweep capture fails, the step returns to
+        awaiting_funding with its dead PI cleared, the deal is NOT
+        cancelled — and the step can then be funded again (new
+        hold) and proceeds normally."""
+        _set_stripe_keys()
+        _connect_account(second_user)
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        self._fund_step(app, deal, m1, pi='pi_cf_1')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        db.session.commit()
+        rs = _RealisticStripe()
+        rs.add_pi('pi_cf_1', 5150)
+        rs.expire_pi('pi_cf_1')
+        with rs:
+            ok, msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is False
+        assert 'expired' in msg
+        assert rs.capture_calls == []
+        assert rs.transfers == []
+        db.session.commit()
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'awaiting_funding'
+        assert m1.payment_intent_id is None
+        assert db.session.get(Deal, deal.id).status == 'active'
+        payout = DealPayout.query.filter_by(
+            deal_id=deal.id, milestone_id=m1.id).first()
+        assert payout is not None
+        assert payout.status == 'failed'
+        # Re-fund with a fresh hold and proceed normally.
+        self._fund_step(app, deal, m1, pi='pi_cf_1b')
+        assert mark_milestone_done(deal, m1, second_user)[0] is True
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_cf_1b', 5150)
+        with rs2:
+            ok, _msg = confirm_milestone(deal, m1, sample_user)
+        assert ok is True
+        assert rs2.capture_calls == [('pi_cf_1b', 5000)]
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'released'
+
+    def test_milestone_fund_step_route(
+            self, app, client, sample_user, second_user, login_as):
+        """GET /deals/milestones/<id>/fund: only the poster can
+        fund, only the current step while it awaits funding, and
+        a funded step never holds twice. Stripe disabled flashes
+        the step wording."""
+        _set_stripe_keys()
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        # The provider cannot fund the poster's step.
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/milestones/{m1.id}/fund')
+        assert resp.status_code == 302
+        assert db.session.get(
+            DealMilestone, m1.id).payment_intent_id is None
+        # Step 2 is not current: the poster cannot fund it early.
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/milestones/{m2.id}/fund')
+        assert resp.status_code == 302
+        assert db.session.get(
+            DealMilestone, m2.id).payment_intent_id is None
+        # Stripe disabled: no Checkout, step wording.
+        app.config['STRIPE_ENABLED'] = False
+        try:
+            resp = client.get(
+                f'/deals/milestones/{m1.id}/fund',
+                follow_redirects=True)
+            assert resp.status_code == 200
+            assert ('Payments are currently unavailable — this step '
+                    'cannot be secured right now.').encode() in resp.data
+        finally:
+            app.config['STRIPE_ENABLED'] = True
+        # The poster funds step 1 through the route.
+        session = SimpleNamespace(url='https://checkout.stripe.test/fsr')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(f'/deals/milestones/{m1.id}/fund')
+        assert resp.status_code == 302
+        assert resp.location == 'https://checkout.stripe.test/fsr'
+        assert create.call_args.kwargs['metadata'] == {
+            'deal_id': deal.id, 'milestone_id': m1.id}
+        # The webhook secures the step; funding it again is then
+        # refused (the step is funded, not awaiting funding).
+        resp = self._deal_webhook(
+            client, deal.id, pi='pi_fsr_1', milestone_id=m1.id)
+        assert resp.status_code == 200
+        assert db.session.get(
+            DealMilestone, m1.id).status == 'pending'
+        resp = client.get(f'/deals/milestones/{m1.id}/fund')
+        assert resp.status_code == 302
+        assert db.session.get(
+            DealMilestone, m1.id).payment_intent_id == 'pi_fsr_1'
+
+    def test_milestone_webhook_secures_step(
+            self, app, client, sample_user, second_user, login_as):
+        """The webhook routes a step Checkout (milestone_id in the
+        metadata) to the step, not the deal: the step becomes
+        funded with its own PI, the deal carries no deal-level PI.
+        A redelivery is a no-op. A late checkout (deal cancelled
+        first) has its authorization cancelled; an unknown
+        milestone id does the same."""
+        _set_stripe_keys()
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        # Secure step 1 through the webhook.
+        resp = self._deal_webhook(
+            client, deal.id, pi='pi_wh_1', milestone_id=m1.id)
+        assert resp.status_code == 200
+        m1 = db.session.get(DealMilestone, m1.id)
+        assert m1.status == 'pending'
+        assert m1.payment_intent_id == 'pi_wh_1'
+        assert db.session.get(Deal, deal.id).stripe_payment_intent is None
+        assert db.session.get(Deal, deal.id).payment_status == 'unsecured'
+        # Redelivery: no-op, same PI.
+        resp = self._deal_webhook(
+            client, deal.id, pi='pi_wh_1', milestone_id=m1.id)
+        assert resp.status_code == 200
+        assert db.session.get(
+            DealMilestone, m1.id).payment_intent_id == 'pi_wh_1'
+        # A deal-level Checkout (no milestone_id) for a milestone
+        # deal is invalid: the authorization is cancelled, the
+        # deal is NOT secured.
+        rs = _RealisticStripe()
+        rs.add_pi('pi_wh_deal', 10000)
+        with rs:
+            resp = self._deal_webhook(client, deal.id, pi='pi_wh_deal')
+        assert resp.status_code == 200
+        assert rs.cancel_calls == ['pi_wh_deal']
+        assert db.session.get(Deal, deal.id).payment_status == 'unsecured'
+        assert db.session.get(Deal, deal.id).stripe_payment_intent is None
+        # A late checkout (deal cancelled first) is cancelled too.
+        # The cancel releases step 1's hold first.
+        rs_cancel = _RealisticStripe()
+        rs_cancel.add_pi('pi_wh_1', 5150)
+        with rs_cancel:
+            ok, _msg = cancel_deal(
+                db.session.get(Deal, deal.id), sample_user)
+        assert ok is True
+        assert rs_cancel.cancel_calls == ['pi_wh_1']
+        db.session.commit()
+        rs2 = _RealisticStripe()
+        rs2.add_pi('pi_wh_late', 5150)
+        with rs2:
+            resp = self._deal_webhook(
+                client, deal.id, pi='pi_wh_late', milestone_id=m2.id)
+        assert resp.status_code == 200
+        assert rs2.cancel_calls == ['pi_wh_late']
+        # An unknown milestone id: cancelled, still 200.
+        rs3 = _RealisticStripe()
+        rs3.add_pi('pi_wh_unknown', 5150)
+        with rs3:
+            resp = self._deal_webhook(
+                client, deal.id, pi='pi_wh_unknown',
+                milestone_id='no-such-milestone')
+        assert resp.status_code == 200
+        assert rs3.cancel_calls == ['pi_wh_unknown']
+
+    def test_milestone_fund_step_requires_current(
+            self, app, sample_user, second_user):
+        """Engine guards: funding a future step is refused, and
+        funding an already-funded step is refused."""
+        deal, milestones = self._milestone_active(
+            app, sample_user, second_user)
+        m1, m2 = milestones
+        with pytest.raises(ValueError, match='order'):
+            fund_milestone_step(
+                deal, m2, 'https://example.test/success',
+                'https://example.test/cancel')
+        self._fund_step(app, deal, m1, pi='pi_fc_1')
+        with pytest.raises(ValueError, match='already funded'):
+            fund_milestone_step(
+                deal, m1, 'https://example.test/success',
+                'https://example.test/cancel')
+
+    def test_milestone_deal_level_fund_refused(
+            self, app, client, sample_user, second_user, login_as):
+        """The deal-level fund route refuses milestone jobs (no
+        full-price hold exists any more) and fund_deal refuses
+        them too — the poster funds steps from the detail page."""
+        deal = self._milestone_posted(
+            app, client, sample_user, login_as)
+        login_as(client, 'testuser@example.com')
+        resp = client.get(
+            f'/deals/{deal.id}/fund', follow_redirects=True)
+        assert resp.status_code == 200
+        assert b'one step at a time' in resp.data
+        assert db.session.get(Deal, deal.id).payment_status == 'unsecured'
+        with pytest.raises(ValueError, match='one step at a time'):
+            fund_deal(deal, 'https://example.test/success',
+                      'https://example.test/cancel')
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 audit follow-ups — P-D (milestone posting disabled)
+# ---------------------------------------------------------------------------
+
+class TestPhase5PostingDisabled:
+    """P-D: milestone posting is DISABLED in app code until the
+    money-movement redesign lands — these tests run WITHOUT the
+    Phase 5 enable-fixture, so they see the flag as the app
+    ships it (off)."""
+
+    def _post_milestone(self, client, price='100',
+                        steps=(('Design the kitchen', '50'),
+                               ('Build the cabinets', '50'))):
+        data = {
+            'kind': 'milestone', 'category': 'home_services',
+            'title': 'Renovate my kitchen cabinets',
+            'description': 'Design and build new kitchen cabinets in Laval, two steps.',
+            'price': price, 'currency': 'CAD',
+            'location': 'Laval, QC', 'attestation': 'y',
+        }
+        for i, (title, amount) in enumerate(steps, start=1):
+            data[f'milestone_title_{i}'] = title
+            data[f'milestone_amount_{i}'] = amount
+        return client.post('/deals/post', data=data)
+
+    def test_milestone_posting_refused_while_disabled(
+            self, app, client, sample_user, login_as, monkeypatch):
+        """With the flag off the form no longer offers 'milestone'
+        as a kind, a forged POST naming it is refused by the
+        route, and ?kind=milestone does not preselect it — while
+        ?kind=gig still preselects fine. (The flag defaults ON
+        since the redesign passed re-audit; this test turns it
+        off to prove the kill-switch still works.)"""
+        import utils.deals as deal_engine
+        monkeypatch.setattr(
+            deal_engine, 'MILESTONE_POSTING_ENABLED', False)
+        from blueprints.deals.forms import DealForm
+        with app.test_request_context():
+            form = DealForm()
+            assert 'milestone' not in [
+                k for k, _label in form.kind.choices]
+            assert 'gig' in [k for k, _label in form.kind.choices]
+        resp = client.get('/deals/post')
+        assert resp.status_code == 200
+        assert b'value="milestone"' not in resp.data
+        resp = client.get('/deals/post?kind=milestone')
+        assert resp.status_code == 200
+        assert b'<option selected value="milestone">' not in resp.data
+        assert b'<option selected value="gig">' not in resp.data
+        resp = client.get('/deals/post?kind=gig')
+        assert resp.status_code == 200
+        assert b'<option selected value="gig">' in resp.data
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(client)
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'paused' in resp.data
+
+    def test_milestone_posting_works_with_flag_on(
+            self, app, client, sample_user, login_as, monkeypatch):
+        """The same POST succeeds when the flag is enabled
+        (test-only override) — the gate is the flag, not the
+        milestone flow itself."""
+        import utils.deals as deal_engine
+        monkeypatch.setattr(
+            deal_engine, 'MILESTONE_POSTING_ENABLED', True)
+        login_as(client, 'testuser@example.com')
+        resp = self._post_milestone(client)
+        assert resp.status_code == 302
+        assert Deal.query.count() == 1
+        assert Deal.query.first().kind == 'milestone'
+
+
+class TestPhase6Event:
+    def _make_user(self, email, full_name):
+        """A plain user (no profile needed to join an event)."""
+        from werkzeug.security import generate_password_hash
+        from models.user import User
+        user = User(
+            email=email, full_name=full_name,
+            password_hash=generate_password_hash('Pass123!'),
+            role='user', is_active=True, email_verified=True)
+        db.session.add(user)
+        db.session.commit()
+        db.session.refresh(user)
+        return user
+
+    def _post_event(self, client, price='50', max_participants='',
+                    event_date='2030-06-15', event_time='18:00',
+                    category='electronics', location='Laval, QC',
+                    reward=''):
+        data = {
+            'kind': 'event', 'category': category,
+            'title': 'Summer coding workshop in Laval',
+            'description': 'A hands-on afternoon workshop on building your first web app.',
+            'price': price, 'currency': 'CAD',
+            'location': location, 'attestation': 'y',
+        }
+        if max_participants != '':
+            data['max_participants'] = max_participants
+        if event_date != '':
+            data['event_date'] = event_date
+        if event_time != '':
+            data['event_time'] = event_time
+        if reward:
+            data['referral_reward'] = reward
+        return client.post('/deals/post', data=data)
+
+    def _event_held(self, app, client, sample_user, login_as,
+                    price='50', max_participants='',
+                    event_date='2030-06-15', event_time='18:00'):
+        """A posted event: held, unsecured, listed at once."""
+        before = {d.id for d in Deal.query.all()}
+        login_as(client, 'testuser@example.com')
+        resp = self._post_event(
+            client, price=price, max_participants=max_participants,
+            event_date=event_date, event_time=event_time)
+        assert resp.status_code == 302, resp.data
+        deal = next(
+            d for d in Deal.query.all() if d.id not in before)
+        assert deal.kind == 'event'
+        assert deal.status == 'held'
+        assert deal.payment_status == 'unsecured'
+        assert deal.payer_is_poster is False
+        return deal
+
+    def _deal_webhook(self, client, deal_id, pi='pi_ev_test',
+                      contribution_id=None, buyer_id=None):
+        """Deliver a checkout.session.completed event for a deal
+        Checkout session, optionally for one event ticket."""
+        metadata = {'deal_id': deal_id}
+        if contribution_id:
+            metadata['contribution_id'] = contribution_id
+        if buyer_id:
+            metadata['buyer_id'] = buyer_id
+        event = {
+            'id': f'evt_{uuid.uuid4().hex[:8]}',
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': f'cs_{uuid.uuid4().hex[:8]}',
+                'payment_intent': pi,
+                'metadata': metadata,
+            }},
+        }
+        with patch('stripe.Webhook.construct_event', return_value=event):
+            return client.post(
+                '/bounties/stripe-webhook', data=b'{}',
+                headers={'Stripe-Signature': 't=1,v1=fake'})
+
+    def _join_and_fund(self, client, deal, email, login_as, pi):
+        """One attendee joins and funds their ticket through the
+        routes with a mocked Checkout + webhook. Returns the held
+        DealContribution. Asserts the Checkout total is ticket +
+        3% ($50 -> $51.50) and the metadata names the ticket."""
+        login_as(client, email)
+        resp = client.post(f'/deals/{deal.id}/join')
+        assert resp.status_code == 302, resp.data
+        assert '/contributions/' in resp.location
+        contribution_id = resp.location.rsplit(
+            '/contributions/', 1)[1].rsplit('/fund', 1)[0]
+        contribution = db.session.get(
+            DealContribution, contribution_id)
+        assert contribution is not None
+        assert contribution.status == 'pending'
+        assert contribution.amount == Decimal('50')
+        session = SimpleNamespace(url='https://checkout.stripe.test/ev')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(
+                f'/deals/contributions/{contribution.id}/fund')
+        assert resp.status_code == 302
+        assert resp.location == 'https://checkout.stripe.test/ev'
+        kwargs = create.call_args.kwargs
+        assert kwargs['payment_intent_data'] == {'capture_method': 'manual'}
+        # $50 ticket + 3% fee = $51.50 charged at Checkout.
+        assert kwargs['line_items'][0]['price_data']['unit_amount'] == 5150
+        assert kwargs['metadata']['deal_id'] == deal.id
+        assert kwargs['metadata']['contribution_id'] == contribution.id
+        assert contribution.id in kwargs['idempotency_key']
+        assert contribution.transaction_fee == Decimal('1.50')
+        # The webhook lands: the ticket is held.
+        resp = self._deal_webhook(
+            client, deal.id, pi=pi, contribution_id=contribution.id,
+            buyer_id=contribution.contributor_id)
+        assert resp.status_code == 200
+        contribution = db.session.get(DealContribution, contribution.id)
+        assert contribution.status == 'held'
+        assert contribution.stripe_payment_intent == pi
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert deal.payment_status == 'secured'
+        return contribution
+
+    def _two_paid(self, app, client, sample_user, second_user,
+                  third_user, login_as):
+        """An event with two paid-in attendees (cap 2). Returns
+        (deal, [ticket x2])."""
+        _set_stripe_keys()
+        _connect_account(sample_user)  # the organizer is the payee
+        deal = self._event_held(
+            app, client, sample_user, login_as, max_participants='2')
+        contributions = [
+            self._join_and_fund(
+                client, deal, 'second@example.com', login_as, 'pi_ev_1'),
+            self._join_and_fund(
+                client, deal, 'third@example.com', login_as, 'pi_ev_2'),
+        ]
+        return deal, contributions
+
+    def _mark_happened(self, client, deal):
+        """The organizer marks the event happened via the route."""
+        resp = client.post(f'/deals/{deal.id}/mark-happened')
+        assert resp.status_code == 302, resp.data
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'awaiting_confirmation'
+        assert deal.auto_release_at is not None
+        return deal
+
+    def _sweep_release(self, transfer_ids):
+        """Run the auto-release sweep with the deadline already
+        past, capturing the mocked transfers in order."""
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             _mock_transfers(*transfer_ids):
+            released = auto_release_sweep()
+        return released
+
+    # -- floor + posting ------------------------------------------------
+
+    def test_event_floor_model(self, app, sample_user):
+        """$5 is the event floor — $4.99/$4 raise, $5 passes,
+        $0 and None raise (a $0 ticket is meaningless), and the
+        kwarg-order bypass is closed (price before kind)."""
+        from models.deal import MIN_EVENT_PRICE_CAD
+        assert MIN_EVENT_PRICE_CAD == 5
+        with pytest.raises(ValueError):
+            Deal(kind='event', poster_id=sample_user.id, price=4,
+                 title='Cheap event here', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='event', poster_id=sample_user.id,
+                 price=Decimal('4.99'),
+                 title='Cheap event here', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='event', poster_id=sample_user.id, price=0,
+                 title='Free event here', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='event', poster_id=sample_user.id, price=None,
+                 title='Priceless event', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(price=4, kind='event', poster_id=sample_user.id,
+                 title='Cheap event here', description='y' * 30)
+        ok = Deal(kind='event', poster_id=sample_user.id, price=5,
+                  title='Five dollar event', description='y' * 30)
+        db.session.add(ok)
+        db.session.commit()
+
+    def test_event_floor_at_form(
+            self, app, client, sample_user, login_as):
+        """The form rejects a $4 ticket, a $0 ticket and a missing
+        price; $5 posts."""
+        login_as(client, 'testuser@example.com')
+        for price in ('4', '0', ''):
+            resp = self._post_event(client, price=price)
+            assert resp.status_code == 200
+            assert Deal.query.count() == 0
+            assert b'at least $5' in resp.data
+        resp = self._post_event(client, price='5')
+        assert resp.status_code == 302
+        assert Deal.query.count() == 1
+
+    def test_event_without_date_rejected(
+            self, app, client, sample_user, login_as):
+        """An event without a date is refused at the form (and by
+        the route's defense-in-depth check): no row is created."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_event(client, event_date='')
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'needs a date' in resp.data
+
+    def test_event_post_stores_fields_board_and_detail(
+            self, app, client, sample_user, second_user, login_as):
+        """Posting stores the ticket price, the cap, the date/time
+        and the place; the event lists at once on the board (kind
+        filter finds it, date + 0/2 attendees shown) and the detail
+        shows the date/time/place, the per-ticket price, the
+        protection explainer and a Join button for a non-organizer
+        — but no Mark event happened button with nobody paid in."""
+        deal = self._event_held(
+            app, client, sample_user, login_as, max_participants='2')
+        assert deal.price == Decimal('50')
+        assert deal.max_participants == 2
+        assert deal.location == 'Laval, QC'
+        assert deal.category == 'electronics'
+        assert deal.event_date is not None
+        assert '2030-06-15' in str(deal.event_date)
+        resp = client.get('/deals/?kind=event')
+        assert resp.status_code == 200
+        assert b'Summer coding workshop' in resp.data
+        assert b'Attendees: 0 / 2' in resp.data
+        assert b'per ticket' in resp.data
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'per ticket' in resp.data
+        assert b'Laval, QC' in resp.data
+        assert b'Join this event' in resp.data
+        assert b'Mark event happened' not in resp.data
+        assert b'until the organizer marks the event as happened' in resp.data
+
+    # -- join rules ------------------------------------------------------
+
+    def test_event_join_rules(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """The organizer cannot join their own event; one ticket
+        per attendee; a deactivated user is refused; take /
+        mark-done / confirm refuse events outright."""
+        _set_stripe_keys()
+        deal = self._event_held(
+            app, client, sample_user, login_as, max_participants='2')
+        # The organizer cannot join.
+        login_as(client, 'testuser@example.com')
+        resp = client.post(f'/deals/{deal.id}/join')
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 0
+        # One ticket per attendee.
+        self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_ev_1')
+        login_as(client, 'second@example.com')
+        resp = client.post(f'/deals/{deal.id}/join')
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 1
+        # A deactivated user is refused.
+        fourth = self._make_user('fourth@example.com', 'Fourth User')
+        fourth.is_active = False
+        db.session.commit()
+        login_as(client, 'fourth@example.com')
+        resp = client.post(f'/deals/{deal.id}/join')
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 1
+        # take / mark-done / confirm refuse events outright.
+        ok, _msg = take_deal(deal, second_user)
+        assert ok is False
+        ok, _msg = mark_done(deal, sample_user)
+        assert ok is False
+        ok, _msg = confirm_deal(deal, second_user)
+        assert ok is False
+
+    def test_event_reward_rejected(
+            self, app, client, sample_user, login_as):
+        """No referral reward on events: the form refuses it and
+        fund_deal raises as the backstop (same pattern as sale)."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_event(client, reward='10')
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        _set_stripe_keys()
+        deal = _make_deal(sample_user, kind='event', price=50,
+                          referral_reward=10)
+        with pytest.raises(ValueError):
+            fund_deal(deal, 'https://paid2match.work/ok',
+                      'https://paid2match.work/cancel')
+
+    def test_event_mark_happened_gates(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """Mark happened is organizer-only, needs at least one held
+        ticket, and is refused before the event date/time passes
+        (the booking gate)."""
+        _set_stripe_keys()
+        _connect_account(sample_user)
+        deal = self._event_held(
+            app, client, sample_user, login_as, max_participants='2')
+        # No held tickets yet — refused.
+        login_as(client, 'testuser@example.com')
+        ok, _msg = mark_event_happened(deal, sample_user)
+        assert ok is False
+        # One paid ticket, but the event is still in the future.
+        self._join_and_fund(
+            client, deal, 'second@example.com', login_as, 'pi_ev_1')
+        login_as(client, 'testuser@example.com')
+        ok, _msg = mark_event_happened(deal, sample_user)
+        assert ok is False
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # A participant cannot mark it happened either.
+        ok, _msg = mark_event_happened(deal, second_user)
+        assert ok is False
+        # The route refuses it too (before the date).
+        resp = client.post(f'/deals/{deal.id}/mark-happened')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # Move the event to the past: the organizer can mark it.
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        deal = self._mark_happened(client, deal)
+        assert deal.seller_confirmed is True
+
+    # -- full lifecycle ---------------------------------------------------
+
+    def test_event_lifecycle_end_to_end(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """Organizer posts ($50 ticket, max 2) -> 2 attendees join
+        + fund (each ticket its own hold, $51.50 Checkout) -> a
+        third join is refused at the cap -> organizer marks
+        happened before the event date: refused -> move the date
+        to the past, mark happened -> 48h sweep releases both ->
+        organizer gets 2 x $45.84, platform 2 x $2.41, event
+        completed. The per-ticket numbers are exact to the cent:
+        $50 ticket, Stripe fee $1.75 on the $50 base, base $48.25."""
+        deal, contributions = self._two_paid(
+            app, client, sample_user, second_user, third_user, login_as)
+        assert deal.status == 'active'
+        assert len(contributions) == 2
+        assert all(c.status == 'held' for c in contributions)
+        assert all(c.stripe_payment_intent is not None
+                   for c in contributions)
+        assert len({c.stripe_payment_intent
+                    for c in contributions}) == 2
+        # A third attendee is refused at the cap.
+        fourth = self._make_user('fourth@example.com', 'Fourth User')
+        login_as(client, 'fourth@example.com')
+        resp = client.post(f'/deals/{deal.id}/join')
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 2
+        # Mark happened before the event date: refused.
+        login_as(client, 'testuser@example.com')
+        ok, _msg = mark_event_happened(deal, sample_user)
+        assert ok is False
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # The detail shows the attendees (first names only) and
+        # the Mark event happened button for the organizer — once
+        # the date has passed.
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert b'Mark event happened' in resp.data
+        assert b'Second' in resp.data
+        assert b'Third' in resp.data
+        assert b'second@example.com' not in resp.data
+        deal = self._mark_happened(client, deal)
+        assert deal.seller_confirmed is True
+        # The sweep does nothing before the deadline.
+        assert auto_release_sweep() == []
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_ev_1', 'tr_ev_2'])
+        assert deal.id in released
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').order_by(
+            DealPayout.created_at).all()
+        assert len(payouts) == 2
+        assert sum(p.amount for p in payouts) == Decimal('91.68')
+        assert sum(p.platform_fee for p in payouts) == Decimal('4.82')
+        for payout, contribution in zip(payouts, contributions):
+            assert payout.recipient_id == sample_user.id
+            assert payout.amount == Decimal('45.84')
+            assert payout.platform_fee == Decimal('2.41')
+            assert payout.gross_amount == Decimal('50')
+            assert payout.contribution_id == contribution.id
+            assert payout.status == 'processing'
+        # Each transfer landing completes its payout; the event
+        # completes only once the last one lands.
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_ev_1'))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_ev_2'))
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'completed'
+        assert deal.payment_status == 'released'
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+
+    # -- disputes ----------------------------------------------------------
+
+    def test_event_dispute_upheld_refunds_only_raiser(
+            self, app, client, sample_user, second_user, third_user,
+            sample_admin, login_as):
+        """One attendee disputes in the window: their ticket is
+        frozen while the other still releases after 48h. Upheld
+        refunds exactly their ticket + fee ($51.50) and nobody
+        else's."""
+        deal, contributions = self._two_paid(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        deal = self._mark_happened(client, deal)
+        # Second disputes their own ticket.
+        dispute, error = open_dispute(
+            deal, second_user,
+            'The workshop never happened — the room was locked and nobody showed up.')
+        assert error is None
+        assert dispute is not None
+        assert dispute.contribution_id == contributions[0].id
+        # The deal itself does NOT go disputed — the other keeps
+        # their clock.
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        # A second dispute on the same ticket is refused.
+        dispute2, error2 = open_dispute(
+            deal, second_user, 'Still nothing happened here either.')
+        assert dispute2 is None
+        assert error2 is not None
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_ev_2'])
+        assert deal.id in released
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').all()
+        assert len(payouts) == 1
+        assert payouts[0].contribution_id == contributions[1].id
+        assert db.session.get(
+            DealContribution, contributions[0].id).status == 'held'
+        # Upheld: the raiser gets exactly $51.50 back.
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('succeeded')), \
+             patch('stripe.Refund.create',
+                   return_value=SimpleNamespace(id='re_ev_1')) as refund, \
+             _mock_transfer_list_empty():
+            ok, _msg = resolve_dispute(
+                dispute, sample_admin, 'upheld', 'No proof the event happened.')
+        assert ok is True
+        assert refund.called
+        assert refund.call_args.kwargs['amount'] == 5150
+        assert db.session.get(
+            DealContribution, contributions[0].id).status == 'refunded'
+        # The other still completes once their transfer lands.
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_ev_2'))
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'completed'
+        assert deal.payment_status == 'released'
+
+    def test_event_dispute_dismissed_releases_with_rest(
+            self, app, client, sample_user, second_user, third_user,
+            sample_admin, login_as):
+        """A dismissed dispute restores the ticket to the release
+        path: it releases with the rest at the deadline."""
+        deal, contributions = self._two_paid(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        deal = self._mark_happened(client, deal)
+        dispute, error = open_dispute(
+            deal, second_user,
+            'The workshop never happened — the room was locked and nobody showed up.')
+        assert error is None
+        ok, _msg = resolve_dispute(dispute, sample_admin, 'dismissed')
+        assert ok is True
+        assert db.session.get(
+            DealContribution, contributions[0].id).status == 'held'
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_ev_1', 'tr_ev_2'])
+        assert deal.id in released
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 2
+        for tid in ('tr_ev_1', 'tr_ev_2'):
+            handle_transfer_event(
+                'transfer.paid', SimpleNamespace(id=tid))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'completed'
+
+    # -- cancel ------------------------------------------------------------
+
+    def test_event_cancel_before_happening_refunds_all(
+            self, app, client, sample_user, second_user, third_user,
+            sample_admin, login_as):
+        """The organizer cancels before the event: both held
+        tickets are refunded ($51.50 each) and the event ends
+        cancelled."""
+        deal, contributions = self._two_paid(
+            app, client, sample_user, second_user, third_user, login_as)
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('requires_capture')), \
+             patch('stripe.PaymentIntent.cancel') as cancel:
+            ok, _msg = cancel_deal(deal, sample_user)
+        assert ok is True
+        assert cancel.call_count == 2
+        assert all(c.status == 'refunded' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'cancelled'
+        assert deal.payment_status == 'refunded'
+        # The route refuses a second cancel (already cancelled).
+        login_as(client, 'testuser@example.com')
+        resp = client.post(f'/deals/{deal.id}/cancel')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).status == 'cancelled'
+
+    def test_event_cancel_refused_after_release(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """M4 for events: once a ticket is released and paid, the
+        organizer cannot cancel — the cancel is refused, the event
+        stays awaiting_confirmation, and the released tickets and
+        their payouts are untouched."""
+        deal, contributions = self._two_paid(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        deal = self._mark_happened(client, deal)
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_ev_1', 'tr_ev_2'])
+        assert deal.id in released
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_ev_1'))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        ok, msg = cancel_deal(db.session.get(Deal, deal.id), sample_user)
+        assert ok is False
+        assert 'paid out' in msg
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id,
+            contribution_id=contributions[0].id).first().status == 'completed'
+        # The route refuses it too.
+        resp = client.post(f'/deals/{deal.id}/cancel')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+
+
+class TestPhase6Collection:
+    def _make_user(self, email, full_name):
+        """A plain user (no profile needed to contribute)."""
+        from werkzeug.security import generate_password_hash
+        from models.user import User
+        user = User(
+            email=email, full_name=full_name,
+            password_hash=generate_password_hash('Pass123!'),
+            role='user', is_active=True, email_verified=True)
+        db.session.add(user)
+        db.session.commit()
+        db.session.refresh(user)
+        return user
+
+    def _post_collection(self, client, target='200',
+                         event_date='2030-06-15', category='electronics',
+                         location='', reward=''):
+        data = {
+            'kind': 'collection', 'category': category,
+            'title': 'New community garden fund',
+            'description': 'Raising money for soil, seeds and tools for the new community garden.',
+            'price': target, 'currency': 'CAD', 'attestation': 'y',
+        }
+        if event_date != '':
+            data['event_date'] = event_date
+        if location:
+            data['location'] = location
+        if reward:
+            data['referral_reward'] = reward
+        return client.post('/deals/post', data=data)
+
+    def _collection_held(self, app, client, sample_user, login_as,
+                         target='200', event_date='2030-06-15'):
+        """A posted collection: held, unsecured, listed at once."""
+        before = {d.id for d in Deal.query.all()}
+        login_as(client, 'testuser@example.com')
+        resp = self._post_collection(
+            client, target=target, event_date=event_date)
+        assert resp.status_code == 302, resp.data
+        deal = next(
+            d for d in Deal.query.all() if d.id not in before)
+        assert deal.kind == 'collection'
+        assert deal.status == 'held'
+        assert deal.payment_status == 'unsecured'
+        assert deal.payer_is_poster is False
+        return deal
+
+    def _deal_webhook(self, client, deal_id, pi='pi_col_test',
+                      contribution_id=None, buyer_id=None):
+        """Deliver a checkout.session.completed event for a deal
+        Checkout session, optionally for one contribution."""
+        metadata = {'deal_id': deal_id}
+        if contribution_id:
+            metadata['contribution_id'] = contribution_id
+        if buyer_id:
+            metadata['buyer_id'] = buyer_id
+        event = {
+            'id': f'evt_{uuid.uuid4().hex[:8]}',
+            'type': 'checkout.session.completed',
+            'data': {'object': {
+                'id': f'cs_{uuid.uuid4().hex[:8]}',
+                'payment_intent': pi,
+                'metadata': metadata,
+            }},
+        }
+        with patch('stripe.Webhook.construct_event', return_value=event):
+            return client.post(
+                '/bounties/stripe-webhook', data=b'{}',
+                headers={'Stripe-Signature': 't=1,v1=fake'})
+
+    def _contribute_and_fund(self, client, deal, email, login_as, pi,
+                             amount):
+        """One contributor joins with their chosen amount and funds
+        it through the routes with a mocked Checkout + webhook.
+        Returns the held DealContribution. Asserts the Checkout
+        total is amount + 3% and the metadata names the
+        contribution."""
+        amount = Decimal(str(amount))
+        login_as(client, email)
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': str(amount)})
+        assert resp.status_code == 302, resp.data
+        assert '/contributions/' in resp.location
+        contribution_id = resp.location.rsplit(
+            '/contributions/', 1)[1].rsplit('/fund', 1)[0]
+        contribution = db.session.get(
+            DealContribution, contribution_id)
+        assert contribution is not None
+        assert contribution.status == 'pending'
+        assert contribution.amount == amount
+        session = SimpleNamespace(url='https://checkout.stripe.test/col')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(
+                f'/deals/contributions/{contribution.id}/fund')
+        assert resp.status_code == 302
+        assert resp.location == 'https://checkout.stripe.test/col'
+        kwargs = create.call_args.kwargs
+        assert kwargs['payment_intent_data'] == {'capture_method': 'manual'}
+        # amount + 3% fee charged at Checkout ($50 -> $51.50,
+        # $120 -> $123.60).
+        expected_cents = int((amount * Decimal('1.03')).quantize(
+            Decimal('0.01')) * 100)
+        assert kwargs['line_items'][0]['price_data']['unit_amount'] == \
+            expected_cents
+        assert kwargs['metadata']['deal_id'] == deal.id
+        assert kwargs['metadata']['contribution_id'] == contribution.id
+        assert contribution.id in kwargs['idempotency_key']
+        assert contribution.transaction_fee == (
+            amount * Decimal('0.03')).quantize(Decimal('0.01'))
+        # The webhook lands: the contribution is held.
+        resp = self._deal_webhook(
+            client, deal.id, pi=pi, contribution_id=contribution.id,
+            buyer_id=contribution.contributor_id)
+        assert resp.status_code == 200
+        contribution = db.session.get(DealContribution, contribution.id)
+        assert contribution.status == 'held'
+        assert contribution.stripe_payment_intent == pi
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'active'
+        assert deal.payment_status == 'secured'
+        return contribution
+
+    def _two_contributors(self, app, client, sample_user, second_user,
+                          third_user, login_as, target='200'):
+        """A collection with two paid-in contributors ($50 +
+        $120 = $170 raised). Returns (deal, [contribution x2])."""
+        _set_stripe_keys()
+        _connect_account(sample_user)  # the organizer is the payee
+        deal = self._collection_held(
+            app, client, sample_user, login_as, target=target)
+        contributions = [
+            self._contribute_and_fund(
+                client, deal, 'second@example.com', login_as,
+                'pi_col_1', '50'),
+            self._contribute_and_fund(
+                client, deal, 'third@example.com', login_as,
+                'pi_col_2', '120'),
+        ]
+        return deal, contributions
+
+    def _close(self, client, deal):
+        """The organizer closes the collection via the route."""
+        resp = client.post(f'/deals/{deal.id}/close-collection')
+        assert resp.status_code == 302, resp.data
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'awaiting_confirmation'
+        assert deal.auto_release_at is not None
+        return deal
+
+    def _sweep_release(self, transfer_ids):
+        """Run the auto-release sweep with the deadline already
+        past, capturing the mocked transfers in order."""
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             _mock_transfers(*transfer_ids):
+            released = auto_release_sweep()
+        return released
+
+    # -- floor + posting ------------------------------------------------
+
+    def test_collection_target_floor_model(self, app, sample_user):
+        """$20 is the collection target floor — $19 raises, $20
+        passes, $0 and None raise (a $0 target is meaningless),
+        and the kwarg-order bypass is closed (price before kind)."""
+        from models.deal import MIN_COLLECTION_TARGET_CAD
+        assert MIN_COLLECTION_TARGET_CAD == 20
+        with pytest.raises(ValueError):
+            Deal(kind='collection', poster_id=sample_user.id, price=19,
+                 title='Cheap collection', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='collection', poster_id=sample_user.id,
+                 price=Decimal('19.99'),
+                 title='Cheap collection', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='collection', poster_id=sample_user.id, price=0,
+                 title='Free collection', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(kind='collection', poster_id=sample_user.id, price=None,
+                 title='Priceless collection', description='y' * 30)
+        with pytest.raises(ValueError):
+            Deal(price=19, kind='collection', poster_id=sample_user.id,
+                 title='Cheap collection', description='y' * 30)
+        ok = Deal(kind='collection', poster_id=sample_user.id, price=20,
+                  title='Twenty dollar goal', description='y' * 30)
+        db.session.add(ok)
+        db.session.commit()
+
+    def test_collection_target_floor_at_form(
+            self, app, client, sample_user, login_as):
+        """The form rejects a $19 target, a $0 target and a missing
+        target; $20 posts."""
+        login_as(client, 'testuser@example.com')
+        for target in ('19', '0', ''):
+            resp = self._post_collection(client, target=target)
+            assert resp.status_code == 200
+            assert Deal.query.count() == 0
+            assert b'at least $20' in resp.data
+        resp = self._post_collection(client, target='20')
+        assert resp.status_code == 302
+        assert Deal.query.count() == 1
+
+    def test_collection_without_deadline_rejected(
+            self, app, client, sample_user, login_as):
+        """A collection without a deadline is refused at the form
+        (and by the route's defense-in-depth check): no row is
+        created."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_collection(client, event_date='')
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        assert b'needs a deadline' in resp.data
+
+    def test_collection_post_stores_fields_board_and_detail(
+            self, app, client, sample_user, second_user, login_as):
+        """Posting stores the target and the deadline; the
+        collection lists at once on the board (kind filter finds
+        it, target + $0 raised + deadline shown) and the detail
+        shows the target, the $0 raised, 0% progress, the deadline
+        and a Contribute button for a non-organizer — but no Close
+        collection button with nobody paid in."""
+        deal = self._collection_held(
+            app, client, sample_user, login_as, target='200')
+        assert deal.price == Decimal('200')
+        assert deal.event_date is not None
+        assert '2030-06-15' in str(deal.event_date)
+        resp = client.get('/deals/?kind=collection')
+        assert resp.status_code == 200
+        assert b'New community garden fund' in resp.data
+        assert b'CA$200.00' in resp.data
+        assert b'Deadline' in resp.data
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Target' in resp.data
+        assert b'CA$0.00' in resp.data
+        assert b'0%' in resp.data
+        assert b'Contribute' in resp.data
+        assert b'Close collection' not in resp.data
+        assert b'target does not need to be reached' in resp.data
+
+    # -- contribution rules ----------------------------------------------
+
+    def test_collection_contribution_rules(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """The organizer cannot contribute; one contribution per
+        contributor (no top-ups); a contribution under $5 is
+        refused at the join form and in the engine; take /
+        mark-done / confirm refuse collections outright."""
+        _set_stripe_keys()
+        deal = self._collection_held(
+            app, client, sample_user, login_as)
+        # The organizer cannot contribute.
+        login_as(client, 'testuser@example.com')
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': '50'})
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 0
+        # Under $5 refused at the join form.
+        login_as(client, 'second@example.com')
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': '4'})
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 0
+        # Under $5 refused in the engine too.
+        contribution, error = join_group_buy(
+            deal, second_user, amount=Decimal('4'))
+        assert contribution is None
+        assert error is not None
+        assert '$5' in error
+        # A missing amount is refused in the engine.
+        contribution, error = join_group_buy(deal, second_user)
+        assert contribution is None
+        assert error is not None
+        # One contribution per contributor (no top-ups).
+        self._contribute_and_fund(
+            client, deal, 'second@example.com', login_as,
+            'pi_col_1', '50')
+        login_as(client, 'second@example.com')
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': '25'})
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 1
+        # A deactivated user is refused.
+        fourth = self._make_user('fourth@example.com', 'Fourth User')
+        fourth.is_active = False
+        db.session.commit()
+        login_as(client, 'fourth@example.com')
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': '50'})
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 1
+        # take / mark-done / confirm refuse collections outright.
+        ok, _msg = take_deal(deal, second_user)
+        assert ok is False
+        ok, _msg = mark_done(deal, sample_user)
+        assert ok is False
+        ok, _msg = confirm_deal(deal, second_user)
+        assert ok is False
+
+    def test_collection_reward_rejected(
+            self, app, client, sample_user, login_as):
+        """No referral reward on collections: the form refuses it
+        and fund_deal raises as the backstop (same pattern as
+        sale)."""
+        login_as(client, 'testuser@example.com')
+        resp = self._post_collection(client, reward='10')
+        assert resp.status_code == 200
+        assert Deal.query.count() == 0
+        _set_stripe_keys()
+        deal = _make_deal(sample_user, kind='collection', price=200,
+                          referral_reward=10)
+        with pytest.raises(ValueError):
+            fund_deal(deal, 'https://paid2match.work/ok',
+                      'https://paid2match.work/cancel')
+
+    def test_collection_contribution_after_deadline_refused(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """Once the deadline passes the sweep closes the
+        collection — a late contribution is refused, and the
+        engine refuses a join on an awaiting_confirmation deal."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        assert deal.status == 'active'
+        # Move the deadline to the past and sweep: the collection
+        # closes (awaiting_confirmation).
+        deal.event_date = datetime.now() - timedelta(days=1)
+        db.session.commit()
+        assert auto_release_sweep() == []
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'awaiting_confirmation'
+        # A late contributor is refused at the route.
+        fourth = self._make_user('fourth@example.com', 'Fourth User')
+        login_as(client, 'fourth@example.com')
+        resp = client.post(
+            f'/deals/{deal.id}/join', data={'amount': '50'})
+        assert resp.status_code == 302
+        assert DealContribution.query.filter_by(
+            deal_id=deal.id).count() == 2
+        # And in the engine.
+        contribution, error = join_group_buy(
+            deal, fourth, amount=Decimal('50'))
+        assert contribution is None
+        assert error is not None
+
+    def test_collection_deadline_with_no_contributions_ends_cancelled(
+            self, app, client, sample_user, login_as):
+        """A collection with nothing held at its deadline ends
+        cancelled by the sweep — it does not sit active past its
+        deadline still accepting contributions."""
+        _set_stripe_keys()
+        deal = self._collection_held(
+            app, client, sample_user, login_as)
+        deal.event_date = datetime.now() - timedelta(days=1)
+        db.session.commit()
+        assert auto_release_sweep() == []
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'cancelled'
+
+    # -- full lifecycle ---------------------------------------------------
+
+    def test_collection_lifecycle_end_to_end(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """Target $200 -> 2 contributors ($50 + $120) -> total
+        raised $170 shown, progress 85% -> deadline passes ->
+        sweep moves to awaiting_confirmation -> 48h sweep releases
+        both to the organizer ($50 -> $45.84/$2.41; $120 -> Stripe
+        fee $3.78, base $116.22 -> $110.41/$5.81) -> collection
+        completed. The target does NOT need to be reached."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        assert deal.status == 'active'
+        assert len(contributions) == 2
+        assert all(c.status == 'held' for c in contributions)
+        # The detail shows the raised total and the progress.
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert b'CA$170.00' in resp.data
+        assert b'85%' in resp.data
+        assert b'Close collection' in resp.data
+        resp = client.get('/deals/?kind=collection')
+        assert b'CA$170.00' in resp.data
+        # The deadline passes: the sweep closes the collection
+        # (awaiting_confirmation + 48h) but releases nothing yet.
+        deal.event_date = datetime.now() - timedelta(days=1)
+        db.session.commit()
+        assert auto_release_sweep() == []
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'awaiting_confirmation'
+        assert deal.auto_release_at is not None
+        assert deal.seller_confirmed is True
+        # The sweep does nothing before the 48h deadline.
+        assert auto_release_sweep() == []
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_col_1', 'tr_col_2'])
+        assert deal.id in released
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').order_by(
+            DealPayout.created_at).all()
+        assert len(payouts) == 2
+        assert sum(p.amount for p in payouts) == Decimal('156.25')
+        assert sum(p.platform_fee for p in payouts) == Decimal('8.22')
+        # $50 contribution: Stripe $1.75, base $48.25.
+        assert payouts[0].amount == Decimal('45.84')
+        assert payouts[0].platform_fee == Decimal('2.41')
+        assert payouts[0].gross_amount == Decimal('50')
+        assert payouts[0].contribution_id == contributions[0].id
+        # $120 contribution: Stripe $3.78, base $116.22.
+        assert payouts[1].amount == Decimal('110.41')
+        assert payouts[1].platform_fee == Decimal('5.81')
+        assert payouts[1].gross_amount == Decimal('120')
+        assert payouts[1].contribution_id == contributions[1].id
+        for payout in payouts:
+            assert payout.recipient_id == sample_user.id
+            assert payout.status == 'processing'
+        # Each transfer landing completes its payout; the
+        # collection completes only once the last one lands.
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_col_1'))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_col_2'))
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'completed'
+        assert deal.payment_status == 'released'
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+
+    def test_collection_early_close(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """The organizer closes before the deadline: same release
+        path — awaiting_confirmation + 48h, then the sweep
+        releases both contributions to the cent."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        # A contributor cannot close it.
+        login_as(client, 'second@example.com')
+        ok, _msg = close_collection(deal, second_user)
+        assert ok is False
+        assert db.session.get(Deal, deal.id).status == 'active'
+        # The organizer closes it via the route.
+        login_as(client, 'testuser@example.com')
+        deal = self._close(client, deal)
+        assert deal.seller_confirmed is True
+        # The sweep does nothing before the 48h deadline.
+        assert auto_release_sweep() == []
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_col_1', 'tr_col_2'])
+        assert deal.id in released
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').order_by(
+            DealPayout.created_at).all()
+        assert len(payouts) == 2
+        assert sum(p.amount for p in payouts) == Decimal('156.25')
+        assert sum(p.platform_fee for p in payouts) == Decimal('8.22')
+        for tid in ('tr_col_1', 'tr_col_2'):
+            handle_transfer_event(
+                'transfer.paid', SimpleNamespace(id=tid))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'completed'
+
+    # -- disputes ----------------------------------------------------------
+
+    def test_collection_dispute_upheld_refunds_only_raiser(
+            self, app, client, sample_user, second_user, third_user,
+            sample_admin, login_as):
+        """One contributor disputes in the window: their
+        contribution is frozen while the other still releases
+        after 48h. Upheld refunds exactly their contribution +
+        fee ($123.60 for the $120 contributor) and nobody else's."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal = self._close(client, deal)
+        # Third ($120) disputes their own contribution.
+        dispute, error = open_dispute(
+            deal, third_user,
+            'The garden never got built — the money went nowhere I can see.')
+        assert error is None
+        assert dispute is not None
+        assert dispute.contribution_id == contributions[1].id
+        # The deal itself does NOT go disputed — the other keeps
+        # their clock.
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        # A second dispute on the same contribution is refused.
+        dispute2, error2 = open_dispute(
+            deal, third_user, 'Still nothing built here either.')
+        assert dispute2 is None
+        assert error2 is not None
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_col_1'])
+        assert deal.id in released
+        payouts = DealPayout.query.filter_by(
+            deal_id=deal.id, kind='seller').all()
+        assert len(payouts) == 1
+        assert payouts[0].contribution_id == contributions[0].id
+        assert db.session.get(
+            DealContribution, contributions[1].id).status == 'held'
+        # Upheld: the raiser gets exactly $123.60 back.
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('succeeded')), \
+             patch('stripe.Refund.create',
+                   return_value=SimpleNamespace(id='re_col_1')) as refund, \
+             _mock_transfer_list_empty():
+            ok, _msg = resolve_dispute(
+                dispute, sample_admin, 'upheld', 'No proof the garden was built.')
+        assert ok is True
+        assert refund.called
+        assert refund.call_args.kwargs['amount'] == 12360
+        assert db.session.get(
+            DealContribution, contributions[1].id).status == 'refunded'
+        # The other still completes once their transfer lands.
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_col_1'))
+        db.session.commit()
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'completed'
+        assert deal.payment_status == 'released'
+
+    def test_collection_dispute_dismissed_releases_with_rest(
+            self, app, client, sample_user, second_user, third_user,
+            sample_admin, login_as):
+        """A dismissed dispute restores the contribution to the
+        release path: it releases with the rest at the deadline."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal = self._close(client, deal)
+        dispute, error = open_dispute(
+            deal, third_user,
+            'The garden never got built — the money went nowhere I can see.')
+        assert error is None
+        ok, _msg = resolve_dispute(dispute, sample_admin, 'dismissed')
+        assert ok is True
+        assert db.session.get(
+            DealContribution, contributions[1].id).status == 'held'
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_col_1', 'tr_col_2'])
+        assert deal.id in released
+        assert DealPayout.query.filter_by(deal_id=deal.id).count() == 2
+        for tid in ('tr_col_1', 'tr_col_2'):
+            handle_transfer_event(
+                'transfer.paid', SimpleNamespace(id=tid))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'completed'
+
+    # -- cancel ------------------------------------------------------------
+
+    def test_collection_cancel_refunds_all(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """The organizer cancels before closing: both held
+        contributions are refunded ($51.50 + $123.60) and the
+        collection ends cancelled."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('requires_capture')), \
+             patch('stripe.PaymentIntent.cancel') as cancel:
+            ok, _msg = cancel_deal(deal, sample_user)
+        assert ok is True
+        assert cancel.call_count == 2
+        assert all(c.status == 'refunded' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        deal = db.session.get(Deal, deal.id)
+        assert deal.status == 'cancelled'
+        assert deal.payment_status == 'refunded'
+
+    def test_collection_cancel_refused_after_release(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """M4 for collections: once a contribution is released and
+        paid, the organizer cannot cancel — the cancel is refused,
+        the collection stays awaiting_confirmation, and the
+        released contributions and their payouts are untouched."""
+        deal, contributions = self._two_contributors(
+            app, client, sample_user, second_user, third_user, login_as)
+        login_as(client, 'testuser@example.com')
+        deal = self._close(client, deal)
+        deal.auto_release_at = utc_now() - timedelta(hours=1)
+        db.session.commit()
+        released = self._sweep_release(['tr_col_1', 'tr_col_2'])
+        assert deal.id in released
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        handle_transfer_event(
+            'transfer.paid', SimpleNamespace(id='tr_col_1'))
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        ok, msg = cancel_deal(db.session.get(Deal, deal.id), sample_user)
+        assert ok is False
+        assert 'paid out' in msg
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+        assert all(c.status == 'released' for c in
+                   DealContribution.query.filter_by(
+                       deal_id=deal.id).all())
+        assert DealPayout.query.filter_by(
+            deal_id=deal.id,
+            contribution_id=contributions[0].id).first().status == 'completed'
+        # The route refuses it too.
+        resp = client.post(f'/deals/{deal.id}/cancel')
+        assert resp.status_code == 302
+        assert db.session.get(Deal, deal.id).status == 'awaiting_confirmation'
+
+
+# ---------------------------------------------------------------------------
+# Phase 6 fix round (M1 i18n, S2 closed-window funding, S3 detail
+# buttons, L1 refund dispute parity, L3 progress cap)
+# ---------------------------------------------------------------------------
+
+class TestPhase6FixRound:
+    def _make_user(self, email, full_name):
+        from werkzeug.security import generate_password_hash
+        from models.user import User
+        user = User(
+            email=email, full_name=full_name,
+            password_hash=generate_password_hash('Pass123!'),
+            role='user', is_active=True, email_verified=True)
+        db.session.add(user)
+        db.session.commit()
+        db.session.refresh(user)
+        return user
+
+    def _pooled_deal(self, poster, kind, price=50, **kwargs):
+        """A held, unsecured pooled deal with a neutral (no-English-
+        noun) title, so i18n leak checks are not fooled by the
+        title itself."""
+        title = {
+            'group_buy': 'Achat groupé du samedi',
+            'event': 'Atelier du samedi',
+            'collection': 'Collecte du parc',
+        }[kind]
+        deal = _make_deal(
+            poster, kind=kind, price=price, status='held',
+            payment_status='unsecured', title=title, **kwargs)
+        return deal
+
+    def _secure(self, deal, user, pi, amount=None):
+        """One participant joins and their share is held (engine
+        level, no Checkout round-trip)."""
+        contribution, error = join_group_buy(deal, user, amount=amount)
+        assert contribution is not None, error
+        db.session.commit()
+        assert mark_contribution_secured(deal, contribution, pi) is True
+        db.session.commit()
+        return db.session.get(DealContribution, contribution.id)
+
+    def _set_language(self, client, lang):
+        """Switch the session language for the next request,
+        clearing the cached locale first (same dance as the
+        existing FR date test)."""
+        with client.session_transaction() as sess:
+            sess['language'] = lang
+        from flask import g
+        g.pop('_p2m_locale', None)
+        if hasattr(g, '_flask_babel'):
+            g._flask_babel.babel_locale = None
+
+    # -- M1: per-kind complete strings, no English nouns --------
+
+    def test_pooled_i18n_full_group_buy_join_refusal_fr_es(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """MUST-FIX M1: joining a full group buy in FR flashes
+        'Cet achat groupé est complet.' — not 'Ce group buy est
+        complet.' — and the same in ES. English is unchanged."""
+        deal = self._pooled_deal(
+            sample_user, 'group_buy', max_participants=1,
+            pickup_location='Laval, QC')
+        contribution, error = join_group_buy(deal, second_user)
+        assert contribution is not None, error
+        db.session.commit()
+        login_as(client, 'third@example.com')
+        self._set_language(client, 'fr')
+        resp = client.post(f'/deals/{deal.id}/join', follow_redirects=True)
+        assert resp.status_code == 200
+        assert 'Cet achat groupé est complet.'.encode() in resp.data
+        assert b'Ce group buy est complet' not in resp.data
+        self._set_language(client, 'es')
+        resp = client.post(f'/deals/{deal.id}/join', follow_redirects=True)
+        assert resp.status_code == 200
+        assert 'Esta compra grupal está completa.'.encode() in resp.data
+        assert b'Este group buy' not in resp.data
+        self._set_language(client, 'en')
+        resp = client.post(f'/deals/{deal.id}/join', follow_redirects=True)
+        assert resp.status_code == 200
+        assert b'This group buy is full.' in resp.data
+
+    def test_pooled_i18n_group_buy_matches_phase4(self, app):
+        """MUST-FIX M1: the group-buy FR/ES copy is exactly what
+        Phase 4 had (pinned here, word for word)."""
+        from babel.messages.pofile import read_po
+
+        def _catalog(lang):
+            with open(f'translations/{lang}/LC_MESSAGES/messages.po',
+                      'rb') as f:
+                return {m.id: m.string for m in read_po(f)
+                        if m.id and isinstance(m.id, str)}
+        fr = _catalog('fr')
+        es = _catalog('es')
+        expected = {
+            'This group buy is full.': (
+                'Cet achat groupé est complet.',
+                'Esta compra grupal está completa.'),
+            'You already joined this group buy.': (
+                'Vous avez déjà rejoint cet achat groupé.',
+                'Ya te uniste a esta compra grupal.'),
+            'This group buy is no longer open to join.': (
+                'Cet achat groupé n’est plus ouvert aux inscriptions.',
+                'Esta compra grupal ya no está abierta para unirse.'),
+            "The organizer doesn't join their own group buy.": (
+                'L’organisateur ne rejoint pas son propre achat groupé.',
+                'El organizador no se une a su propia compra grupal.'),
+            'Someone joined your group buy: "%(title)s"': (
+                'Quelqu’un a rejoint votre achat groupé : « %(title)s »',
+                'Alguien se unió a tu compra grupal: «%(title)s»'),
+            '%(name)s joined your group buy.': (
+                '%(name)s a rejoint votre achat groupé.',
+                '%(name)s se unió a tu compra grupal.'),
+            'Your group buy share was released: "%(title)s"': (
+                'Votre part de l’achat groupé a été versée : « %(title)s »',
+                'Tu parte de la compra grupal fue liberada: «%(title)s»'),
+            'Your group buy share was refunded: "%(title)s"': (
+                'Votre part de l’achat groupé a été remboursée : « %(title)s »',
+                'Tu parte de la compra grupal fue reembolsada: «%(title)s»'),
+            'Your share was refunded in full.': (
+                'Votre part a été remboursée en totalité.',
+                'Tu parte fue reembolsada en su totalidad.'),
+            'Group buy cancelled: "%(title)s"': (
+                'Achat groupé annulé : « %(title)s »',
+                'Compra grupal cancelada: «%(title)s»'),
+            'The group buy was cancelled — every held share was refunded.': (
+                'L’achat groupé a été annulé — chaque part retenue a été remboursée.',
+                'La compra grupal fue cancelada — cada parte retenida fue reembolsada.'),
+            'This group buy can no longer be cancelled — some shares have already been paid out.': (
+                'Cet achat groupé ne peut plus être annulé — certaines parts ont déjà été versées.',
+                'Esta compra grupal ya no se puede cancelar — algunas partes ya se han pagado.'),
+            '%(name)s opened a dispute on their share — that share is frozen until it is resolved.': (
+                '%(name)s a ouvert un litige sur sa part — cette part est gelée jusqu’à sa résolution.',
+                '%(name)s abrió una disputa sobre su parte — esa parte queda congelada hasta que se resuelva.'),
+        }
+        for msgid, (exp_fr, exp_es) in expected.items():
+            assert fr.get(msgid) == exp_fr, f'fr {msgid!r}: {fr.get(msgid)!r}'
+            assert es.get(msgid) == exp_es, f'es {msgid!r}: {es.get(msgid)!r}'
+
+    def test_pooled_i18n_no_generalized_msgids_in_catalog(self, app):
+        """MUST-FIX M1 (structural guard): no catalog entry
+        interpolates an English kind/noun into a translated
+        template any more."""
+        from babel.messages.pofile import read_po
+        for lang in ('fr', 'es'):
+            with open(f'translations/{lang}/LC_MESSAGES/messages.po',
+                      'rb') as f:
+                cat = read_po(f)
+            for m in cat:
+                if not m.id or not isinstance(m.id, str):
+                    continue
+                assert '%(kind)s' not in m.id, f'{lang}: {m.id!r}'
+                assert '%(noun)s' not in m.id, f'{lang}: {m.id!r}'
+                assert '%(nouns)s' not in m.id, f'{lang}: {m.id!r}'
+                assert '%(participant)s' not in m.id, f'{lang}: {m.id!r}'
+                assert '%(kind_cap)s' not in m.id, f'{lang}: {m.id!r}'
+                assert not m.fuzzy, f'{lang}: fuzzy {m.id!r}'
+
+    def _set_engine_locale(self, lang):
+        """Switch the locale for engine-level (no-request) calls:
+        the app selector reads g._p2m_locale, but flask-babel
+        caches the resolved locale on g._flask_babel — both must
+        move or gettext keeps rendering the old language."""
+        from flask import g
+        g._p2m_locale = lang
+        if hasattr(g, '_flask_babel'):
+            g._flask_babel.babel_locale = None
+
+    def _release_one(self, deal, organizer, lang):
+        """Mark the deal ready (delivered / happened / closed) and
+        release its one held share with mocked Stripe. Returns
+        the contributor's deal_paid notification."""
+        self._set_engine_locale(lang)
+        if deal.kind == 'group_buy':
+            ok, msg = mark_group_buy_delivered(deal, organizer)
+        elif deal.kind == 'event':
+            deal.event_date = _past_booking_datetime()
+            deal.event_time = time(14, 30)
+            db.session.commit()
+            ok, msg = mark_event_happened(deal, organizer)
+        else:
+            ok, msg = close_collection(deal, organizer)
+        assert ok is True, msg
+        db.session.commit()
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi()), \
+             patch('stripe.PaymentIntent.capture'), \
+             _mock_transfers('tr_p6fix_1'):
+            ok, msg = release_group_buy_escrow(deal)
+        assert ok is True, msg
+        db.session.commit()
+        return deal
+
+    def test_pooled_i18n_release_notification_fr_es(
+            self, app, sample_user, second_user):
+        """MUST-FIX M1: a release notification renders per kind in
+        FR and ES with no English noun leaking ('ticket',
+        'share', 'group buy' must not appear)."""
+        _set_stripe_keys()
+        _connect_account(sample_user)
+        expected = {
+            ('group_buy', 'fr'): 'Votre part de l’achat groupé a été versée',
+            ('event', 'fr'): 'Votre billet de l’événement a été versé',
+            ('collection', 'fr'): 'Votre contribution à la collecte a été versée',
+            ('group_buy', 'es'): 'Tu parte de la compra grupal fue liberada',
+            ('event', 'es'): 'Tu entrada del evento fue liberada',
+            ('collection', 'es'): 'Tu contribución a la colecta fue liberada',
+        }
+        for kind in ('group_buy', 'event', 'collection'):
+            for lang in ('fr', 'es'):
+                kwargs = {}
+                if kind == 'event':
+                    kwargs['event_date'] = _future_booking_datetime()
+                    kwargs['event_time'] = time(18, 0)
+                elif kind == 'collection':
+                    kwargs['event_date'] = _future_booking_datetime()
+                elif kind == 'group_buy':
+                    kwargs['pickup_location'] = 'Laval, QC'
+                deal = self._pooled_deal(sample_user, kind, **kwargs)
+                contribution = self._secure(
+                    deal, second_user, 'pi_p6fix_rel',
+                    amount=Decimal('50') if kind == 'collection' else None)
+                before = utc_now()
+                self._release_one(deal, sample_user, lang)
+                notes = Notification.query.filter_by(
+                    recipient_id=second_user.id, type='deal_paid').filter(
+                    Notification.created_at >= before).all()
+                assert len(notes) == 1, f'{kind}/{lang}: {notes}'
+                note = notes[0]
+                assert expected[(kind, lang)] in note.title, note.title
+                # Whole-word check: 'evento' legitimately contains
+                # 'event' as a substring, so a plain substring test
+                # would false-positive on correct Spanish. And
+                # 'contribution' is spelled the same in French, so
+                # it cannot be a leak detector there.
+                _leaks = ('group buy', 'share', 'ticket', 'event',
+                          'collection')
+                if lang == 'es':
+                    _leaks += ('contribution',)
+                for leak in _leaks:
+                    pattern = re.compile(r'\b' + re.escape(leak) + r'\b')
+                    assert not pattern.search(note.title.lower()), (
+                        f'{kind}/{lang} title leaks {leak!r}: {note.title!r}')
+                    assert not pattern.search((note.body or '').lower()), (
+                        f'{kind}/{lang} body leaks {leak!r}: {note.body!r}')
+        from flask import g
+        g.pop('_p2m_locale', None)
+
+    def test_pooled_i18n_refund_notification_fr_es(
+            self, app, sample_user, second_user, sample_admin):
+        """MUST-FIX M1: a refund notification (upheld share
+        dispute) renders per kind in FR and ES with no English
+        noun leaking."""
+        _set_stripe_keys()
+        expected = {
+            ('group_buy', 'fr'): 'Votre part de l’achat groupé a été remboursée',
+            ('event', 'fr'): 'Votre billet de l’événement a été remboursé',
+            ('collection', 'fr'): 'Votre contribution à la collecte a été remboursée',
+            ('group_buy', 'es'): 'Tu parte de la compra grupal fue reembolsada',
+            ('event', 'es'): 'Tu entrada del evento fue reembolsada',
+            ('collection', 'es'): 'Tu contribución a la colecta fue reembolsada',
+        }
+        for kind in ('group_buy', 'event', 'collection'):
+            for lang in ('fr', 'es'):
+                kwargs = {}
+                if kind == 'event':
+                    kwargs['event_date'] = _future_booking_datetime()
+                    kwargs['event_time'] = time(18, 0)
+                elif kind == 'collection':
+                    kwargs['event_date'] = _future_booking_datetime()
+                elif kind == 'group_buy':
+                    kwargs['pickup_location'] = 'Laval, QC'
+                deal = self._pooled_deal(sample_user, kind, **kwargs)
+                contribution = self._secure(
+                    deal, second_user, 'pi_p6fix_ref',
+                    amount=Decimal('50') if kind == 'collection' else None)
+                self._set_engine_locale(lang)
+                dispute, error = open_dispute(
+                    deal, second_user,
+                    'The deal never happened and nobody answered at all.')
+                assert dispute is not None, error
+                db.session.commit()
+                before = utc_now()
+                with patch('stripe.PaymentIntent.retrieve',
+                           return_value=_mock_pi('succeeded')), \
+                     patch('stripe.Refund.create',
+                           return_value=SimpleNamespace(id='re_p6fix')), \
+                     _mock_transfer_list_empty():
+                    ok, _msg = resolve_dispute(
+                        dispute, sample_admin, 'upheld', 'Refund them.')
+                assert ok is True, _msg
+                db.session.commit()
+                notes = Notification.query.filter_by(
+                    recipient_id=second_user.id,
+                    type='deal_refunded').filter(
+                    Notification.created_at >= before).all()
+                assert len(notes) == 1, f'{kind}/{lang}: {notes}'
+                note = notes[0]
+                assert expected[(kind, lang)] in note.title, note.title
+                _leaks = ('group buy', 'share', 'ticket', 'event',
+                          'collection')
+                if lang == 'es':
+                    _leaks += ('contribution',)
+                for leak in _leaks:
+                    pattern = re.compile(r'\b' + re.escape(leak) + r'\b')
+                    assert not pattern.search(note.title.lower()), (
+                        f'{kind}/{lang} title leaks {leak!r}: {note.title!r}')
+        from flask import g
+        g.pop('_p2m_locale', None)
+
+    # -- S2: no Checkout session after the window closed --------
+
+    def test_fund_contribution_refused_after_event_date(
+            self, app, client, sample_user, second_user, login_as):
+        """SHOULD-FIX S2: a pending ticket on a past-date event
+        cannot be funded — the route refuses (no Checkout session)
+        and the engine backstop raises too."""
+        _set_stripe_keys()
+        deal = self._pooled_deal(
+            sample_user, 'event', event_date=_future_booking_datetime(),
+            event_time=time(18, 0))
+        contribution, error = join_group_buy(deal, second_user)
+        assert contribution is not None, error
+        db.session.commit()
+        deal.event_date = _past_booking_datetime()
+        deal.event_time = time(14, 30)
+        db.session.commit()
+        assert contribution_window_closed(deal) is True
+        login_as(client, 'second@example.com')
+        session = SimpleNamespace(url='https://checkout.stripe.test/late')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(
+                f'/deals/contributions/{contribution.id}/fund')
+        assert resp.status_code == 302
+        assert 'checkout.stripe.test' not in resp.location
+        assert create.called is False
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'pending'
+        with pytest.raises(ValueError, match='payments are closed'):
+            fund_group_buy_contribution(
+                deal, contribution,
+                'https://paid2match.work/ok', 'https://paid2match.work/x')
+
+    def test_fund_contribution_refused_after_collection_deadline(
+            self, app, client, sample_user, second_user, login_as):
+        """SHOULD-FIX S2: same for a collection past its deadline
+        (pre-sweep) — no Checkout session, engine refuses too."""
+        _set_stripe_keys()
+        deal = self._pooled_deal(
+            sample_user, 'collection',
+            event_date=_future_booking_datetime())
+        contribution, error = join_group_buy(
+            deal, second_user, amount=Decimal('50'))
+        assert contribution is not None, error
+        db.session.commit()
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        assert contribution_window_closed(deal) is True
+        login_as(client, 'second@example.com')
+        session = SimpleNamespace(url='https://checkout.stripe.test/late')
+        with patch('stripe.checkout.Session.create',
+                   return_value=session) as create:
+            resp = client.get(
+                f'/deals/contributions/{contribution.id}/fund')
+        assert resp.status_code == 302
+        assert 'checkout.stripe.test' not in resp.location
+        assert create.called is False
+        assert db.session.get(
+            DealContribution, contribution.id).status == 'pending'
+        with pytest.raises(ValueError, match='deadline has passed'):
+            fund_group_buy_contribution(
+                deal, contribution,
+                'https://paid2match.work/ok', 'https://paid2match.work/x')
+
+    # -- S3: Join / Contribute hidden after the window closed ---
+
+    def test_detail_hides_join_after_event_date(
+            self, app, client, sample_user, second_user, login_as):
+        """SHOULD-FIX S3: an event past its date (still active,
+        organizer hasn't marked it happened) shows no Join button
+        — only the existing closed message."""
+        deal = self._pooled_deal(
+            sample_user, 'event', event_date=_future_booking_datetime(),
+            event_time=time(18, 0))
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Join this event' in resp.data
+        deal.event_date = _past_booking_datetime()
+        deal.event_time = time(14, 30)
+        db.session.commit()
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Join this event' not in resp.data
+        assert b'This event has already happened' in resp.data
+
+    def test_detail_hides_contribute_after_collection_deadline(
+            self, app, client, sample_user, second_user, login_as):
+        """SHOULD-FIX S3: a collection past its deadline (pre-sweep)
+        shows no Contribute button — only the existing closed
+        message."""
+        deal = self._pooled_deal(
+            sample_user, 'collection',
+            event_date=_future_booking_datetime())
+        login_as(client, 'second@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Contribute' in resp.data
+        deal.event_date = _past_booking_datetime()
+        db.session.commit()
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'Contribute' not in resp.data
+        assert b'This collection has closed' in resp.data
+
+    # -- L1: refund_deal closes open share disputes -------------
+
+    def test_refund_deal_closes_open_share_disputes(
+            self, app, sample_user, second_user, third_user,
+            sample_admin):
+        """LOW L1: refund_deal on a pooled deal closes open share
+        disputes as upheld (parity with cancel_deal) instead of
+        stranding them on refunded shares."""
+        _set_stripe_keys()
+        deal = self._pooled_deal(
+            sample_user, 'group_buy', pickup_location='Laval, QC')
+        c1 = self._secure(deal, second_user, 'pi_p6fix_l1a')
+        c2 = self._secure(deal, third_user, 'pi_p6fix_l1b')
+        dispute, error = open_dispute(
+            deal, second_user,
+            'The delivery never arrived and nobody answered at all.')
+        assert dispute is not None, error
+        db.session.commit()
+        with patch('stripe.PaymentIntent.retrieve',
+                   return_value=_mock_pi('succeeded')), \
+             patch('stripe.Refund.create',
+                   return_value=SimpleNamespace(id='re_p6fix_l1')), \
+             _mock_transfer_list_empty():
+            ok, _msg = refund_deal(deal, actor_id=sample_admin.id)
+        assert ok is True, _msg
+        db.session.commit()
+        assert db.session.get(Deal, deal.id).status == 'refunded'
+        assert db.session.get(DealContribution, c1.id).status == 'refunded'
+        assert db.session.get(DealContribution, c2.id).status == 'refunded'
+        dispute = db.session.get(DealDispute, dispute.id)
+        assert dispute.status == 'resolved'
+        assert dispute.outcome == 'upheld'
+        assert dispute.resolution == 'Refunded — the share was refunded.'
+        # Resolving it again is a benign already-resolved, not an
+        # error about a share that is not held.
+        ok, msg = resolve_dispute(
+            dispute, sample_admin, 'upheld', 'Again.')
+        assert ok is False
+        assert 'already resolved' in msg
+
+    # -- L3: collection progress capped at 100% ------------------
+
+    def test_collection_progress_pct_capped_over_target(
+            self, app, client, sample_user, second_user, third_user,
+            login_as):
+        """LOW L3: a collection that over-raises ($170 on a $100
+        target) shows 100%, not 170%."""
+        deal = self._pooled_deal(
+            sample_user, 'collection', price=100,
+            event_date=_future_booking_datetime())
+        self._secure(deal, second_user, 'pi_p6fix_l3a',
+                     amount=Decimal('50'))
+        self._secure(deal, third_user, 'pi_p6fix_l3b',
+                     amount=Decimal('120'))
+        login_as(client, 'testuser@example.com')
+        resp = client.get(f'/deals/{deal.url_slug}')
+        assert resp.status_code == 200
+        assert b'(100%)' in resp.data
+        assert b'170%' not in resp.data
+
+    # -- P-E: per-kind Stripe-disabled flash in fund_contribution
+
+    def test_fund_contribution_stripe_disabled_flash_per_kind(
+            self, app, client, sample_user, second_user, login_as):
+        """Phase 6 follow-up P-E: the Stripe-disabled flash in
+        fund_contribution is per-kind — a ticket / contribution,
+        not a generic "share" ("cette part" / "esta parte") for
+        events and collections. Rendered in EN, FR and ES."""
+        expected = {
+            'group_buy': (
+                'Payments are currently unavailable — this share '
+                'cannot be secured right now.',
+                'Les paiements sont indisponibles pour le moment — '
+                'cette part ne peut pas être sécurisée.',
+                'Los pagos no están disponibles ahora — esta parte '
+                'no se puede asegurar.'),
+            'event': (
+                'Payments are currently unavailable — this ticket '
+                'cannot be secured right now.',
+                'Les paiements sont indisponibles pour le moment — '
+                'ce billet ne peut pas être sécurisé.',
+                'Los pagos no están disponibles ahora — este boleto '
+                'no se puede asegurar.'),
+            'collection': (
+                'Payments are currently unavailable — this '
+                'contribution cannot be secured right now.',
+                'Les paiements sont indisponibles pour le moment — '
+                'cette contribution ne peut pas être sécurisée.',
+                'Los pagos no están disponibles ahora — esta '
+                'contribución no se puede asegurar.'),
+        }
+        for kind, (en, fr, es) in expected.items():
+            deal = self._pooled_deal(sample_user, kind)
+            amount = Decimal('50') if kind == 'collection' else None
+            contribution, error = join_group_buy(
+                deal, second_user, amount=amount)
+            assert contribution is not None, error
+            db.session.commit()
+            login_as(client, 'second@example.com')
+            app.config['STRIPE_ENABLED'] = False
+            try:
+                self._set_language(client, 'en')
+                resp = client.get(
+                    f'/deals/contributions/{contribution.id}/fund',
+                    follow_redirects=True)
+                assert resp.status_code == 200
+                assert en.encode() in resp.data
+                self._set_language(client, 'fr')
+                resp = client.get(
+                    f'/deals/contributions/{contribution.id}/fund',
+                    follow_redirects=True)
+                assert resp.status_code == 200
+                assert fr.encode() in resp.data
+                self._set_language(client, 'es')
+                resp = client.get(
+                    f'/deals/contributions/{contribution.id}/fund',
+                    follow_redirects=True)
+                assert resp.status_code == 200
+                assert es.encode() in resp.data
+                if kind != 'group_buy':
+                    # The event / collection flash must not fall
+                    # back to the generic share noun.
+                    assert b'cette part' not in resp.data
+                    assert b'esta parte' not in resp.data
+            finally:
+                app.config['STRIPE_ENABLED'] = True
+                self._set_language(client, 'en')

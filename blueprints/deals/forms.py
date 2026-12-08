@@ -17,8 +17,11 @@ from wtforms.validators import (
 )
 
 from models.deal import (
-    Deal, MIN_DEPOSIT_PRICE_CAD, MIN_GIG_PRICE_CAD,
-    MIN_GROUP_BUY_PRICE_CAD, MIN_REFERRAL_DEAL_CAD, MIN_SALE_PRICE_CAD,
+    Deal, MAX_MILESTONE_COUNT, MIN_COLLECTION_TARGET_CAD,
+    MIN_CONTRIBUTION_CAD, MIN_DEPOSIT_PRICE_CAD,
+    MIN_EVENT_PRICE_CAD, MIN_GIG_PRICE_CAD, MIN_GROUP_BUY_PRICE_CAD,
+    MIN_MILESTONE_AMOUNT_CAD, MIN_MILESTONE_COUNT,
+    MIN_MILESTONE_PRICE_CAD, MIN_REFERRAL_DEAL_CAD, MIN_SALE_PRICE_CAD,
 )
 from utils.currency import CURRENCY_SYMBOLS, DEFAULT_CURRENCY
 
@@ -156,6 +159,41 @@ class DealForm(FlaskForm):
             NumberRange(min=1, max=1000, message=_l(
                 'Maximum participants must be between 1 and 1000')),
         ])
+    # Milestone jobs only: up to 5 steps, each with a title and an
+    # amount. The steps split the total price — the form (and the
+    # engine backstop) refuses a set whose amounts do not add up
+    # to the price exactly. Fields are numbered so the route can
+    # read them in order; blank rows are ignored.
+    milestone_title_1 = StringField(_l('Step 1 title'), validators=[
+        Optional(), Length(max=200, message=_l(
+            'Step title must be under 200 characters'))])
+    milestone_amount_1 = DecimalField(_l('Step 1 amount (CAD)'), validators=[
+        Optional(), NumberRange(min=0, max=100000, message=_l(
+            'Step amount must be between $0 and $100,000'))])
+    milestone_title_2 = StringField(_l('Step 2 title'), validators=[
+        Optional(), Length(max=200, message=_l(
+            'Step title must be under 200 characters'))])
+    milestone_amount_2 = DecimalField(_l('Step 2 amount (CAD)'), validators=[
+        Optional(), NumberRange(min=0, max=100000, message=_l(
+            'Step amount must be between $0 and $100,000'))])
+    milestone_title_3 = StringField(_l('Step 3 title'), validators=[
+        Optional(), Length(max=200, message=_l(
+            'Step title must be under 200 characters'))])
+    milestone_amount_3 = DecimalField(_l('Step 3 amount (CAD)'), validators=[
+        Optional(), NumberRange(min=0, max=100000, message=_l(
+            'Step amount must be between $0 and $100,000'))])
+    milestone_title_4 = StringField(_l('Step 4 title'), validators=[
+        Optional(), Length(max=200, message=_l(
+            'Step title must be under 200 characters'))])
+    milestone_amount_4 = DecimalField(_l('Step 4 amount (CAD)'), validators=[
+        Optional(), NumberRange(min=0, max=100000, message=_l(
+            'Step amount must be between $0 and $100,000'))])
+    milestone_title_5 = StringField(_l('Step 5 title'), validators=[
+        Optional(), Length(max=200, message=_l(
+            'Step title must be under 200 characters'))])
+    milestone_amount_5 = DecimalField(_l('Step 5 amount (CAD)'), validators=[
+        Optional(), NumberRange(min=0, max=100000, message=_l(
+            'Step amount must be between $0 and $100,000'))])
     attestation = BooleanField(_l(
         'I confirm this deal does not contain any prohibited item or '
         'service (weapons, drugs, stolen or counterfeit goods, illegal '
@@ -163,6 +201,86 @@ class DealForm(FlaskForm):
         DataRequired(message=_l('Please confirm your deal contains nothing prohibited'))
     ])
     submit = SubmitField(_l('Post Deal'))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Milestone-job posting is gated by
+        # utils.deals.MILESTONE_POSTING_ENABLED (ON since the
+        # one-hold-per-step redesign passed audit + re-audit;
+        # the flag is the kill-switch): 'milestone' is not
+        # offered as a kind while the flag is off. The choices
+        # are filtered per instance (not at class definition)
+        # so tests can toggle the flag and see the choice
+        # appear/disappear.
+        from utils.deals import MILESTONE_POSTING_ENABLED
+        if not MILESTONE_POSTING_ENABLED:
+            self.kind.choices = [
+                (k, label) for k, label in self.kind.choices
+                if k != 'milestone'
+            ]
+
+    def milestone_steps(self):
+        """The filled-in milestone rows as (title, amount) pairs,
+        in order. Blank rows are ignored."""
+        steps = []
+        for i in range(1, MAX_MILESTONE_COUNT + 1):
+            title = (getattr(
+                self, f'milestone_title_{i}').data or '').strip()
+            amount = getattr(self, f'milestone_amount_{i}').data
+            if title or amount:
+                steps.append((title, amount))
+        return steps
+
+    def validate(self, extra_validators=None):
+        """Cross-field checks (the per-field validators run first
+        via super()): an event needs a date, a collection needs a
+        deadline; a milestone job needs 2–5 steps, each with a
+        title and an amount of at least $5, and the step amounts
+        must add up to the total price exactly — a mismatch is
+        refused, never silently adjusted."""
+        if not super().validate(extra_validators=extra_validators):
+            return False
+        if self.kind.data == 'event' and not self.event_date.data:
+            self.event_date.errors.append(
+                _l('An event needs a date — pick the day it happens.'))
+            return False
+        if self.kind.data == 'collection' and not self.event_date.data:
+            self.event_date.errors.append(
+                _l('A collection needs a deadline — pick the day it closes.'))
+            return False
+        if self.kind.data != 'milestone':
+            return True
+        steps = self.milestone_steps()
+        for i, (title, amount) in enumerate(steps, start=1):
+            if not title:
+                getattr(self, f'milestone_title_{i}').errors.append(
+                    _l('Each step needs a title.'))
+                return False
+            if not amount:
+                getattr(self, f'milestone_amount_{i}').errors.append(
+                    _l('Each step needs an amount.'))
+                return False
+        if len(steps) < MIN_MILESTONE_COUNT:
+            self.milestone_title_1.errors.append(
+                _l('A milestone job needs at least %(count)s steps — '
+                   'a one-step job is a gig, post it as one.',
+                   count=MIN_MILESTONE_COUNT))
+            return False
+        for i, (_title, amount) in enumerate(steps, start=1):
+            if amount < MIN_MILESTONE_AMOUNT_CAD:
+                getattr(self, f'milestone_amount_{i}').errors.append(
+                    _l('Each step needs at least $%(floor)s.',
+                       floor=MIN_MILESTONE_AMOUNT_CAD))
+                return False
+        total = sum((amount for _t, amount in steps), 0)
+        price = self.price.data
+        if price and total != price:
+            self.price.errors.append(
+                _l('The steps must add up to the total price '
+                   '($%(total)s of $%(price)s).',
+                   total=total, price=price))
+            return False
+        return True
 
     def validate_title(self, field):
         bad = contains_prohibited(field.data)
@@ -244,6 +362,37 @@ class DealForm(FlaskForm):
                        floor=MIN_GROUP_BUY_PRICE_CAD)
                 )
             return
+        if self.kind.data == 'milestone':
+            # The price is the TOTAL job price: at least $20, and
+            # never free — the steps split it at $5+ each, so a $0
+            # total could never split.
+            if not field.data or field.data < MIN_MILESTONE_PRICE_CAD:
+                raise ValidationError(
+                    _l('A milestone job needs a total price of at '
+                       'least $%(floor)s.',
+                       floor=MIN_MILESTONE_PRICE_CAD)
+                )
+            return
+        if self.kind.data == 'event':
+            # The price is the ticket/entry price: at least $5,
+            # and never free — a $0 ticket holds nothing.
+            if not field.data or field.data < MIN_EVENT_PRICE_CAD:
+                raise ValidationError(
+                    _l('An event needs a ticket price of at least '
+                       '$%(floor)s.',
+                       floor=MIN_EVENT_PRICE_CAD)
+                )
+            return
+        if self.kind.data == 'collection':
+            # The price IS the target amount: at least $20, and
+            # never free — a $0 target is not a collection.
+            if not field.data or field.data < MIN_COLLECTION_TARGET_CAD:
+                raise ValidationError(
+                    _l('A collection needs a target amount of at '
+                       'least $%(floor)s.',
+                       floor=MIN_COLLECTION_TARGET_CAD)
+                )
+            return
         if field.data and field.data > 0:
             kind = self.kind.data
             if kind == 'gig' and field.data < MIN_GIG_PRICE_CAD:
@@ -296,6 +445,20 @@ class DealForm(FlaskForm):
                     _l('A referral reward needs to be at least $%(floor)s.',
                        floor=MIN_REFERRAL_DEAL_CAD)
                 )
+
+
+class DealContributionForm(FlaskForm):
+    """The amount a contributor pays into a collection: they
+    choose it at join time (at least $5, no top-ups in this
+    phase — one contribution per user per collection). Events
+    and group buys need no amount (the ticket / share price is
+    fixed on the deal), so this form is collection-only."""
+    amount = DecimalField(_l('Your contribution (CAD)'), validators=[
+        DataRequired(message=_l('Enter an amount')),
+        NumberRange(min=5, max=100000, message=_l(
+            'A contribution needs to be between $5 and $100,000')),
+    ])
+    submit = SubmitField(_l('Contribute'))
 
 
 class DealDisputeForm(FlaskForm):
