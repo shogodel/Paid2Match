@@ -95,8 +95,8 @@ class TestBountyDetail:
         title = ("Senior Engineer Recruitment Bounty \u2014 "
                  "CA$5,000.00 reward | Paid2Match").encode()
         desc = ("CA$5,000.00 reward for Senior Engineer Recruitment "
-                "Bounty in New York, NY. Reward held in escrow by "
-                "Stripe. Refer someone and get paid on "
+                "Bounty in New York, NY. Reward held by Stripe. "
+                "Refer someone and get paid on "
                 "Paid2Match.").encode()
         assert b'property="og:title" content="' + title + b'"' in r.data
         assert (b'property="og:description" content="'

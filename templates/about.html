@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from 'partials/icon.html' import icon %}
+
+{% block title %}{{ _('About') }} - Paid2Match{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-3">{{ _('A new way to socialize and pay or get paid.') }}</h1>
+            <p class="lead">{{ _('Paid2Match is a social network where people post what they need — a hire, a gig, something for sale, a booking, a group buy, an event, a collection, a milestone job — and the network helps them get it done.') }}</p>
+            <p>{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments are powered by Stripe Connect!') }}</p>
+            <p>{{ _('Your money is held by Stripe until both sides are happy. The person who connected you gets paid. Your group admin settles it if something goes wrong. Paid2Match never holds your money and never sees your bank details.') }}</p>
+
+            <h2 class="section-title section-bar section-bar-gold mt-5 mb-4">{{ _('How it works') }}</h2>
+            {% include 'partials/how_it_works.html' %}
+
+            <h2 class="section-title section-bar section-bar-olive mt-5 mb-4">{{ _('How you get paid') }}</h2>
+            {% include 'partials/get_paid.html' %}
+
+            <div class="text-center mt-5 d-flex gap-3 justify-content-center flex-wrap">
+                <a href="{{ url_for('deals.board') }}" class="btn btn-primary btn-lg">{{ _('See all deals') }}</a>
+                <a href="{{ url_for('help_page') }}" class="btn btn-outline-gold btn-lg">{{ _('Read the full help') }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

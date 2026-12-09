@@ -12,7 +12,16 @@
                posted. The literal % signs sit outside _() as plain
                template text — a % followed by a space and a letter
                inside _() trips Babel's python-format check (gap 3). #}
-            <p>{{ _('This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match always keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and you, as you set it here. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to you. The rate locks in when a need is posted, so changing it never affects a need that is already posted.') }}</p>
+            <p>{{ _('This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and you, as you set it here. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to you. The rate locks in when a need is posted, so changing it never affects a need that is already posted.') }}</p>
+            {# The split as a bar: referrer (gold), you (navy),
+               Paid2Match (terracotta). The three widths always
+               add to 100. #}
+            <div class="d-flex rounded overflow-hidden mb-2" style="height: 28px;" role="img" aria-label="{{ _('Split: referrer') }} {{ group.referrer_share_pct }}%, {{ _('you') }} {{ group.admin_share_pct }}%, Paid2Match 5%">
+                <div style="width: {{ group.referrer_share_pct }}%; background: var(--p2m-accent);"></div>
+                <div style="width: {{ group.admin_share_pct }}%; background: var(--p2m-navy);"></div>
+                <div style="width: 5%; background: var(--p2m-primary);"></div>
+            </div>
+            <p class="small text-muted mb-4"><span style="color: var(--p2m-accent);">&#9632;</span> {{ _('Referrer') }} {{ group.referrer_share_pct }}% &nbsp; <span style="color: var(--p2m-navy);">&#9632;</span> {{ _('You') }} {{ group.admin_share_pct }}% &nbsp; <span style="color: var(--p2m-primary);">&#9632;</span> Paid2Match 5%</p>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
@@ -26,6 +35,7 @@
                 <button type="submit" class="btn btn-primary">{{ _('Save') }}</button>
                 <a href="{{ url_for('profile.view') }}" class="btn btn-link">{{ _('Back to my profile') }}</a>
             </form>
+            <p class="text-muted small mt-4">{{ _('You also settle disputes: if something goes wrong with a deal in this group, the dispute lands on the group page and you decide the outcome.') }}</p>
         </div>
     </div>
 </div>

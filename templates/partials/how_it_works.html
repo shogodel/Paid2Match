@@ -1,0 +1,32 @@
+{# How it works — the visual explainer. Four steps, icons +
+   a few words, so a new user (or a group admin) gets the model
+   in seconds. Phase 8. Colors: one palette color per step
+   (gold / navy / olive / green) — the steps are meant to be
+   seen, not read. No "escrow" anywhere: money is held by
+   Stripe, not by us. #}
+{% from 'partials/icon.html' import icon %}
+<div class="how-explainer">
+    <div class="row g-3 text-center">
+        <div class="col-6 col-md-3">
+            <div class="how-step-chip chip-gold">{{ icon('search', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Find it') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Found it on Facebook? It is here.') }}</p>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="how-step-chip chip-navy">{{ icon('lock', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Pay safe') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Stripe holds the money. It is not charged yet.') }}</p>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="how-step-chip chip-olive">{{ icon('handshake', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Both sides happy') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Confirm when it is done.') }}</p>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="how-step-chip chip-green">{{ icon('banknote', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Money moves') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Seller and referrer get paid.') }}</p>
+        </div>
+    </div>
+    <p class="text-center text-muted small mt-3 mb-0">{{ icon('users', 16) }} {{ _('In a group, the group admin sets the rules and settles disputes.') }}</p>
+</div>

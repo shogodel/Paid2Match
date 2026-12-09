@@ -502,10 +502,10 @@ class TestI18nCoverage:
                 'Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps $20.',
                 'IF THE HIRE COMES THROUGH A FACEBOOK GROUP',
                 # Admin-set split (2026-12-05): the group admin sets
-                # the referrer's share; Paid2Match always keeps 5%.
+                # the referrer's share; Paid2Match keeps 5%.
                 # The % signs sit outside _() in the templates, so
                 # these fragments contain no % (see the assert below).
-                "Some needs come from a group — a Facebook community with its own group here. In that case the referrer's share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match always keeps",
+                "Some needs come from a group — a Facebook community with its own group here. In that case the referrer's share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match keeps",
                 "of what's left. The other",
                 'is split between the referrer and the group admin, as the admin set it. The usual split is',
                 'to the referrer and',
@@ -523,7 +523,7 @@ class TestI18nCoverage:
                 # split line, locked rate for group needs, 80% otherwise.
                 'Stripe holds the money — a paid need goes live only once the money is held.',
                 'In this group, the referrer keeps',
-                "of what's left after payment fees. The group admin sets this rate; Paid2Match always keeps",
+                "of what's left after payment fees. The group admin sets this rate; Paid2Match keeps",
                 'When the hire is confirmed by both sides, the referrer keeps',
                 "of what's left after payment fees.",
                 "If there's no hire, nothing is ever charged.",
@@ -535,7 +535,7 @@ class TestI18nCoverage:
                 # Group admin's settings page + profile card.
                 'Group settings',
                 'How the split works',
-                "This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match always keeps",
+                "This rate divides the money left after payment fees. After Stripe takes its fee, Paid2Match keeps",
                 'is split between the referrer and you, as you set it here. The usual split is',
                 "to you. The rate locks in when a need is posted, so changing it never affects a need that is already posted.",
                 "Referrer's share",

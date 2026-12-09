@@ -3191,3 +3191,58 @@ input.admin-email-input { width: 180px !important; }
 /* Needs board cards don't reuse the shared _post_card.html partial, so
    they get the same rule here: referral needs are gold, like the feed. */
 .board-need-card { border-top: 2px solid var(--p2m-accent); }
+
+/* ---- Phase 8: how-it-works explainer chips ---- */
+/* One palette color per step so the flow is seen, not read.
+   Soft backgrounds keep contrast in both themes; the icon
+   color is the matching strong token. */
+.how-explainer { margin: 0 auto; }
+.how-step-chip {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.how-step-chip.chip-gold { background: var(--p2m-accent-soft); color: var(--p2m-honey-ink); }
+.how-step-chip.chip-navy { background: var(--p2m-surface-muted); color: var(--p2m-navy); }
+.how-step-chip.chip-olive { background: var(--p2m-secondary-soft); color: var(--p2m-olive); }
+.how-step-chip.chip-green { background: var(--p2m-action-ring); color: var(--p2m-action); }
+[data-bs-theme="dark"] .how-step-chip.chip-navy { color: var(--p2m-accent); }
+
+/* ---- Phase 8: palette beyond terracotta ---- */
+/* Colored card headers for posting pages (one color per
+   section instead of terracotta everywhere). Gold takes
+   navy text — white on gold fails contrast. */
+.card-header-navy { background: var(--p2m-navy); color: #fff; }
+.card-header-olive { background: var(--p2m-olive); color: #fff; }
+.card-header-teal { background: var(--p2m-teal); color: #fff; }
+.card-header-green { background: var(--p2m-action); color: #fff; }
+.card-header-gold { background: var(--p2m-accent); color: var(--p2m-navy); }
+.card-header-plum { background: var(--p2m-plum); color: #fff; }
+
+/* Colored top accent on cards (profile cards, milestone
+   steps card). Appended last so the 3px top border wins
+   over the 1px border from .profile-card/.card. */
+.card-accent-gold { border-top: 3px solid var(--p2m-accent); }
+.card-accent-teal { border-top: 3px solid var(--p2m-teal); }
+.card-accent-olive { border-top: 3px solid var(--p2m-olive); }
+.card-accent-plum { border-top: 3px solid var(--p2m-plum); }
+.card-accent-honey { border-top: 3px solid var(--p2m-honey); }
+.card-accent-green { border-top: 3px solid var(--p2m-action); }
+.card-accent-rose { border-top: 3px solid var(--p2m-rose); }
+
+/* Brand alert (gold-tinted) for the protection / trust
+   boxes on posting pages — replaces the off-palette blue
+   alert-info there. */
+.alert-brand {
+    background: var(--p2m-accent-soft);
+    border: 1px solid var(--p2m-accent);
+    color: var(--p2m-text);
+}
+[data-bs-theme="dark"] .alert-brand {
+    background: rgba(217, 164, 65, 0.16);
+    border-color: var(--p2m-accent);
+}

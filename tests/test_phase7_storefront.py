@@ -102,14 +102,22 @@ class TestServicesRow:
             assert tagline in html, f'missing tagline for {kind}'
 
     def test_hiring_sections_still_present_below(self, client):
+        """Phase 8: the old hiring-only sections below the hero are
+        gone; the reframe sections are in their place. (The
+        referrals spotlight heading is gated on featured needs
+        existing, so it is absent on this empty homepage too.)"""
         html = client.get('/').data.decode()
         hero_pos = html.index('The safe checkout for social media.')
-        for section in ('Fresh from the network', 'Top Helpers',
-                        'Featured Referral Needs',
-                        'The human-reviewed hiring pledge', 'How It Works'):
+        for section in ('How it works', 'How you get paid',
+                        'We are a new way to socialize and pay or '
+                        'get paid'):
             assert section in html, f'missing section: {section}'
             assert html.index(section) > hero_pos, (
                 f'{section} renders above the hero')
+        for gone in ('Top Helpers', 'Featured Referral Needs',
+                     'The human-reviewed hiring pledge',
+                     'Referrals — our signature'):
+            assert gone not in html, f'section should be gone: {gone}'
 
 
 class TestKindNavigation:

@@ -1,0 +1,30 @@
+{# Get paid — the 3-step Stripe Connect flow, verified
+   against the live code (utils/payments.py). Paid2Match
+   creates a Stripe Express account for the user (Canada) and
+   sends them to Stripe's own onboarding; Stripe verifies their
+   identity and takes their bank details — we never see them.
+   When a deal or referral completes, the share goes to their
+   Stripe account and Stripe sends it to their bank. Earned
+   before setting up? The payout waits and releases
+   automatically once setup is done. #}
+{% from 'partials/icon.html' import icon %}
+<div class="how-explainer get-paid-explainer">
+    <div class="row g-3 text-center">
+        <div class="col-12 col-md-4">
+            <div class="how-step-chip chip-gold">{{ icon('wallet', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Set up payouts') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Tap "Set up payouts" on your profile — we create your Stripe account.') }}</p>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="how-step-chip chip-navy">{{ icon('shield-check', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Stripe verifies you') }}</strong>
+            <p class="small text-muted mb-0">{{ _('Stripe checks your identity and you add your bank details. We never see them.') }}</p>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="how-step-chip chip-green">{{ icon('banknote', 26) }}</div>
+            <strong class="d-block mt-2">{{ _('Money lands in your bank') }}</strong>
+            <p class="small text-muted mb-0">{{ _('When a deal or referral completes, Stripe sends your share to your bank.') }}</p>
+        </div>
+    </div>
+    <p class="text-center text-muted small mt-3 mb-0">{{ _('Earned before setting up? Your payout waits and releases automatically once you are set up. Note: the Stripe account is Canadian, so Stripe asks for Canadian bank details.') }}</p>
+</div>

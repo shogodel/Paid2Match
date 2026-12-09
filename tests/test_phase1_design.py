@@ -384,11 +384,11 @@ class TestHomepageDebranding:
         assert 'facebook.com/morteanu.bogdan' in html
 
     def test_only_pledge_leaf_remains(self, client):
-        """The plan's end state: pledge-band leaf only (the footer leaf
-        went with the 'Made in Canada' line, replaced by the founder
-        credit line)."""
+        """Phase 8: the pledge band was retired from the homepage
+        (the pledge now lives as one line in the referrals
+        spotlight), so no maple leaf remains on the homepage."""
         html = client.get('/').data.decode()
-        assert html.count('maple-leaf') == 1
+        assert html.count('maple-leaf') == 0
 
     def test_footer_colours_live_in_elements(self, client):
         """No flag strip on top: the six brand colours live in the

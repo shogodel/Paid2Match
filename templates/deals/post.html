@@ -7,9 +7,19 @@
 <div class="container py-4">
     <h1 class="mb-3">{{ _('Post a Deal') }}</h1>
 
-    <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
+    <div class="alert alert-brand d-flex gap-2 align-items-start mb-4">
         {{ icon('lock', 18) }}
         <span>{{ _('Stripe holds the money — it is not charged yet. Both sides confirm, then Stripe releases it. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+    </div>
+
+    {# How a deal works, in four steps — the same visual
+       explainer as the homepage, so a first-time poster gets
+       the model before filling in the form. #}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">{{ _('How a deal works') }}</h5>
+            {% include 'partials/how_it_works.html' %}
+        </div>
     </div>
 
     {# No-show rules are deposit-only. No-JS fallback: the alert
@@ -25,7 +35,7 @@
        attributes deliberately carry the body without the
        "no-show rules" heading phrase, so a plain GET still
        contains no rules heading in its HTML. #}
-    <div id="deposit-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'deposit' %} style="display:none"{% endif %} data-rules-title="{{ _('Booking deposits') }}" data-rules-body="{{ _('If the provider doesn\'t show up, you get your deposit back (open a dispute and the admin refunds it). If you don\'t show up, the provider keeps the deposit — they held the slot for you.') }}" data-rules-foot="{{ _('The deposit is held by Stripe until both sides confirm or 48 hours pass.') }}">
+    <div id="deposit-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'deposit' %} style="display:none"{% endif %} data-rules-title="{{ _('Booking deposits') }}" data-rules-body="{{ _('If the provider doesn\'t show up, you get your deposit back (open a dispute and the admin refunds it). If you don\'t show up, the provider keeps the deposit — they held the slot for you.') }}" data-rules-foot="{{ _('The deposit is held by Stripe until both sides confirm or 48 hours pass.') }}">
         {% if form.kind.data == 'deposit' %}
         {{ icon('calendar', 18) }}
         <span><strong>{{ _('Booking deposits: no-show rules') }}</strong> — {{ _('If the provider doesn\'t show up, you get your deposit back (open a dispute and the admin refunds it). If you don\'t show up, the provider keeps the deposit — they held the slot for you.') }} {{ _('The deposit is held by Stripe until both sides confirm or 48 hours pass.') }}</span>
@@ -67,13 +77,13 @@
        its kind is selected) and the translated text rides in data
        attributes so the script can build the alert when the
        server did not render it. #}
-    <div id="event-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'event' %} style="display:none"{% endif %} data-rules-title="{{ _('Paid events') }}" data-rules-body="{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}">
+    <div id="event-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'event' %} style="display:none"{% endif %} data-rules-title="{{ _('Paid events') }}" data-rules-body="{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}">
         {% if form.kind.data == 'event' %}
         {{ icon('calendar', 18) }}
         <span><strong>{{ _('Paid events') }}</strong> — {{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}</span>
         {% endif %}
     </div>
-    <div id="collection-rules-alert" class="alert alert-info d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'collection' %} style="display:none"{% endif %} data-rules-title="{{ _('Collections') }}" data-rules-body="{{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}">
+    <div id="collection-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'collection' %} style="display:none"{% endif %} data-rules-title="{{ _('Collections') }}" data-rules-body="{{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}">
         {% if form.kind.data == 'collection' %}
         {{ icon('calendar', 18) }}
         <span><strong>{{ _('Collections') }}</strong> — {{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}</span>
@@ -155,7 +165,7 @@
                selected — the toggle below shows it live when the
                kind select changes, like the deposit rules above. #}
             <div id="milestone-fields" class="col-12"{% if form.kind.data != 'milestone' %} style="display:none"{% endif %}>
-                <div class="card"><div class="card-body">
+                <div class="card card-accent-teal"><div class="card-body">
                     <h5>{{ _('Milestone steps') }}</h5>
                     <p class="text-muted">{{ _('Split the job into 2 to 5 steps. Each step needs at least $5, and the steps must add up to the total price exactly. Each step gets its own hold: when a step starts, you fund just that step (step amount + 3%) — Stripe holds it until you confirm the step done, then the next step starts. Steps never started are never charged.') }}</p>
                     {% for i in range(1, 6) %}

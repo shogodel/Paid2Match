@@ -1070,7 +1070,8 @@ class TestGroupSplitTransparency:
         assert r.status_code == 200
         assert b'In this group, the referrer keeps' in r.data
         assert b'70%' in r.data
-        assert b'Paid2Match always keeps' in r.data
+        assert b'Paid2Match keeps' in r.data
+        assert b'always keeps' not in r.data
 
     def test_refer_form_shows_locked_rate(
             self, client, app, sample_admin, sample_user, login_as):

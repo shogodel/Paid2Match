@@ -34,10 +34,13 @@ class TestLegalPagesLoad:
         assert b'Last updated: November 23, 2026' in resp.data
         assert b'support@paid2match.work' in resp.data
         assert b'password' not in resp.data.lower()
-        # All three sign-in providers are named.
+        # Only the two live sign-in providers are named (Phase 8:
+        # Facebook/LinkedIn sign-in is built but switched off, so
+        # the copy must not promise it).
         assert b'Continue with Google' in resp.data
         assert b'Continue with GitHub' in resp.data
-        assert b'Continue with Facebook' in resp.data
+        assert b'Continue with Facebook' not in resp.data
+        assert b'Continue with LinkedIn' not in resp.data
 
     def test_legal_pages_are_public(self, client):
         # No login wall: anonymous visitors (and Meta's reviewers) can

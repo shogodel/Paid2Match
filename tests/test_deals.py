@@ -4507,7 +4507,7 @@ class TestPhase3FollowUps:
         assert b'id="deposit-rules-alert"' in resp.data
         assert b"addEventListener('change', toggle)" in resp.data
         # Hidden by default (inline style beats the d-flex class).
-        assert (b'id="deposit-rules-alert" class="alert alert-info '
+        assert (b'id="deposit-rules-alert" class="alert alert-brand '
                 b'd-flex gap-2 align-items-start mb-4" '
                 b'style="display:none"') in resp.data
         # The translated rules text rides in data attributes so
@@ -9196,7 +9196,10 @@ class TestPhase6Collection:
         assert deal.status == 'active'
         # Move the deadline to the past and sweep: the collection
         # closes (awaiting_confirmation).
-        deal.event_date = datetime.now() - timedelta(days=1)
+        # NOTE: 2 days, not 1 — the deadline check is Montreal-date
+        # based, and "yesterday" in UTC is still today in Montreal
+        # after 19:00 EST, so 1 day back would not close it.
+        deal.event_date = datetime.now() - timedelta(days=2)
         db.session.commit()
         assert auto_release_sweep() == []
         deal = db.session.get(Deal, deal.id)
@@ -9223,7 +9226,7 @@ class TestPhase6Collection:
         _set_stripe_keys()
         deal = self._collection_held(
             app, client, sample_user, login_as)
-        deal.event_date = datetime.now() - timedelta(days=1)
+        deal.event_date = datetime.now() - timedelta(days=2)
         db.session.commit()
         assert auto_release_sweep() == []
         deal = db.session.get(Deal, deal.id)
@@ -9255,7 +9258,7 @@ class TestPhase6Collection:
         assert b'CA$170.00' in resp.data
         # The deadline passes: the sweep closes the collection
         # (awaiting_confirmation + 48h) but releases nothing yet.
-        deal.event_date = datetime.now() - timedelta(days=1)
+        deal.event_date = datetime.now() - timedelta(days=2)
         db.session.commit()
         assert auto_release_sweep() == []
         deal = db.session.get(Deal, deal.id)
@@ -9844,7 +9847,10 @@ class TestPhase6FixRound:
             deal, second_user, amount=Decimal('50'))
         assert contribution is not None, error
         db.session.commit()
-        deal.event_date = _past_booking_datetime()
+        # NOTE: 2 days back, not 1 — the collection deadline is
+        # Montreal-date based; yesterday in UTC is still today in
+        # Montreal after 19:00 EST.
+        deal.event_date = _past_booking_datetime() - timedelta(days=1)
         db.session.commit()
         assert contribution_window_closed(deal) is True
         login_as(client, 'second@example.com')
@@ -9897,7 +9903,10 @@ class TestPhase6FixRound:
         resp = client.get(f'/deals/{deal.url_slug}')
         assert resp.status_code == 200
         assert b'Contribute' in resp.data
-        deal.event_date = _past_booking_datetime()
+        # NOTE: 2 days back, not 1 — the collection deadline is
+        # Montreal-date based; yesterday in UTC is still today in
+        # Montreal after 19:00 EST.
+        deal.event_date = _past_booking_datetime() - timedelta(days=1)
         db.session.commit()
         resp = client.get(f'/deals/{deal.url_slug}')
         assert resp.status_code == 200

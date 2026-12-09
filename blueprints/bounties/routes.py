@@ -985,7 +985,7 @@ def confirm_match(pitch_id):
         if escrow_ok:
             flash('Match confirmed by both parties! Payout is being processed.', 'success')
         else:
-            flash(f'Match confirmed by both parties! Payout: {escrow_msg}', 'success')
+            flash(f'Match confirmed by both parties! Payout: {escrow_msg}', 'warning')
         return redirect(url_for('bounties.confirmed_match', match_id=match.id))
 
     flash('Confirmation received. Waiting for the other party to confirm.', 'info')

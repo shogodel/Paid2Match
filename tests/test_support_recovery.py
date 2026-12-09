@@ -16,7 +16,7 @@ class TestHelpPage:
     def test_help_page_states_stripe_handles_all_money(self, client):
         r = client.get('/help')
         assert r.status_code == 200
-        assert 'All money is handled by Stripe' in r.data.decode()
+        assert 'All money is secured by Stripe' in r.data.decode()
 
     def test_help_page_is_public(self, client):
         # No login needed — a locked-out user must be able to read it.

@@ -17,7 +17,7 @@
 
     {# Trust box: the money is held by Stripe, not by us — said up
        front, before the poster fills in the form. #}
-    <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
+    <div class="alert alert-brand d-flex gap-2 align-items-start mb-4">
         {{ icon('lock', 18) }}
         <span>{{ _('Your money is held by Stripe, not by us. The need goes live only once Stripe holds the reward. When both sides confirm the hire, Stripe Connect pays the referrer.') }}</span>
     </div>
@@ -28,7 +28,7 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="card mb-4">
-                    <div class="card-header bg-primary text-white">
+                    <div class="card-header card-header-navy">
                         <h5 class="mb-0"><i class="fas fa-list"></i>{{ _("Need Type & Direction") }}</h5>
                     </div>
                     <div class="card-body">
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="card mb-4" id="type-specific-fields">
-                    <div class="card-header bg-dark text-white">
+                    <div class="card-header card-header-olive">
                         <h5 class="mb-0"><i class="fas fa-filter"></i> {{ _('Type-Specific Details') }}</h5>
                     </div>
                     <div class="card-body">
@@ -174,7 +174,7 @@
                 </div>
 
                 <div class="card mb-4">
-                    <div class="card-header bg-secondary text-white">
+                    <div class="card-header card-header-gold">
                         <h5 class="mb-0"><i class="fas fa-dollar-sign"></i> {{ _('Reward & Details') }}</h5>
                     </div>
                     <div class="card-body">
@@ -309,7 +309,7 @@
                            inside _() — gap 3). #}
                         <p class="small mb-0">{{ _('Stripe holds the money — a paid need goes live only once the money is held.') }}
                         {% if group_referrer_share is not none %}
-                        {{ _('In this group, the referrer keeps') }} {{ group_referrer_share }}% {{ _('of what\'s left after payment fees. The group admin sets this rate; Paid2Match always keeps') }} 5%.
+                        {{ _('In this group, the referrer keeps') }} {{ group_referrer_share }}% {{ _('of what\'s left after payment fees. The group admin sets this rate; Paid2Match keeps') }} 5%.
                         {% else %}
                         {{ _('When the hire is confirmed by both sides, the referrer keeps') }} 80% {{ _('of what\'s left after payment fees.') }}
                         {% endif %}

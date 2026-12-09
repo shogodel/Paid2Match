@@ -624,6 +624,17 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
         """Public help page — sign-in recovery and support contact."""
         return render_template('help.html')
 
+    @app.route('/login')
+    def login_redirect():
+        """/login is the address people type — the sign-in page
+        lives at /auth/login."""
+        return redirect(url_for('auth.login'))
+
+    @app.route('/about')
+    def about():
+        """Public about page — what Paid2Match is and how it works."""
+        return render_template('about.html')
+
     @app.route('/digest/unsubscribe')
     def digest_unsubscribe():
         """GET /digest/unsubscribe?token=… — honor a digest

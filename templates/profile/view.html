@@ -60,7 +60,7 @@
                link to each group's split settings, so the admin can
                find the page from their own profile. #}
             {% if admin_groups %}
-            <div class="card mt-3">
+            <div class="card mt-3 card-accent-green">
                 <div class="card-body">
                     <h5>{{ _('Groups you admin') }}</h5>
                     <ul class="list-unstyled mb-0">
@@ -139,7 +139,7 @@
        account, so there is no balance and no cash-out button
        here — the full per-payout history lives on the payouts
        page. #}
-    <div class="profile-card" id="my-money">
+    <div class="profile-card card-accent-gold" id="my-money">
         <h5 class="profile-card-title">{{ _('My money') }}</h5>
         <div class="profile-stats">
             <div class="stat-item">
@@ -185,7 +185,7 @@
 
         <!-- Referrals: activity numbers, once. -->
         <div class="tab-pane fade" id="tab-referrals" role="tabpanel">
-            <div class="profile-card">
+            <div class="profile-card card-accent-teal">
                 <h5 class="profile-card-title">{{ _('Referral activity') }}</h5>
                 <div class="profile-stats">
                     <div class="stat-item">
@@ -219,7 +219,7 @@
                 </div>
             </div>
 
-            <div class="profile-card">
+            <div class="profile-card card-accent-olive">
                 <h5 class="profile-card-title">{{ _('Reputation & Level') }}</h5>
                 <div class="text-center mb-3">
                     <div class="gamification-badge mb-2">
@@ -250,7 +250,7 @@
             {# Video pitches: mine, with the upload form. A pitch
                needs a need, so the form offers a picker of open
                needs I could pitch for. #}
-            <div class="profile-card" id="video-pitches">
+            <div class="profile-card card-accent-plum" id="video-pitches">
                 <h5 class="profile-card-title">{{ _('My video pitches') }}</h5>
                 <p class="text-muted small">{{ _('Pitch yourself in 30 seconds — pick a need, record a video, and the poster sees you, not a CV.') }}</p>
                 {% if my_video_pitches %}
@@ -273,7 +273,7 @@
             {# Video vouches received — people who vouched for me on
                camera. (The vouch form lives on other people's
                profiles.) #}
-            <div class="profile-card" id="video-vouches">
+            <div class="profile-card card-accent-honey" id="video-vouches">
                 <h5 class="profile-card-title">{{ _('Video vouches') }}</h5>
                 <p class="text-muted small">{{ _('People who vouched for you on camera.') }}</p>
                 {% if video_vouches_received %}
@@ -291,7 +291,7 @@
                put on the line behind other people. Recorded only,
                no money moved. The full list (placed + received)
                lives on the My Stakes page. #}
-            <div class="profile-card" id="staked-vouches">
+            <div class="profile-card card-accent-rose" id="staked-vouches">
                 <h5 class="profile-card-title">{{ _('My staked vouches') }}</h5>
                 <p class="text-muted small">{{ _('Active stakes you placed — trust backed by money, not just clicks.') }}</p>
                 {% if my_active_stakes %}
@@ -390,7 +390,7 @@
             </div>
 
             {% if profile.skills %}
-            <div class="profile-card">
+            <div class="profile-card card-accent-olive">
                 <h5 class="profile-card-title">{{ _('Skills') }}</h5>
                 <div>
                     {% for skill in profile.skills.split(',') %}
@@ -400,7 +400,7 @@
             </div>
             {% endif %}
 
-            <div class="profile-card">
+            <div class="profile-card card-accent-green">
                 <h5 class="profile-card-title">{{ _('Verification') }}</h5>
                 {% if profile.verified %}
                 <p class="text-success mb-0">{{ icon('circle-check', 16) }} {{ _('Your profile is verified.') }}</p>
@@ -416,7 +416,7 @@
                 {% endif %}
             </div>
 
-            <div class="profile-card profile-completion">
+            <div class="profile-card profile-completion card-accent-gold">
                 <h5 class="profile-card-title">{{ _('Profile Completion') }}</h5>
                 <div class="progress mb-3">
                     <div class="progress-bar" role="progressbar"

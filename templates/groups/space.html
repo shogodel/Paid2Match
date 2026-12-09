@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ group.name }} — {{ _('Group Space') }} - Paid2Match{% endblock %}
 
@@ -6,6 +7,16 @@
 <div class="container py-5">
     <h1>{{ group.name }}</h1>
     <p class="text-muted">{{ _('Group space — deals, members and earnings for this group.') }}</p>
+
+    {# How a group works, in four steps — a new member or admin
+       gets the model in seconds: find it, pay safe, both sides
+       happy, money moves; the admin sets the rules. #}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">{{ _('How this group works') }}</h5>
+            {% include 'partials/how_it_works.html' %}
+        </div>
+    </div>
 
     <h2 class="h4 mt-4">{{ _('Deals') }}</h2>
     {% if deals %}
@@ -32,6 +43,32 @@
     {% if is_admin %}
     <hr class="my-5">
     <h2 class="h4">{{ _('Admin dashboard') }}</h2>
+
+    {# You run this group — your power in one glance: you set
+       the split, the platform keeps 5%, you settle disputes. #}
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">{{ _('You run this group') }}</h5>
+            <div class="row g-3 text-center">
+                <div class="col-12 col-md-4">
+                    <div class="how-step-chip chip-gold">{{ icon('sliders-horizontal', 26) }}</div>
+                    <strong class="d-block mt-2">{{ _('You set the split') }}</strong>
+                    <p class="small text-muted mb-0">{{ _('Referrers keep') }} {{ group.referrer_share_pct }}% — {{ _('you keep') }} {{ group.admin_share_pct }}%. <a href="{{ url_for('groups.settings', code=group.code) }}">{{ _('Change it') }}</a></p>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="how-step-chip chip-navy">{{ icon('shield-check', 26) }}</div>
+                    <strong class="d-block mt-2">{{ _('You settle disputes') }}</strong>
+                    <p class="small text-muted mb-0">{{ _('If something goes wrong with a deal here, you decide the outcome.') }}</p>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="how-step-chip chip-olive">{{ icon('banknote', 26) }}</div>
+                    <strong class="d-block mt-2">{{ _('Platform keeps 5%') }}</strong>
+                    <p class="small text-muted mb-0">{{ _('After Stripe fees, Paid2Match keeps 5%. The rest is yours and the referrers.') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <p><strong>{{ _('Earnings from completed deal payouts') }}:</strong> {{ earnings|money('CAD') if earnings is not none else '—' }}</p>
 
     <h3 class="h5 mt-4">{{ _('Members') }}</h3>

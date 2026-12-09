@@ -11,7 +11,7 @@
             <div class="card mb-4">
                 <div class="card-body">
                     <h2 class="h5">{{ _("Can't sign in?") }}</h2>
-                    <p>{{ _('Paid2Match signs you in with Google, GitHub, Facebook, or LinkedIn — there is no password to reset.') }}</p>
+                    <p>{{ _('Paid2Match signs you in with Google or GitHub — there is no password to reset.') }}</p>
                     <h3 class="h6">{{ _('Try your other sign-in method.') }}</h3>
                     <p>{{ _('If two of your accounts use the same email address, signing in with either one opens the same Paid2Match account.') }}</p>
                     <h3 class="h6">{{ _('Lost access to both?') }}</h3>
@@ -22,8 +22,24 @@
 
             <div class="card mb-4">
                 <div class="card-body">
+                    <h2 class="h5">{{ _('How Paid2Match works') }}</h2>
+                    <p class="text-muted">{{ _('A new way to socialize and pay or get paid. Payments are powered by Stripe Connect!') }}</p>
+                    {% include 'partials/how_it_works.html' %}
+                    <p class="text-muted small mt-3 mb-0">{{ _('Referrals, gigs, goods for sale, booking deposits, group buys, paid events, collections and milestone jobs — one safe checkout for all of it.') }}</p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">{{ _('How you get paid') }}</h2>
+                    {% include 'partials/get_paid.html' %}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
                     <h2 class="h5">{{ _('HOW YOUR MONEY WORKS ON PAID2MATCH') }}</h2>
-                    <p class="fw-bold mb-2">{{ _('All money is handled by Stripe — we never hold your money ourselves.') }}</p>
+                    <p class="fw-bold mb-2">{{ _('All money is secured by Stripe — we never hold your money ourselves.') }}</p>
                     <p>{{ _('Your money is held by Stripe, not by us.') }} {{ _('Stripe is the payment processor used by millions of businesses.') }} {{ _('We never see or hold your card details.') }}</p>
                     <h3 class="h6">{{ _('POSTING A NEED') }}</h3>
                     <p>{{ _('You post the reward, then pay it + a 3') }}% {{ _('fee through Stripe Checkout.') }} {{ _('Stripe HOLDS the money on your card — it is not charged yet.') }} {{ _('Your need goes live only once the money is held, so every reward you see here is real and funded.') }}</p>
@@ -37,20 +53,22 @@
                        % signs sit outside _() as plain template text
                        — a % followed by a space and a letter inside
                        _() trips Babel's python-format check (gap 3). #}
-                    <p>{{ _('Some needs come from a group — a Facebook community with its own group here. In that case the referrer\'s share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match always keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and the group admin, as the admin set it. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to the admin. The rate is locked when the need is posted, so it can\'t change while the hire is in progress.') }}</p>
+                    <p>{{ _('Some needs come from a group — a Facebook community with its own group here. In that case the referrer\'s share is set by the group admin, not by Paid2Match. After Stripe takes its fee, Paid2Match keeps') }} 5% {{ _('of what\'s left. The other') }} 95% {{ _('is split between the referrer and the group admin, as the admin set it. The usual split is') }} 80% {{ _('to the referrer and') }} 15% {{ _('to the admin. The rate is locked when the need is posted, so it can\'t change while the hire is in progress.') }}</p>
                     <p>{{ _('On a $100 reward with the usual split:') }} $77.44 {{ _('to the referrer') }}, $14.52 {{ _('to the group admin') }}, $4.84 {{ _('to Paid2Match.') }} {{ _('If the group admin set a different split, those numbers change — the need page always shows the rate for that need before anyone refers.') }}</p>
                     <h3 class="h6">{{ _("IF THERE'S NO HIRE") }}</h3>
                     <p>{{ _('The hold is released and nothing is ever charged.') }}</p>
                     <p class="text-muted mb-0">{{ _('Minimum reward is $50. All rewards are in Canadian dollars (CAD).') }}</p>
 
-                    <h3 class="h6">{{ _('PROTECTED DEALS — GIGS, SALES AND REFERRALS') }}</h3>
-                    <p class="fw-bold mb-2">{{ _('Protected Deals work the same way as referral needs, for gigs, sales and referrals.') }}</p>
-                    <p>{{ _('Stripe holds the money — it is not charged yet. Both sides confirm, then Stripe releases it. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</p>
+                    <h3 class="h6">{{ _('PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS, MILESTONES') }}</h3>
+                    <p class="fw-bold mb-2">{{ _('Protected Deals work the same way as referral needs, for gigs, goods for sale, booking deposits, group buys, paid events, collections and milestone jobs.') }}</p>
+                    <p>{{ _('The buyer pays the price. Stripe holds the money — it is not charged yet. Both sides confirm, then the seller is paid and Paid2Match keeps 5 percent of what is left after Stripe takes its fee. On group buys, paid events and collections, the buyer also pays a 3 percent transaction fee. On milestone jobs, each step is held with an extra 3 percent that comes straight back once the step is confirmed.') }} {{ _('If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</p>
                     <p>{{ _('On a $100 gig: Stripe takes its fee ($3.20), leaving $96.80. Paid2Match keeps 5 percent of what is left ($4.84) and the person who did the work keeps $91.96.') }}</p>
                     <p>{{ _('A paid gig needs a price of at least $20. A paid referral deal needs at least $50. Free deals ($0) are always allowed.') }}</p>
+                    <h3 class="h6">{{ _('IF YOU RUN A GROUP') }}</h3>
+                    <p>{{ _('Your group, your rules. You set how the money splits between the referrer and you — the usual split is 80% to the referrer and 15% to you, and Paid2Match keeps 5% after Stripe fees. The rate locks when a need is posted, so changing it never affects a deal that is already posted. And you settle disputes: if something goes wrong with a deal in your group, you decide the outcome. One exception: a founding referrer gets Paid2Match\'s 5 points on top of their share, so Paid2Match keeps nothing on that hire.') }}</p>
                     <h3 class="h6">{{ _('WHAT YOU CANNOT POST') }}</h3>
                     <p>{{ _('Weapons, firearms, ammunition and explosives. Stolen goods and counterfeit goods. Illegal drugs and prescription drugs. Adult services, escort services and illegal services. Forged documents and money laundering. A deal that mentions any of these is refused.') }}</p>
-                    <p class="text-muted mb-0">{{ _('Deals auto-release if nobody disputes them in time: 3 days for gigs, 48 hours for goods pickup and group-buy delivery.') }}</p>
+                    <p class="text-muted mb-0">{{ _('Deals auto-release if nobody disputes them in time: 3 days for gigs and milestone steps, 48 hours for everything else.') }}</p>
                 </div>
             </div>
 

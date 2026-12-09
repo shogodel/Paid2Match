@@ -18,10 +18,10 @@
                     <p>A social network where people share hiring needs ("referral needs" / bounties), refer candidates, and get paid when a referral is hired. Hiring is optional — you can use the feed, spaces, and profiles without ever touching a referral.</p>
 
                     <h2 class="h5 mt-4">{{ _('Accounts') }}</h2>
-                    <p>You are responsible for your account. Sign-in is through Google, GitHub, Facebook, or LinkedIn — keep those accounts secure. One account per person. We may suspend accounts that spam, scam, harass, or misrepresent themselves.</p>
+                    <p>You are responsible for your account. Sign-in is through Google or GitHub — keep those accounts secure. One account per person. We may suspend accounts that spam, scam, harass, or misrepresent themselves.</p>
 
                     <h2 class="h5 mt-4">{{ _('Referral needs and fees') }}</h2>
-                    <p>Posting a paid need has a $50 CAD minimum reward (free $0 community needs are exempt). When a paid referral completes (both sides confirm the hire), the platform takes a 20% fee from the reward; the referrer and the person who shared the need split the rest 70/30. Paid needs stay hidden until payment is secured through Stripe Checkout (escrow, manual capture — the reward is held, not charged, until the hire is confirmed). Stage rewards (pay per interview/hire step) are recorded on the site but do not move money yet.</p>
+                    <p>Posting a paid need has a $50 CAD minimum reward (free $0 community needs are exempt). Paid needs stay hidden until payment is secured through Stripe Checkout — the reward is held by Stripe, not charged, until the hire is confirmed. When a paid referral completes (both sides confirm the hire), Stripe takes its fee first; Paid2Match keeps 5% of what is left on group needs (the rest is split between the referrer and the group admin as the admin set it) and 20% on other referral needs (the referrer keeps 80%). Protected deals (gigs, goods, deposits, group buys, events, collections, milestone jobs) work the same way: the buyer pays the price, Stripe holds it until both sides confirm, then the seller is paid and Paid2Match keeps 5% of what is left after Stripe's fee. On group buys, paid events and collections, the buyer also pays a 3% transaction fee. Milestone jobs pay out one step at a time, each step with its own hold — each step is held with an extra 3% that is released back to the poster once the step is confirmed.</p>
 
                     <h2 class="h5 mt-4">{{ _('Pro and boosts') }}</h2>
                     <p>Pro is $9/month (cancel at period end). Bumps cost $2 each (packs 5/$8, 10/$15), boosts $5/day for up to 7 days. Prices are in CAD unless stated otherwise.</p>
@@ -33,7 +33,7 @@
                     <p>You own what you post. By posting, you let us show it on Paid2Match. We may remove content that breaks these terms.</p>
 
                     <h2 class="h5 mt-4">{{ _('Liability') }}</h2>
-                    <p>Paid2Match is provided "as is". We are not a party to the employment relationship between a poster and a candidate, and we do not guarantee any hire, referral, or payment outcome beyond the escrow and payout flow described above.</p>
+                    <p>Paid2Match is provided "as is". We are not a party to the employment relationship between a poster and a candidate, and we do not guarantee any hire, referral, or payment outcome beyond the payment and payout flow described above.</p>
 
                     <h2 class="h5 mt-4">{{ _('Changes') }}</h2>
                     <p>We may update these terms; the date above shows the latest version.</p>

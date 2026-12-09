@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from 'partials/maple_leaf.html' import leaf %}
 {% from 'partials/icon.html' import icon %}
 {% from 'partials/logo_mark.html' import logo_mark %}
 
@@ -48,6 +47,31 @@
     </div>
     <div class="text-center mt-4">
         <a href="{{ url_for('deals.board') }}" class="btn btn-primary">{{ _('See all deals') }}</a>
+    </div>
+</section>
+
+<!-- HOW IT WORKS — Phase 8 storefront finish: the old
+     referral-only 3 steps are gone. The visual explainer
+     (icons + a few words) says the whole model in seconds,
+     and the get-paid strip says how money lands. -->
+<section class="container py-5" id="how-it-works">
+    <h2 class="section-title section-bar section-bar-gold section-bar-centered text-center">{{ _('How it works') }}</h2>
+    <p class="text-muted text-center mx-auto" style="max-width: 640px;">{{ _('We are a new way to socialize and pay or get paid. Payments are powered by Stripe Connect!') }}</p>
+    <div class="mt-4">
+        {% include 'partials/how_it_works.html' %}
+    </div>
+</section>
+
+<!-- HOW YOU GET PAID -->
+<section class="section-alt">
+    <div class="container py-5">
+        <h2 class="section-title section-bar section-bar-olive section-bar-centered text-center">{{ _('How you get paid') }}</h2>
+        <div class="mt-4">
+            {% include 'partials/get_paid.html' %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('payments.connect_status') }}" class="btn btn-primary">{{ _('Set up payouts') }}</a>
+        </div>
     </div>
 </section>
 
@@ -111,11 +135,14 @@
     </div>
 </section>
 
-<!-- TOP HELPERS -->
+<!-- TOP HELPERS — Phase 8: hidden entirely while nobody
+     has completed a referral. A leaderboard of zero is not
+     a selling point; the section renders automatically once
+     the first helper exists. -->
+{% if top_helpers %}
 <section class="container py-5 home-helpers">
     <h2 class="section-title section-bar section-bar-olive">{{ _('Top Helpers') }}</h2>
     <p class="text-muted">{{ _('People who completed the most referrals — the heart of the network.') }}</p>
-    {% if top_helpers %}
     <div class="row g-4">
         {% for profile in top_helpers %}
         <div class="col-md-4">
@@ -130,22 +157,18 @@
         </div>
         {% endfor %}
     </div>
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-state-icon">{{ icon('users', 28) }}</div>
-        <h5>{{ _('No helpers yet') }}</h5>
-        <p class="text-muted mb-3">{{ _('Nobody has completed a referral so far — complete the first one and take the top spot.') }}</p>
-        <a href="{{ url_for('bounties.board') }}" class="btn btn-primary">{{ _('Browse referral needs') }}</a>
-    </div>
-    {% endif %}
 </section>
+{% endif %}
 
-<!-- FEATURED REFERRAL NEEDS -->
+<!-- FEATURED REFERRAL NEEDS — Phase 8: referrals are the
+     signature, but the section only renders while open needs
+     exist. The hiring pledge lives here as one line, not as
+     its own band. -->
+{% if featured %}
 <section class="section-alt home-needs">
     <div class="container py-5">
-        <h2 class="section-title section-bar section-bar-terracotta">{{ _('Featured Referral Needs') }}</h2>
-        <p class="text-muted">{{ _('Open needs from the community — refer someone you know and earn the reward.') }}</p>
-        {% if featured %}
+        <h2 class="section-title section-bar section-bar-terracotta">{{ _('Referrals — our signature') }}</h2>
+        <p class="text-muted">{{ _('Know someone for the job? Get paid for the introduction. Open needs from the community — refer someone you know and earn the reward.') }}</p>
         <div class="row g-4">
             {% for bounty in featured %}
             <div class="col-md-4">
@@ -186,51 +209,8 @@
         <div class="text-center mt-4">
             <a href="{{ url_for('bounties.board') }}" class="btn btn-primary">{{ _('View All') }}</a>
         </div>
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon">{{ icon('briefcase', 28) }}</div>
-            <h5>{{ _('No referral needs yet') }}</h5>
-            <p class="text-muted mb-3">{{ _('Nobody is looking for a referral right now — post the first need and let the network find your person.') }}</p>
-            <a href="{{ url_for('bounties.post') }}" class="btn btn-primary">{{ _('Post the first need') }}</a>
-        </div>
-        {% endif %}
+        <p class="text-center text-muted small mt-4 mb-0">{{ icon('shield-check', 16) }} {{ _('Every employer on our register pledges human-reviewed hiring — no AI screening, a human response within 5 business days.') }} <a href="{{ url_for('social.pledges') }}">{{ _('See who pledged') }}</a></p>
     </div>
 </section>
-
-<!-- HUMAN-REVIEWED HIRING PLEDGE — the leaf is a 24px ornament now;
-     the pledge copy is the headline, the leaf is the signature. -->
-<section class="pledge-band">
-    <div class="container py-5 text-center">
-        <div class="mb-3">{{ leaf(24, '#ffffff') }}</div>
-        <h2 class="text-white">{{ _('The human-reviewed hiring pledge') }}</h2>
-        <p class="pledge-band-text mx-auto">{{ _('Every employer on this register promises two things: no AI screening of candidates, and a human response to every referral within 5 business days. If a pledger stops answering, their pledge shows as suspended.') }}</p>
-        <a href="{{ url_for('social.pledges') }}" class="btn btn-outline-light btn-lg">{{ _('See who pledged') }}</a>
-    </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section class="container py-5">
-    <div class="row">
-        <div class="col-lg-8 mx-auto text-center">
-            <h2 class="section-title section-bar section-bar-red section-bar-centered">{{ _('How It Works') }}</h2>
-            <div class="row g-4 mt-2 text-start">
-                <div class="col-md-4">
-                    <div class="how-step"><span class="how-num">1</span></div>
-                    <strong>{{ _('Post a Referral Need') }}</strong>
-                    <p class="small text-muted mb-0">{{ _('Describe what you need and set your reward') }}</p>
-                </div>
-                <div class="col-md-4">
-                    <div class="how-step"><span class="how-num">2</span></div>
-                    <strong>{{ _('Receive Referrals') }}</strong>
-                    <p class="small text-muted mb-0">{{ _('Referrers submit referrals with teasers') }}</p>
-                </div>
-                <div class="col-md-4">
-                    <div class="how-step"><span class="how-num">3</span></div>
-                    <strong>{{ _('Confirm and Earn') }}</strong>
-                    <p class="small text-muted mb-0">{{ _('Both parties confirm successful placement') }}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+{% endif %}
 {% endblock %}
