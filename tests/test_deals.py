@@ -794,8 +794,8 @@ class TestDealHelpAndI18n:
             # catches it).
             assert po == mo, f'{lang}: .po and .mo disagree'
             for msgid in (
-                'Stripe holds the money — it is not charged yet. '
-                'Both sides confirm, then Stripe releases it. If '
+                'Stripe holds the money on your card at checkout. '
+                'It only moves when both sides confirm. If '
                 'anything goes wrong, a dispute freezes the money '
                 'and an admin arbitrates.',
                 'Protected Deals',

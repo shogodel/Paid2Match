@@ -1827,6 +1827,17 @@ input[type="password"]::placeholder {
     margin-bottom: 0.5rem;
 }
 
+/* Homepage services row (2026-12-10): at 320px the two-per-row cards
+   leave ~103px for the title, and "Collections" / "Milestones" at the
+   20px h5 size split mid-word ("Collection / s"). One step smaller at
+   narrow widths so the longest EN label fits on one line. Known
+   remainder: FR "Recommandations" measures 140px at 16px and still
+   splits at <=360px — it needs a shorter FR label, not a smaller font
+   (12px would fit but is unreadable next to 15px body text). */
+@media (max-width: 360px) {
+    #services .card-title { font-size: 1rem; }
+}
+
 /* Empty states — every homepage section stays intentional with no data. */
 .empty-state {
     text-align: center;

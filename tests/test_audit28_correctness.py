@@ -491,7 +491,7 @@ class TestI18nCoverage:
                 'POSTING A NEED',
                 'You post the reward, then pay it + a 3',
                 'fee through Stripe Checkout.',
-                'Stripe HOLDS the money on your card — it is not charged yet.',
+                'Stripe HOLDS the money on your card at checkout. It only moves when both sides confirm.',
                 'Your need goes live only once the money is held, so every reward you see here is real and funded.',
                 'GETTING PAID FOR A REFERRAL',
                 'You connect your bank once, through Stripe.',
