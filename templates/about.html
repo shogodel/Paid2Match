@@ -2,6 +2,9 @@
 {% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ _('About') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('Paid2Match is a social network where people post what they need — a hire, a gig, something for sale, a booking, a group buy, an event, a collection, a milestone job — and the network helps them get it done.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">

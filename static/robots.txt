@@ -10,5 +10,14 @@ Disallow: /social/analytics
 Disallow: /referrals/
 Disallow: /stakes/
 Disallow: /video-vouches/
+Disallow: /needs/post
+Disallow: /deals/post
+Disallow: /social/posts/new
+Disallow: /profile/setup
+Disallow: /profile/edit
+Disallow: /wins/new/
+Disallow: /intros/new
+Disallow: /digest/unsubscribe
+Disallow: /offline
 
 Sitemap: https://paid2match.work/sitemap.xml

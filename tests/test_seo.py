@@ -7,11 +7,14 @@ Login-gated areas, private profiles, expired needs, unsecured paid
 needs, and posts linked to them must never appear.
 """
 from datetime import datetime, timedelta, timezone
+import json
+import re
 
 from werkzeug.security import generate_password_hash
 
 from extensions import db
 from models.bounty import Bounty
+from models.deal import Deal
 from models.post import Post
 from models.profile import Profile
 from models.space import seed_spaces
@@ -81,6 +84,48 @@ def _make_post(author_id, body='A public test post.', bounty_id=None,
     return post
 
 
+def _make_deal(poster, kind='gig', price=100, status='held',
+               payment_status='secured', **kwargs):
+    """Mirror of the helper in test_deals.py (kept local so this
+    file stays self-contained)."""
+    deal = Deal(
+        kind=kind,
+        poster_id=poster.id,
+        title=kwargs.pop('title', 'Fix my leaking tap'),
+        description=kwargs.pop(
+            'description', 'A plumber is needed to fix a leaking tap.'),
+        category=kwargs.pop('category', 'home_services'),
+        price=price,
+        status=status,
+        payment_status=payment_status,
+        stripe_payment_intent=(
+            'pi_deal_test' if payment_status == 'secured' else None),
+        **kwargs,
+    )
+    db.session.add(deal)
+    db.session.commit()
+    db.session.refresh(deal)
+    return deal
+
+
+def _meta_content(html, name):
+    """Content of <meta name="<name>" ...>, or None."""
+    m = re.search(r'<meta name="%s" content="([^"]*)"' % name, html)
+    return m.group(1) if m else None
+
+
+def _canonical(html):
+    m = re.search(r'<link rel="canonical" href="([^"]*)"', html)
+    return m.group(1) if m else None
+
+
+def _json_ld(html):
+    m = re.search(
+        r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert m, 'no JSON-LD block in page head'
+    return json.loads(m.group(1))
+
+
 def _sitemap(client):
     resp = client.get('/sitemap.xml')
     assert resp.status_code == 200
@@ -97,9 +142,12 @@ class TestRobotsTxt:
         assert 'Sitemap: https://paid2match.work/sitemap.xml' in body
         for disallowed in (
             '/admin/', '/auth/', '/messages/', '/payments/',
-            '/profile/linked', '/social/notifications',
+            '/profile/linked', '/profile/setup', '/profile/edit',
+            '/social/notifications',
             '/social/analytics', '/referrals/', '/stakes/',
-            '/video-vouches/',
+            '/video-vouches/', '/needs/post', '/deals/post',
+            '/social/posts/new', '/wins/new/', '/intros/new',
+            '/digest/unsubscribe', '/offline',
         ):
             assert f'Disallow: {disallowed}' in body
 
@@ -245,3 +293,164 @@ class TestSitemapPosts:
             post_id = post.id
         body = _sitemap(client)
         assert f'https://paid2match.work/social/posts/{post_id}' in body
+
+
+class TestMetaTags:
+    """Per-page head tags: title, meta description, canonical,
+    JSON-LD and og:locale (SEO update 2026-12-09)."""
+
+    def test_homepage_title_description_canonical(self, client):
+        resp = client.get('/')
+        assert resp.status_code == 200
+        body = resp.get_data(as_text=True)
+        assert ('<title>Paid2Match — The safe checkout for social '
+                'media.</title>') in body
+        desc = _meta_content(body, 'description')
+        assert desc and 'The safe checkout for social media' in desc
+        assert _canonical(body) == 'http://localhost/'
+        assert _meta_content(body, 'robots') == 'index, follow'
+
+    def test_canonical_strips_query_string(self, client):
+        body = client.get('/?utm_source=facebook&kind=gig')
+        assert body.status_code == 200
+        assert _canonical(body.get_data(as_text=True)) == 'http://localhost/'
+
+    def test_need_detail_meta_description(self, client, app):
+        with app.app_context():
+            user = _make_user('needmeta@example.com', 'Need Meta')
+            bounty = _make_bounty(
+                user.id, 'Need a plumber in Laval',
+                reward_amount=500, payment_status='secured',
+            )
+            slug = bounty.url_slug
+        body = client.get(f'/needs/{slug}').get_data(as_text=True)
+        desc = _meta_content(body, 'description')
+        assert desc and 'Reward held by Stripe' in desc
+        assert _canonical(body) == f'http://localhost/needs/{slug}'
+
+    def test_deal_detail_meta_description(self, client, app):
+        with app.app_context():
+            user = _make_user('dealmeta@example.com', 'Deal Meta')
+            deal = _make_deal(user, title='Fix my leaking tap')
+            slug = deal.url_slug
+        body = client.get(f'/deals/{slug}').get_data(as_text=True)
+        desc = _meta_content(body, 'description')
+        assert desc and 'Fix my leaking tap' in desc
+        assert desc and 'Protected deal on Paid2Match' in desc
+        assert _canonical(body) == f'http://localhost/deals/{slug}'
+
+    def test_space_meta_description(self, client, app):
+        with app.app_context():
+            seed_spaces()
+            db.session.commit()
+        body = client.get('/social/spaces/tech').get_data(as_text=True)
+        desc = _meta_content(body, 'description')
+        assert desc and 'Developers, designers, and IT folks' in desc
+
+    def test_profile_meta_description_from_bio(self, client, app):
+        with app.app_context():
+            user = _make_user('biometa@example.com', 'Bio Person')
+            profile = Profile.query.filter_by(user_id=user.id).first()
+            profile.bio = 'Plumber in Laval with twenty years of experience.'
+            db.session.commit()
+            handle = user.handle
+        body = client.get(f'/profile/{handle}').get_data(as_text=True)
+        desc = _meta_content(body, 'description')
+        assert desc and 'Plumber in Laval' in desc
+
+    def test_json_ld_organization_and_website(self, client):
+        data = _json_ld(client.get('/').get_data(as_text=True))
+        graph = {item.get('@type'): item for item in data['@graph']}
+        org = graph['Organization']
+        assert org['name'] == 'Paid2Match'
+        assert org['url'] == 'https://paid2match.work'
+        assert 'https://www.youtube.com/@paid2match' in org['sameAs']
+        assert 'https://www.instagram.com/paid2match/' in org['sameAs']
+        assert 'https://www.facebook.com/groups/2023599171655032/' \
+            in org['sameAs']
+        assert graph['WebSite']['url'] == 'https://paid2match.work'
+
+    def test_og_locale(self, client):
+        body = client.get('/').get_data(as_text=True)
+        assert '<meta property="og:locale" content="en_US">' in body
+        assert '<meta property="og:locale:alternate" content="fr_CA">' in body
+        assert '<meta property="og:locale:alternate" content="es_ES">' in body
+
+
+class TestRobotsMeta:
+    """The meta robots tag: private pages noindex, public index."""
+
+    def test_login_page_noindex(self, client):
+        resp = client.get('/auth/login')
+        assert resp.status_code == 200
+        assert _meta_content(
+            resp.get_data(as_text=True), 'robots') == 'noindex, nofollow'
+
+    def test_admin_page_noindex(self, client, logged_in_admin):
+        resp = client.get('/admin/')
+        assert resp.status_code == 200
+        assert _meta_content(
+            resp.get_data(as_text=True), 'robots') == 'noindex, nofollow'
+
+    def test_messages_noindex(self, client, logged_in_user):
+        resp = client.get('/messages/')
+        assert resp.status_code == 200
+        assert _meta_content(
+            resp.get_data(as_text=True), 'robots') == 'noindex, nofollow'
+
+    def test_404_noindex(self, client):
+        resp = client.get('/no-such-page-anywhere')
+        assert resp.status_code == 404
+        assert _meta_content(
+            resp.get_data(as_text=True), 'robots') == 'noindex, nofollow'
+
+    def test_private_profile_redirects_not_indexable(self, client, app):
+        with app.app_context():
+            user = _make_user(
+                'privmeta@example.com', 'Private Meta', privacy_level=2)
+            handle = user.handle
+        resp = client.get(f'/profile/{handle}')
+        # Strangers never see the page at all — they are bounced
+        # to the homepage, so there is no indexable content here.
+        assert resp.status_code == 302
+
+
+class TestSitemapSeoUpdate:
+    """Sitemap additions from the SEO update: new static URLs,
+    public deals, and lastmod on dated entries."""
+
+    def test_new_static_urls(self, client):
+        body = _sitemap(client)
+        for path in ('/about', '/help', '/deals/', '/terms',
+                     '/privacy', '/cookie-policy'):
+            assert f'https://paid2match.work{path}' in body
+
+    def test_lists_public_deal(self, client, app):
+        with app.app_context():
+            user = _make_user('sitemapdeal@example.com', 'Sitemap Deal')
+            deal = _make_deal(user)
+            slug = deal.url_slug
+        body = _sitemap(client)
+        assert f'https://paid2match.work/deals/{slug}' in body
+
+    def test_excludes_unsecured_deal(self, client, app):
+        with app.app_context():
+            user = _make_user('unsecdeal@example.com', 'Unsecured Deal')
+            deal = _make_deal(user, payment_status='unsecured')
+            slug = deal.url_slug
+        body = _sitemap(client)
+        assert f'/deals/{slug}' not in body
+
+    def test_lastmod_on_dated_entries(self, client, app):
+        with app.app_context():
+            user = _make_user('lastmod@example.com', 'Lastmod Person')
+            bounty = _make_bounty(
+                user.id, 'Lastmod need here',
+                reward_amount=500, payment_status='secured',
+            )
+            slug = bounty.url_slug
+        body = _sitemap(client)
+        assert re.search(
+            r'<loc>https://paid2match\.work/needs/' + re.escape(slug) +
+            r'</loc><changefreq>weekly</changefreq><priority>0\.8</priority>'
+            r'<lastmod>20\d\d-\d\d-\d\d</lastmod>', body)

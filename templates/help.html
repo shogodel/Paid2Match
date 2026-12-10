@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
 {% block title %}{{ _('Help') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('Get help with Paid2Match — how to sign in with Google or GitHub, how the safe checkout works, and how you get paid.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">

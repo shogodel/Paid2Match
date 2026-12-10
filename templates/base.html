@@ -5,7 +5,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}">
+    <meta name="description" content="{% block meta_description %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ request.base_url }}{% endblock %}">
+    {# Robots: login-gated and private areas stay out of search
+       results. The central condition covers every page under the
+       robots.txt-disallowed prefixes plus the login-gated posting
+       forms, the digest unsubscribe link and the offline fallback;
+       public pages stay index,follow. Error pages override this
+       block in their own templates. Private profiles need no
+       override here: the route bounces strangers to the homepage
+       and the sitemap never lists them. #}
+    <meta name="robots" content="{% block meta_robots %}{% if request.path.startswith(('/admin/', '/auth/', '/messages/', '/payments/', '/profile/linked', '/profile/edit', '/profile/setup', '/social/notifications', '/social/analytics', '/referrals/', '/stakes/', '/video-vouches/', '/needs/post', '/deals/post', '/social/posts/new', '/wins/new/', '/intros/new', '/digest/unsubscribe', '/offline')) or request.path in ('/profile', '/profile/') %}noindex, nofollow{% else %}index, follow{% endif %}{% endblock %}">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#D9481C">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F26B4A">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -25,10 +35,45 @@
     <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="{{ {'en': 'en_US', 'fr': 'fr_CA', 'es': 'es_ES'}.get(current_locale, 'en_US') }}">
+    {% if current_locale != 'en' %}<meta property="og:locale:alternate" content="en_US">{% endif %}
+    {% if current_locale != 'fr' %}<meta property="og:locale:alternate" content="fr_CA">{% endif %}
+    {% if current_locale != 'es' %}<meta property="og:locale:alternate" content="es_ES">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}">
     <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
+    <!-- Structured data: Organization + WebSite only. Needs and
+         deals get no JobPosting/other schema — they are not all
+         jobs. No hreflang: EN/FR/ES share one URL via the session
+         locale, so there are no locale URLs for alternates to
+         point at. -->
+    <script type="application/ld+json">
+{% block json_ld %}{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://paid2match.work/#organization",
+      "name": "Paid2Match",
+      "url": "https://paid2match.work",
+      "logo": "https://paid2match.work/static/img/logo-mark.svg",
+      "sameAs": [
+        "https://www.youtube.com/@paid2match",
+        "https://www.instagram.com/paid2match/",
+        "https://www.facebook.com/groups/2023599171655032/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://paid2match.work/#website",
+      "url": "https://paid2match.work",
+      "name": "Paid2Match",
+      "publisher": {"@id": "https://paid2match.work/#organization"}
+    }
+  ]
+}{% endblock %}
+    </script>
     <title>{% block title %}Paid2Match{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon-180.png') }}">

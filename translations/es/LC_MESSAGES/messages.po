@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Paid2Match\n"
 "Report-Msgid-Bugs-To: support@paid2match.com\n"
-"POT-Creation-Date: 2026-12-09 03:29+0000\n"
+"POT-Creation-Date: 2026-12-10 04:27+0000\n"
 "PO-Revision-Date: 2024-04-24 12:00+0000\n"
 "Last-Translator: \n"
 "Language: es_419\n"
@@ -17,8 +17,8 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: app.py:276 templates/payments/payouts.html:69
-#: templates/payments/payouts.html:248 templates/profile/public.html:174
-#: templates/profile/public.html:207 templates/profile/view.html:126
+#: templates/payments/payouts.html:248 templates/profile/public.html:180
+#: templates/profile/public.html:213 templates/profile/view.html:126
 #: templates/social/analytics.html:59 templates/social/analytics.html:221
 #: templates/social/bump.html:100 templates/social/notifications.html:28
 msgid "Referrals"
@@ -86,7 +86,7 @@ msgstr ""
 "¿Un trabajo grande? Paga paso a paso, solo cuando cada paso esté "
 "terminado."
 
-#: app.py:651
+#: app.py:683
 msgid ""
 "That unsubscribe link has expired — links last 30 days. Use the link in a"
 " recent weekly digest email instead."
@@ -94,7 +94,7 @@ msgstr ""
 "Ese enlace para cancelar la suscripción caducó — los enlaces duran 30 "
 "días. Usa el enlace de un correo semanal reciente."
 
-#: app.py:657
+#: app.py:689
 msgid ""
 "You are unsubscribed from the weekly digest. You can still use Paid2Match"
 " — only the weekly email stops."
@@ -192,10 +192,10 @@ msgstr "Recompensa por presentación cancelada."
 msgid "Organization name"
 msgstr "Nombre de la organización"
 
-#: blueprints/pledge.py:29 templates/bounties/detail.html:217
+#: blueprints/pledge.py:29 templates/bounties/detail.html:218
 #: templates/pledge/new.html:7 templates/pledge/register.html:10
-#: templates/pledge/register.html:21 templates/profile/public.html:33
-#: templates/profile/public.html:147 templates/profile/view.html:28
+#: templates/pledge/register.html:21 templates/profile/public.html:39
+#: templates/profile/public.html:153 templates/profile/view.html:28
 msgid ""
 "We pledge that no AI screens our applicants: a human reads every "
 "application."
@@ -253,7 +253,7 @@ msgid "Vertical"
 msgstr "Sector"
 
 #: blueprints/bounties/forms.py:41 blueprints/deals/forms.py:121
-#: templates/bounties/board.html:60
+#: templates/bounties/board.html:63
 msgid "Category"
 msgstr "Categoría"
 
@@ -283,7 +283,7 @@ msgid "Offering Opportunity"
 msgstr "Ofreciendo oportunidad"
 
 #: blueprints/bounties/forms.py:48 blueprints/deals/forms.py:127
-#: templates/bounties/detail.html:68
+#: templates/bounties/detail.html:69
 msgid "Description"
 msgstr "Descripción"
 
@@ -315,19 +315,19 @@ msgstr ""
 #: blueprints/bounties/forms.py:88 blueprints/deals/forms.py:141
 #: blueprints/profile/forms.py:32 blueprints/profile/forms.py:81
 #: blueprints/social/forms.py:32 blueprints/social/forms.py:92
-#: templates/bounties/board.html:77 templates/bounties/board.html:78
+#: templates/bounties/board.html:80 templates/bounties/board.html:81
 #: templates/bounties/recruitment_board.html:38
-#: templates/bounties/services_board.html:38 templates/social/people.html:14
+#: templates/bounties/services_board.html:38 templates/social/people.html:17
 msgid "Location"
 msgstr "Ubicación"
 
 #: blueprints/bounties/forms.py:91 blueprints/deals/forms.py:152
-#: templates/deals/board.html:75 templates/deals/detail.html:80
-#: templates/deals/detail.html:154
+#: templates/deals/board.html:78 templates/deals/detail.html:81
+#: templates/deals/detail.html:155
 msgid "Deadline"
 msgstr "Fecha límite"
 
-#: blueprints/bounties/forms.py:92 templates/bounties/detail.html:81
+#: blueprints/bounties/forms.py:92 templates/bounties/detail.html:82
 msgid "Success Criteria"
 msgstr "Criterios de éxito"
 
@@ -424,11 +424,11 @@ msgstr "Lugar de recogida"
 msgid "Pickup location must be under 200 characters"
 msgstr "El lugar de recogida debe tener menos de 200 caracteres"
 
-#: blueprints/deals/forms.py:147 templates/deals/detail.html:45
+#: blueprints/deals/forms.py:147 templates/deals/detail.html:46
 msgid "Service date"
 msgstr "Fecha del servicio"
 
-#: blueprints/deals/forms.py:151 templates/deals/detail.html:51
+#: blueprints/deals/forms.py:151 templates/deals/detail.html:52
 msgid "Booking time"
 msgstr "Hora de la reserva"
 
@@ -662,7 +662,7 @@ msgstr "Ingresa un monto"
 msgid "A contribution needs to be between $5 and $100,000"
 msgstr "Una contribución debe ser de entre $5 y $100,000"
 
-#: blueprints/deals/forms.py:461 templates/deals/detail.html:254
+#: blueprints/deals/forms.py:461 templates/deals/detail.html:255
 msgid "Contribute"
 msgstr "Contribuir"
 
@@ -682,9 +682,9 @@ msgstr "Explica en 20 a 2000 caracteres"
 msgid "Open Dispute"
 msgstr "Abrir una disputa"
 
-#: blueprints/deals/forms.py:475 templates/bounties/detail.html:314
-#: templates/bounties/detail.html:316 templates/messages/compose.html:31
-#: templates/profile/public.html:51
+#: blueprints/deals/forms.py:475 templates/bounties/detail.html:315
+#: templates/bounties/detail.html:317 templates/messages/compose.html:31
+#: templates/profile/public.html:57
 msgid "Message"
 msgstr "Mensaje"
 
@@ -716,13 +716,13 @@ msgstr "Fecha límite de la colecta"
 msgid "Ticket price (CAD)"
 msgstr "Precio de la entrada (CAD)"
 
-#: blueprints/deals/routes.py:774 templates/deals/board.html:71
-#: templates/deals/detail.html:71
+#: blueprints/deals/routes.py:774 templates/deals/board.html:74
+#: templates/deals/detail.html:72
 msgid "Event date"
 msgstr "Fecha del evento"
 
-#: blueprints/deals/routes.py:776 templates/deals/board.html:77
-#: templates/deals/detail.html:50
+#: blueprints/deals/routes.py:776 templates/deals/board.html:80
+#: templates/deals/detail.html:51
 msgid "Booking date"
 msgstr "Fecha de la reserva"
 
@@ -895,7 +895,7 @@ msgstr "Este evento ya no está abierto."
 msgid "This collection is no longer open."
 msgstr "Esta colecta ya no está abierta."
 
-#: blueprints/deals/routes.py:1286 templates/deals/detail.html:246
+#: blueprints/deals/routes.py:1286 templates/deals/detail.html:247
 #: utils/deals.py:760 utils/deals.py:989
 msgid "This collection has closed — the deadline has passed."
 msgstr "Esta colecta se cerró — la fecha límite ya pasó."
@@ -1027,22 +1027,22 @@ msgid "Profile Type"
 msgstr "Tipo de perfil"
 
 #: blueprints/profile/forms.py:22 blueprints/profile/forms.py:62
-#: templates/profile/public.html:329
+#: templates/profile/public.html:335
 msgid "Business"
 msgstr "Empresa"
 
 #: blueprints/profile/forms.py:23 blueprints/profile/forms.py:63
-#: templates/profile/public.html:331
+#: templates/profile/public.html:337
 msgid "HR Professional"
 msgstr "Profesional de RR. HH."
 
 #: blueprints/profile/forms.py:24 blueprints/profile/forms.py:64
-#: templates/profile/public.html:333
+#: templates/profile/public.html:339
 msgid "Worker"
 msgstr "Trabajador"
 
 #: blueprints/profile/forms.py:25 blueprints/profile/forms.py:65
-#: templates/profile/public.html:335
+#: templates/profile/public.html:341
 msgid "Independent"
 msgstr "Independiente"
 
@@ -1107,12 +1107,12 @@ msgid "Profile Picture"
 msgstr "Foto de perfil"
 
 #: blueprints/profile/forms.py:44 blueprints/profile/forms.py:93
-#: templates/profile/public.html:342
+#: templates/profile/public.html:348
 msgid "Open to Remote Work"
 msgstr "Abierto al trabajo remoto"
 
 #: blueprints/profile/forms.py:45 blueprints/profile/forms.py:94
-#: templates/profile/public.html:349
+#: templates/profile/public.html:355
 msgid "Needs Relocation Assistance"
 msgstr "Necesita ayuda para la reubicación"
 
@@ -1188,9 +1188,9 @@ msgstr "Oculto (cuenta para la confianza, no se muestra)"
 msgid "Add link"
 msgstr "Añadir enlace"
 
-#: blueprints/profile/forms.py:134 templates/bounties/board.html:73
+#: blueprints/profile/forms.py:134 templates/bounties/board.html:76
 #: templates/bounties/recruitment_board.html:25
-#: templates/bounties/services_board.html:25 templates/social/people.html:11
+#: templates/bounties/services_board.html:25 templates/social/people.html:14
 msgid "Skill"
 msgstr "Habilidad"
 
@@ -1276,8 +1276,8 @@ msgstr "Recompensa ($)"
 msgid "Poll options (one per line)"
 msgstr "Opciones de la encuesta (una por línea)"
 
-#: blueprints/social/forms.py:44 templates/base.html:174
-#: templates/base.html:546 templates/base.html:547
+#: blueprints/social/forms.py:44 templates/base.html:217
+#: templates/base.html:589 templates/base.html:590
 #: templates/social/_composer.html:97 templates/social/_post_card.html:183
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/post_detail.html:2
@@ -1586,13 +1586,13 @@ msgstr "Tu aval en vídeo ya está publicado."
 msgid "Video removed."
 msgstr "Vídeo eliminado."
 
-#: models/bounty.py:29 templates/base.html:135 templates/base.html:378
-#: templates/bounties/board.html:30
+#: models/bounty.py:29 templates/base.html:178 templates/base.html:421
+#: templates/bounties/board.html:33
 msgid "Recruitment"
 msgstr "Reclutamiento"
 
-#: models/bounty.py:30 templates/base.html:136 templates/base.html:379
-#: templates/bounties/board.html:31
+#: models/bounty.py:30 templates/base.html:179 templates/base.html:422
+#: templates/bounties/board.html:34
 msgid "Services"
 msgstr "Servicios"
 
@@ -1652,7 +1652,7 @@ msgstr "⭐ Resaltado"
 msgid "Yellow highlight background, top of board placement"
 msgstr "Fondo amarillo, parte superior del tablón"
 
-#: models/bounty_upgrade.py:31 templates/bounties/board.html:33
+#: models/bounty_upgrade.py:31 templates/bounties/board.html:36
 msgid "Urgent"
 msgstr "Urgente"
 
@@ -1804,24 +1804,24 @@ msgstr "Sube una foto"
 msgid "Add skills"
 msgstr "Agrega tus habilidades"
 
-#: models/space.py:120 templates/social/space_detail.html:43
+#: models/space.py:120 templates/social/space_detail.html:46
 msgid "All posts"
 msgstr "Todas las publicaciones"
 
-#: models/space.py:121 templates/social/space_detail.html:44
+#: models/space.py:121 templates/social/space_detail.html:47
 msgid "Mentions only"
 msgstr "Solo menciones"
 
-#: models/space.py:122 templates/social/space_detail.html:45
+#: models/space.py:122 templates/social/space_detail.html:48
 msgid "Muted"
 msgstr "Silenciado"
 
 #: models/staked_vouch.py:64 templates/payments/pro.html:33
-#: templates/social/pledges.html:38
+#: templates/social/pledges.html:41
 msgid "Active"
 msgstr "Activo"
 
-#: models/staked_vouch.py:65 templates/deals/detail.html:125
+#: models/staked_vouch.py:65 templates/deals/detail.html:126
 msgid "Released"
 msgstr "Liberada"
 
@@ -1846,17 +1846,13 @@ msgstr "Recomendador"
 msgid "Hired candidate"
 msgstr "Persona contratada"
 
-#: templates/about.html:4 templates/profile/public.html:177
-#: templates/profile/public.html:320 templates/profile/view.html:129
+#: templates/about.html:4 templates/profile/public.html:183
+#: templates/profile/public.html:326 templates/profile/view.html:129
 #: templates/profile/view.html:328
 msgid "About"
 msgstr "Acerca de"
 
-#: templates/about.html:10
-msgid "A new way to socialize and pay or get paid."
-msgstr "Una nueva forma de socializar y pagar o cobrar."
-
-#: templates/about.html:11
+#: templates/about.html:5 templates/about.html:14
 msgid ""
 "Paid2Match is a social network where people post what they need — a hire,"
 " a gig, something for sale, a booking, a group buy, an event, a "
@@ -1867,7 +1863,11 @@ msgstr ""
 " un evento, una colecta, un trabajo por hitos — y la red les ayuda a "
 "conseguirlo."
 
-#: templates/about.html:12
+#: templates/about.html:13
+msgid "A new way to socialize and pay or get paid."
+msgstr "Una nueva forma de socializar y pagar o cobrar."
+
+#: templates/about.html:15
 msgid ""
 "Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments"
 " are powered by Stripe Connect!"
@@ -1875,7 +1875,7 @@ msgstr ""
 "¿Lo encontraste en Facebook? Paga seguro aquí. ¿Lo ofreces? Cobra aquí. "
 "¡Los pagos funcionan con Stripe Connect!"
 
-#: templates/about.html:13
+#: templates/about.html:16
 msgid ""
 "Your money is held by Stripe until both sides are happy. The person who "
 "connected you gets paid. Your group admin settles it if something goes "
@@ -1887,259 +1887,267 @@ msgstr ""
 "resuelve si algo sale mal. Paid2Match nunca retiene tu dinero ni ve tus "
 "datos bancarios."
 
-#: templates/about.html:15 templates/bounties/post.html:287
-#: templates/index.html:58
+#: templates/about.html:18 templates/bounties/post.html:287
+#: templates/index.html:61
 msgid "How it works"
 msgstr "Cómo funciona"
 
-#: templates/about.html:18 templates/help.html:34 templates/index.html:68
+#: templates/about.html:21 templates/help.html:37 templates/index.html:71
 msgid "How you get paid"
 msgstr "Cómo te pagan"
 
-#: templates/about.html:22 templates/index.html:49
+#: templates/about.html:25 templates/index.html:52
 msgid "See all deals"
 msgstr "Ver todas las ofertas"
 
-#: templates/about.html:23
+#: templates/about.html:26
 msgid "Read the full help"
 msgstr "Leer toda la ayuda"
 
-#: templates/base.html:8 templates/base.html:22 templates/base.html:29
+#: templates/base.html:8 templates/base.html:30 templates/base.html:41
 msgid "Get social, refer and get paid. Only on paid2match.work!"
 msgstr "Socializa, recomienda y cobra. ¡Solo en paid2match.work!"
 
-#: templates/base.html:23 templates/base.html:30 templates/base.html:516
-#: templates/index.html:16
+#: templates/base.html:31 templates/base.html:42 templates/base.html:559
+#: templates/index.html:6 templates/index.html:19
 msgid "Found it on Facebook? Pay safe here. Offering it? Get paid here."
 msgstr "¿Lo encontraste en Facebook? Paga seguro aquí. ¿Lo ofreces? Cobra aquí."
 
-#: templates/base.html:73 templates/base.html:240
+#: templates/base.html:116 templates/base.html:283
 msgid "Toggle dark mode"
 msgstr "Cambiar al modo oscuro"
 
-#: templates/base.html:83 templates/base.html:246 templates/base.html:423
+#: templates/base.html:126 templates/base.html:289 templates/base.html:466
 msgid "Language"
 msgstr "Idioma"
 
-#: templates/base.html:109 templates/base.html:331 templates/base.html:541
-#: templates/base.html:566 templates/social/feed.html:3
+#: templates/base.html:152 templates/base.html:374 templates/base.html:584
+#: templates/base.html:609 templates/social/feed.html:3
 #: templates/social/feed.html:45 tests/test_phase2.py:166
 msgid "Feed"
 msgstr "Feed"
 
-#: templates/base.html:114 templates/base.html:334
-#: templates/social/people.html:2 templates/social/people.html:5
+#: templates/base.html:157 templates/base.html:377
+#: templates/social/people.html:2 templates/social/people.html:8
 #: templates/social/search.html:32 tests/test_phase2.py:167
 #: tests/test_phase2.py:171
 msgid "People"
 msgstr "Personas"
 
-#: templates/base.html:119 templates/base.html:337 templates/base.html:569
-#: templates/social/spaces.html:3 templates/social/spaces.html:6
+#: templates/base.html:162 templates/base.html:380 templates/base.html:612
+#: templates/social/spaces.html:3 templates/social/spaces.html:9
 msgid "Spaces"
 msgstr "Espacios"
 
-#: templates/base.html:125 templates/base.html:340 templates/base.html:572
+#: templates/base.html:168 templates/base.html:383 templates/base.html:615
 msgid "Needs"
 msgstr "Necesidades"
 
-#: templates/base.html:131 templates/base.html:373
+#: templates/base.html:174 templates/base.html:416
 #: templates/social/search.html:82
 msgid "Opportunities"
 msgstr "Oportunidades"
 
-#: templates/base.html:134 templates/base.html:377
-#: templates/bounties/board.html:4 templates/bounties/board.html:10
+#: templates/base.html:177 templates/base.html:420
+#: templates/bounties/board.html:4 templates/bounties/board.html:13
 msgid "All Opportunities"
 msgstr "Todas las oportunidades"
 
-#: templates/base.html:142 templates/base.html:347
+#: templates/base.html:185 templates/base.html:390
 #: templates/groups/space.html:21
 msgid "Deals"
 msgstr "Tratos"
 
-#: templates/base.html:143 templates/base.html:351 templates/base.html:380
+#: templates/base.html:186 templates/base.html:394 templates/base.html:423
 msgid "All deals"
 msgstr "Todas las ofertas"
 
-#: templates/base.html:148 templates/base.html:384
-#: templates/social/pledges.html:2 templates/social/pledges.html:5
+#: templates/base.html:191 templates/base.html:427
+#: templates/social/pledges.html:2 templates/social/pledges.html:8
 msgid "Human-reviewed hiring pledge"
 msgstr "Compromiso de contratación revisada por humanos"
 
-#: templates/base.html:149 templates/base.html:385
+#: templates/base.html:192 templates/base.html:428
 msgid "Employer pledge register"
 msgstr "Registro de compromisos de empleadores"
 
-#: templates/base.html:167
+#: templates/base.html:210
 msgid "Search people, posts, opportunities…"
 msgstr "Buscar personas, publicaciones, oportunidades…"
 
-#: templates/base.html:167 templates/base.html:357
-#: templates/bounties/board.html:43
+#: templates/base.html:210 templates/base.html:400
+#: templates/bounties/board.html:46
 #: templates/bounties/recruitment_board.html:21
-#: templates/bounties/services_board.html:21 templates/deals/board.html:46
-#: templates/messages/inbox.html:20 templates/social/people.html:17
+#: templates/bounties/services_board.html:21 templates/deals/board.html:49
+#: templates/messages/inbox.html:20 templates/social/people.html:20
 #: templates/social/search.html:3 templates/social/search.html:9
 #: templates/social/search.html:12 templates/social/search.html:13
 msgid "Search"
 msgstr "Buscar"
 
-#: templates/base.html:188 templates/base.html:197 templates/base.html:361
+#: templates/base.html:231 templates/base.html:240 templates/base.html:404
 #: templates/social/notifications.html:3 templates/social/notifications.html:10
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: templates/base.html:198 templates/social/notifications.html:14
+#: templates/base.html:241 templates/social/notifications.html:14
 msgid "Mark all read"
 msgstr "Marcar todo como leído"
 
-#: templates/base.html:204 templates/social/notifications.html:48
+#: templates/base.html:247 templates/social/notifications.html:48
 msgid "New"
 msgstr "Nuevo"
 
-#: templates/base.html:212 templates/social/notifications.html:55
+#: templates/base.html:255 templates/social/notifications.html:55
 msgid "Earlier"
 msgstr "Anteriores"
 
-#: templates/base.html:220
+#: templates/base.html:263
 msgid "No notifications yet."
 msgstr "Aún no hay notificaciones."
 
-#: templates/base.html:223
+#: templates/base.html:266
 msgid "View all notifications"
 msgstr "Ver todas las notificaciones"
 
-#: templates/base.html:227 templates/base.html:365 templates/base.html:554
+#: templates/base.html:270 templates/base.html:408 templates/base.html:597
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
 #: templates/messages/index.html:7
 msgid "Messages"
 msgstr "Mensajes"
 
-#: templates/auth/login.html:3 templates/base.html:234 templates/base.html:323
-#: templates/base.html:575 templates/social/feed.html:37
+#: templates/auth/login.html:3 templates/base.html:277 templates/base.html:366
+#: templates/base.html:618 templates/social/feed.html:37
 msgid "Login"
 msgstr "Iniciar sesión"
 
-#: templates/base.html:258
+#: templates/base.html:301
 msgid "Account menu"
 msgstr "Menú de la cuenta"
 
-#: templates/base.html:267 templates/base.html:319 templates/base.html:558
+#: templates/base.html:310 templates/base.html:362 templates/base.html:601
 #: templates/profile/public.html:3 templates/profile/view.html:106
 msgid "Profile"
 msgstr "Perfil"
 
-#: templates/base.html:268 templates/base.html:401
+#: templates/base.html:311 templates/base.html:444
 #: templates/social/saved.html:3
 msgid "Saved"
 msgstr "Guardados"
 
-#: templates/base.html:269 templates/base.html:392
+#: templates/base.html:312 templates/base.html:435
 msgid "My Referrals"
 msgstr "Mis recomendaciones"
 
-#: templates/base.html:270 templates/base.html:395
+#: templates/base.html:313 templates/base.html:438
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
 msgid "My Stakes"
 msgstr "Mis apuestas"
 
-#: templates/base.html:271 templates/base.html:398
+#: templates/base.html:314 templates/base.html:441
 #: templates/social/notifications.html:29
 msgid "Payouts"
 msgstr "Pagos"
 
-#: templates/base.html:272 templates/base.html:404
+#: templates/base.html:315 templates/base.html:447
 msgid "Analytics"
 msgstr "Estadísticas"
 
-#: templates/base.html:273 templates/base.html:407
+#: templates/base.html:316 templates/base.html:450
 #: templates/social/analytics.html:105 templates/social/analytics.html:243
 msgid "Pro"
 msgstr "Pro"
 
-#: templates/base.html:275 templates/base.html:411
+#: templates/base.html:318 templates/base.html:454
 msgid "Admin"
 msgstr "Admin"
 
-#: templates/base.html:278
+#: templates/base.html:321
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: templates/base.html:279 templates/base.html:435
+#: templates/base.html:322 templates/base.html:478
 msgid "Light"
 msgstr "Claro"
 
-#: templates/base.html:280 templates/base.html:436
+#: templates/base.html:323 templates/base.html:479
 msgid "Dark"
 msgstr "Oscuro"
 
-#: templates/base.html:281 templates/base.html:437
+#: templates/base.html:324 templates/base.html:480
 msgid "System"
 msgstr "Sistema"
 
-#: templates/base.html:283 templates/base.html:442
+#: templates/base.html:326 templates/base.html:485
 msgid "Logout"
 msgstr "Cerrar sesión"
 
-#: templates/base.html:499
+#: templates/base.html:542
 msgid "Connecting talent with opportunity across the globe."
 msgstr "Conectando talento con oportunidades en todo el mundo."
 
-#: templates/base.html:500 templates/index.html:23
+#: templates/base.html:543 templates/index.html:26
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
 msgstr "Pagos protegidos por Stripe — pagos enviados por Stripe Connect"
 
-#: templates/base.html:504
+#: templates/base.html:547
 msgid "Our Opportunities"
 msgstr "Nuestras oportunidades"
 
-#: templates/base.html:520
+#: templates/base.html:563
 msgid "Legal"
 msgstr "Legal"
 
 # Navigation
-#: templates/auth/settings.html:40 templates/base.html:522
-#: templates/help.html:3 templates/help.html:9
+#: templates/auth/settings.html:40 templates/base.html:565
+#: templates/help.html:3 templates/help.html:12
 msgid "Help"
 msgstr "Ayuda"
 
-#: templates/base.html:523 templates/legal/privacy.html:3
+#: templates/base.html:566 templates/legal/privacy.html:3
 #: templates/legal/privacy.html:9
 msgid "Privacy Policy"
 msgstr "Política de privacidad"
 
-#: templates/base.html:524 templates/legal/terms.html:3
+#: templates/base.html:567 templates/legal/terms.html:3
 #: templates/legal/terms.html:9
 msgid "Terms of Service"
 msgstr "Términos de servicio"
 
-#: templates/base.html:525 templates/legal/cookies.html:3
+#: templates/base.html:568 templates/legal/cookies.html:3
 #: templates/legal/cookies.html:9
 msgid "Cookie Policy"
 msgstr "Política de cookies"
 
-#: templates/base.html:531
+#: templates/base.html:574
 msgid "All rights reserved."
 msgstr "Todos los derechos reservados."
 
-#: templates/base.html:539 templates/base.html:564
+#: templates/base.html:582 templates/base.html:607
 msgid "Primary"
 msgstr "Principal"
 
-#: templates/base.html:544
+#: templates/base.html:587
 msgid "Discover"
 msgstr "Descubrir"
 
-#: templates/base.html:550
+#: templates/base.html:593
 msgid "Alerts"
 msgstr "Alertas"
 
-#: templates/help.html:13
+#: templates/help.html:4
+msgid ""
+"Get help with Paid2Match — how to sign in with Google or GitHub, how the "
+"safe checkout works, and how you get paid."
+msgstr ""
+"Obtén ayuda con Paid2Match: cómo iniciar sesión con Google o GitHub, cómo"
+" funciona el pago seguro y cómo te pagan."
+
+#: templates/help.html:16
 msgid "Can't sign in?"
 msgstr "¿No puedes iniciar sesión?"
 
-#: templates/help.html:14
+#: templates/help.html:17
 msgid ""
 "Paid2Match signs you in with Google or GitHub — there is no password to "
 "reset."
@@ -2147,11 +2155,11 @@ msgstr ""
 "Paid2Match inicia sesión con Google o GitHub: no hay contraseña que "
 "restablecer."
 
-#: templates/help.html:15
+#: templates/help.html:18
 msgid "Try your other sign-in method."
 msgstr "Prueba tu otro método de inicio de sesión."
 
-#: templates/help.html:16
+#: templates/help.html:19
 msgid ""
 "If two of your accounts use the same email address, signing in with "
 "either one opens the same Paid2Match account."
@@ -2159,11 +2167,11 @@ msgstr ""
 "Si dos de tus cuentas usan la misma dirección de correo, iniciar sesión "
 "con cualquiera de ellas abre la misma cuenta de Paid2Match."
 
-#: templates/help.html:17
+#: templates/help.html:20
 msgid "Lost access to both?"
 msgstr "¿Perdiste el acceso a ambas?"
 
-#: templates/help.html:18
+#: templates/help.html:21
 msgid ""
 "Email support@paid2match.work from the email address on your Paid2Match "
 "account. Tell us what happened and we will verify you and relink your "
@@ -2173,7 +2181,7 @@ msgstr ""
 "cuenta de Paid2Match. Cuéntanos qué pasó y verificaremos tu identidad y "
 "volveremos a vincular tu cuenta."
 
-#: templates/help.html:19
+#: templates/help.html:22
 msgid ""
 "Tip: while you still have access, sign in with the other method using the"
 " same email — that adds it as a backup way in."
@@ -2181,11 +2189,11 @@ msgstr ""
 "Consejo: mientras todavía tengas acceso, inicia sesión con el otro método"
 " usando el mismo correo; eso lo añade como forma de acceso de respaldo."
 
-#: templates/help.html:25
+#: templates/help.html:28
 msgid "How Paid2Match works"
 msgstr "Cómo funciona Paid2Match"
 
-#: templates/help.html:26
+#: templates/help.html:29
 msgid ""
 "A new way to socialize and pay or get paid. Payments are powered by "
 "Stripe Connect!"
@@ -2193,7 +2201,7 @@ msgstr ""
 "Una nueva forma de socializar y pagar o cobrar. ¡Los pagos funcionan con "
 "Stripe Connect!"
 
-#: templates/help.html:28
+#: templates/help.html:31
 msgid ""
 "Referrals, gigs, goods for sale, booking deposits, group buys, paid "
 "events, collections and milestone jobs — one safe checkout for all of it."
@@ -2202,43 +2210,43 @@ msgstr ""
 "compras grupales, eventos de pago, colectas y trabajos por hitos: un solo"
 " pago seguro para todo."
 
-#: templates/help.html:41
+#: templates/help.html:44
 msgid "HOW YOUR MONEY WORKS ON PAID2MATCH"
 msgstr "CÓMO FUNCIONA SU DINERO EN PAID2MATCH"
 
-#: templates/help.html:42
+#: templates/help.html:45
 msgid "All money is secured by Stripe — we never hold your money ourselves."
 msgstr "Todo el dinero está asegurado por Stripe: nunca retenemos tu dinero."
 
-#: templates/help.html:43
+#: templates/help.html:46
 msgid "Your money is held by Stripe, not by us."
 msgstr "Stripe retiene su dinero, no nosotros."
 
-#: templates/help.html:43
+#: templates/help.html:46
 msgid "Stripe is the payment processor used by millions of businesses."
 msgstr "Stripe es el procesador de pagos que utilizan millones de empresas."
 
-#: templates/help.html:43
+#: templates/help.html:46
 msgid "We never see or hold your card details."
 msgstr "Nunca vemos ni guardamos los datos de su tarjeta."
 
-#: templates/help.html:44
+#: templates/help.html:47
 msgid "POSTING A NEED"
 msgstr "PUBLICAR UNA NECESIDAD"
 
-#: templates/help.html:45
+#: templates/help.html:48
 msgid "You post the reward, then pay it + a 3"
 msgstr "Usted publica la recompensa y luego la paga con una comisión del 3"
 
-#: templates/help.html:45
+#: templates/help.html:48
 msgid "fee through Stripe Checkout."
 msgstr "a través de Stripe Checkout."
 
-#: templates/help.html:45
+#: templates/help.html:48
 msgid "Stripe HOLDS the money on your card — it is not charged yet."
 msgstr "Stripe RETIENE el dinero en su tarjeta — aún no se ha cobrado."
 
-#: templates/help.html:45
+#: templates/help.html:48
 msgid ""
 "Your need goes live only once the money is held, so every reward you see "
 "here is real and funded."
@@ -2246,15 +2254,15 @@ msgstr ""
 "Su necesidad se publica solo cuando el dinero está retenido, así que cada"
 " recompensa que ve aquí es real y está financiada."
 
-#: templates/help.html:46
+#: templates/help.html:49
 msgid "GETTING PAID FOR A REFERRAL"
 msgstr "CÓMO COBRAR POR UNA RECOMENDACIÓN"
 
-#: templates/help.html:47
+#: templates/help.html:50
 msgid "You connect your bank once, through Stripe."
 msgstr "Usted conecta su banco una sola vez, a través de Stripe."
 
-#: templates/help.html:47
+#: templates/help.html:50
 msgid ""
 "When the hire is confirmed by both sides, Stripe captures the held "
 "payment and sends 80"
@@ -2262,21 +2270,21 @@ msgstr ""
 "Cuando la contratación es confirmada por ambas partes, Stripe captura el "
 "pago retenido y envía el 80"
 
-#: templates/help.html:47
+#: templates/help.html:50
 msgid "of the reward straight to your connected account."
 msgstr "de la recompensa directamente a su cuenta conectada."
 
-#: templates/help.html:47
+#: templates/help.html:50
 msgid "Stripe then pays it out to your bank on its normal payout schedule."
 msgstr ""
 "Stripe luego lo transfiere a su banco según su calendario habitual de "
 "pagos."
 
-#: templates/help.html:48
+#: templates/help.html:51
 msgid "THE NUMBERS — ON A $100 REWARD"
 msgstr "LOS NÚMEROS — CON UNA RECOMPENSA DE 100 $"
 
-#: templates/help.html:49
+#: templates/help.html:52
 msgid ""
 "Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match "
 "keeps $20."
@@ -2284,11 +2292,11 @@ msgstr ""
 "Quien publica paga 103 $ (recompensa de 100 $ + comisión de 3 $). Quien "
 "recomienda recibe 80 $. Paid2Match se queda 20 $."
 
-#: templates/help.html:50
+#: templates/help.html:53
 msgid "IF THE HIRE COMES THROUGH A FACEBOOK GROUP"
 msgstr "SI LA CONTRATACIÓN LLEGA A TRAVÉS DE UN GRUPO DE FACEBOOK"
 
-#: templates/help.html:56
+#: templates/help.html:59
 msgid ""
 "Some needs come from a group — a Facebook community with its own group "
 "here. In that case the referrer's share is set by the group admin, not by"
@@ -2299,11 +2307,11 @@ msgstr ""
 "fija el administrador del grupo, no Paid2Match. Después de que Stripe "
 "cobra su comisión, Paid2Match se queda con"
 
-#: templates/groups/settings.html:15 templates/help.html:56
+#: templates/groups/settings.html:15 templates/help.html:59
 msgid "of what's left. The other"
 msgstr "de lo que queda. El otro"
 
-#: templates/help.html:56
+#: templates/help.html:59
 msgid ""
 "is split between the referrer and the group admin, as the admin set it. "
 "The usual split is"
@@ -2311,11 +2319,11 @@ msgstr ""
 "se reparte entre el recomendador y el administrador del grupo, como lo "
 "fijó el administrador. El reparto habitual es"
 
-#: templates/groups/settings.html:15 templates/help.html:56
+#: templates/groups/settings.html:15 templates/help.html:59
 msgid "to the referrer and"
 msgstr "para el recomendador y"
 
-#: templates/help.html:56
+#: templates/help.html:59
 msgid ""
 "to the admin. The rate is locked when the need is posted, so it can't "
 "change while the hire is in progress."
@@ -2324,23 +2332,23 @@ msgstr ""
 "necesidad, así que no puede cambiar mientras la contratación está en "
 "curso."
 
-#: templates/help.html:57
+#: templates/help.html:60
 msgid "On a $100 reward with the usual split:"
 msgstr "Con una recompensa de $100 y el reparto habitual:"
 
-#: templates/help.html:57
+#: templates/help.html:60
 msgid "to the referrer"
 msgstr "para el recomendador"
 
-#: templates/help.html:57
+#: templates/help.html:60
 msgid "to the group admin"
 msgstr "para el administrador del grupo"
 
-#: templates/help.html:57
+#: templates/help.html:60
 msgid "to Paid2Match."
 msgstr "para Paid2Match."
 
-#: templates/help.html:57
+#: templates/help.html:60
 msgid ""
 "If the group admin set a different split, those numbers change — the need"
 " page always shows the rate for that need before anyone refers."
@@ -2349,21 +2357,21 @@ msgstr ""
 "cambian — la página de la necesidad siempre muestra la tasa de esa "
 "necesidad antes de que alguien recomiende."
 
-#: templates/help.html:58
+#: templates/help.html:61
 msgid "IF THERE'S NO HIRE"
 msgstr "SI NO HAY CONTRATACIÓN"
 
-#: templates/help.html:59
+#: templates/help.html:62
 msgid "The hold is released and nothing is ever charged."
 msgstr "La retención se libera y nunca se cobra nada."
 
-#: templates/help.html:60
+#: templates/help.html:63
 msgid "Minimum reward is $50. All rewards are in Canadian dollars (CAD)."
 msgstr ""
 "La recompensa mínima es de 50 $. Todas las recompensas son en dólares "
 "canadienses (CAD)."
 
-#: templates/help.html:62
+#: templates/help.html:65
 msgid ""
 "PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS,"
 " MILESTONES"
@@ -2371,7 +2379,7 @@ msgstr ""
 "TRATOS PROTEGIDOS — TRABAJOS, ARTÍCULOS, DEPÓSITOS, COMPRAS GRUPALES, "
 "EVENTOS, COLECTAS, TRABAJOS POR HITOS"
 
-#: templates/help.html:63
+#: templates/help.html:66
 msgid ""
 "Protected Deals work the same way as referral needs, for gigs, goods for "
 "sale, booking deposits, group buys, paid events, collections and "
@@ -2381,7 +2389,7 @@ msgstr ""
 "recomendación, para trabajos, artículos en venta, depósitos de reserva, "
 "compras grupales, eventos de pago, colectas y trabajos por hitos."
 
-#: templates/help.html:64
+#: templates/help.html:67
 msgid ""
 "The buyer pays the price. Stripe holds the money — it is not charged yet."
 " Both sides confirm, then the seller is paid and Paid2Match keeps 5 "
@@ -2398,7 +2406,7 @@ msgstr ""
 "trabajos por hitos, cada paso se retiene con un 3 por ciento adicional "
 "que vuelve directamente cuando se confirma el paso."
 
-#: templates/help.html:64
+#: templates/help.html:67
 msgid ""
 "If anything goes wrong, a dispute freezes the money and an admin "
 "arbitrates."
@@ -2406,7 +2414,7 @@ msgstr ""
 "Si algo sale mal, una disputa congela el dinero y un administrador "
 "arbitra."
 
-#: templates/help.html:65
+#: templates/help.html:68
 msgid ""
 "On a $100 gig: Stripe takes its fee ($3.20), leaving $96.80. Paid2Match "
 "keeps 5 percent of what is left ($4.84) and the person who did the work "
@@ -2416,7 +2424,7 @@ msgstr ""
 "Paid2Match se queda el 5 por ciento de lo que queda ($4.84) y la persona "
 "que hizo el trabajo se queda $91.96."
 
-#: templates/help.html:66
+#: templates/help.html:69
 msgid ""
 "A paid gig needs a price of at least $20. A paid referral deal needs at "
 "least $50. Free deals ($0) are always allowed."
@@ -2425,11 +2433,11 @@ msgstr ""
 "pagado debe costar al menos $50. Los tratos gratuitos ($0) siempre están "
 "permitidos."
 
-#: templates/help.html:67
+#: templates/help.html:70
 msgid "IF YOU RUN A GROUP"
 msgstr "SI DIRIGES UN GRUPO"
 
-#: templates/help.html:68
+#: templates/help.html:71
 msgid ""
 "Your group, your rules. You set how the money splits between the referrer"
 " and you — the usual split is 80% to the referrer and 15% to you, and "
@@ -2450,11 +2458,11 @@ msgstr ""
 "de Paid2Match además de su parte, así que Paid2Match no se queda con nada"
 " en esa contratación."
 
-#: templates/help.html:69
+#: templates/help.html:72
 msgid "WHAT YOU CANNOT POST"
 msgstr "LO QUE NO PUEDES PUBLICAR"
 
-#: templates/help.html:70
+#: templates/help.html:73
 msgid ""
 "Weapons, firearms, ammunition and explosives. Stolen goods and "
 "counterfeit goods. Illegal drugs and prescription drugs. Adult services, "
@@ -2467,7 +2475,7 @@ msgstr ""
 "falsos y lavado de dinero. Un trato que mencione cualquiera de estos se "
 "rechaza."
 
-#: templates/help.html:71
+#: templates/help.html:74
 msgid ""
 "Deals auto-release if nobody disputes them in time: 3 days for gigs and "
 "milestone steps, 48 hours for everything else."
@@ -2475,23 +2483,19 @@ msgstr ""
 "Los tratos se liberan automáticamente si nadie los disputa a tiempo: 3 "
 "días para trabajos y trabajos por hitos, 48 horas para todo lo demás."
 
-#: templates/help.html:77
+#: templates/help.html:80
 msgid "Contact support"
 msgstr "Contactar con soporte"
 
-#: templates/help.html:78
+#: templates/help.html:81
 msgid "We reply within a few business days."
 msgstr "Respondemos en unos pocos días laborables."
 
-#: templates/index.html:5
-msgid "Home"
-msgstr "Inicio"
-
-#: templates/index.html:15
+#: templates/index.html:5 templates/index.html:6 templates/index.html:18
 msgid "The safe checkout for social media."
 msgstr "El pago seguro para las redes sociales."
 
-#: templates/index.html:17
+#: templates/index.html:20
 msgid ""
 "Your money is held until both sides are happy. The person who connected "
 "you gets paid. Your group admin settles it if something goes wrong."
@@ -2500,19 +2504,19 @@ msgstr ""
 "que te puso en contacto cobra. El administrador de tu grupo lo resuelve "
 "si algo sale mal."
 
-#: templates/index.html:19 tests/test_phase2.py:165 tests/test_phase2.py:170
+#: templates/index.html:22 tests/test_phase2.py:165 tests/test_phase2.py:170
 msgid "Join the network"
 msgstr "Unirse a la red"
 
-#: templates/index.html:20
+#: templates/index.html:23
 msgid "Explore the Feed"
 msgstr "Explorar el feed"
 
-#: templates/index.html:34
+#: templates/index.html:37
 msgid "Pay safe for all of it"
 msgstr "Paga seguro por todo"
 
-#: templates/index.html:35
+#: templates/index.html:38
 msgid ""
 "One safe checkout for everything you find on social media — pick what you"
 " are looking for."
@@ -2520,7 +2524,7 @@ msgstr ""
 "Un solo pago seguro para todo lo que encuentres en las redes sociales — "
 "elige lo que buscas."
 
-#: templates/index.html:59
+#: templates/index.html:62
 msgid ""
 "We are a new way to socialize and pay or get paid. Payments are powered "
 "by Stripe Connect!"
@@ -2528,40 +2532,40 @@ msgstr ""
 "Somos una nueva forma de socializar y pagar o cobrar. ¡Los pagos "
 "funcionan con Stripe Connect!"
 
-#: templates/index.html:73 templates/partials/get_paid.html:15
+#: templates/index.html:76 templates/partials/get_paid.html:15
 #: templates/payments/payouts.html:34 templates/profile/view.html:164
 msgid "Set up payouts"
 msgstr "Configurar pagos"
 
-#: templates/index.html:90
+#: templates/index.html:93
 msgid "Paid out so far"
 msgstr "Pagado hasta ahora"
 
-#: templates/index.html:91
+#: templates/index.html:94
 msgid "Real money paid to real people for referrals."
 msgstr "Dinero real pagado a personas reales por sus recomendaciones."
 
-#: templates/index.html:98
+#: templates/index.html:101
 msgid "See the wins"
 msgstr "Ver los logros"
 
-#: templates/index.html:114
+#: templates/index.html:117
 msgid "Fresh from the network"
 msgstr "Lo más reciente de la red"
 
-#: templates/index.html:115 templates/social/saved.html:22
+#: templates/index.html:118 templates/social/saved.html:22
 msgid "Open the Feed"
 msgstr "Abrir el feed"
 
-#: templates/index.html:117
+#: templates/index.html:120
 msgid "What people are posting right now."
 msgstr "Lo que la gente está publicando ahora mismo."
 
-#: templates/index.html:130
+#: templates/index.html:133
 msgid "The network is just waking up"
 msgstr "La red apenas está despertando"
 
-#: templates/index.html:131
+#: templates/index.html:134
 msgid ""
 "No posts yet — be the first to say hello, share a win, or ask the network"
 " for help."
@@ -2569,36 +2573,36 @@ msgstr ""
 "Aún no hay publicaciones: sé el primero en saludar, compartir un logro o "
 "pedir ayuda a la red."
 
-#: templates/index.html:132
+#: templates/index.html:135
 msgid "Be the first to post"
 msgstr "Sé el primero en publicar"
 
-#: templates/index.html:144 templates/social/feed.html:176
+#: templates/index.html:147 templates/social/feed.html:176
 msgid "Top Helpers"
 msgstr "Mejores ayudantes"
 
-#: templates/index.html:145
+#: templates/index.html:148
 msgid "People who completed the most referrals — the heart of the network."
 msgstr "Las personas que completaron más recomendaciones: el corazón de la red."
 
-#: templates/index.html:154 templates/social/feed.html:24
-#: templates/social/feed.html:181 templates/social/people.html:49
+#: templates/index.html:157 templates/social/feed.html:24
+#: templates/social/feed.html:181 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "karma"
 msgstr "karma"
 
-#: templates/index.html:154 templates/profile/public.html:69
+#: templates/index.html:157 templates/profile/public.html:75
 #: templates/profile/view.html:79 templates/social/analytics.html:32
-#: templates/social/feed.html:24 templates/social/people.html:49
+#: templates/social/feed.html:24 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "Helped"
 msgstr "Ayudados"
 
-#: templates/index.html:170
+#: templates/index.html:173
 msgid "Referrals — our signature"
 msgstr "Las recomendaciones, nuestra firma"
 
-#: templates/index.html:171
+#: templates/index.html:174
 msgid ""
 "Know someone for the job? Get paid for the introduction. Open needs from "
 "the community — refer someone you know and earn the reward."
@@ -2607,28 +2611,28 @@ msgstr ""
 "Necesidades abiertas de la comunidad: recomienda a alguien que conoces y "
 "gana la recompensa."
 
-#: templates/bounties/board.html:32 templates/bounties/board.html:125
-#: templates/bounties/detail.html:30 templates/bounties/detail.html:34
-#: templates/bounties/detail.html:230
+#: templates/bounties/board.html:35 templates/bounties/board.html:128
+#: templates/bounties/detail.html:31 templates/bounties/detail.html:35
+#: templates/bounties/detail.html:231
 #: templates/bounties/recruitment_board.html:69
 #: templates/bounties/recruitment_board.html:79
 #: templates/bounties/services_board.html:69
-#: templates/bounties/services_board.html:79 templates/deals/board.html:68
-#: templates/deals/detail.html:17 templates/groups/space.html:33
-#: templates/index.html:181 templates/index.html:194
+#: templates/bounties/services_board.html:79 templates/deals/board.html:71
+#: templates/deals/detail.html:18 templates/groups/space.html:33
+#: templates/index.html:184 templates/index.html:197
 #: templates/social/_composer.html:77 templates/social/_post_card.html:103
 msgid "Free"
 msgstr "Gratis"
 
-#: templates/index.html:203
+#: templates/index.html:206
 msgid "View"
 msgstr "Ver"
 
-#: templates/index.html:210
+#: templates/index.html:213
 msgid "View All"
 msgstr "Ver todas"
 
-#: templates/index.html:212
+#: templates/index.html:215
 msgid ""
 "Every employer on our register pledges human-reviewed hiring — no AI "
 "screening, a human response within 5 business days."
@@ -2637,7 +2641,7 @@ msgstr ""
 "revisada por humanos: sin selección por IA, respuesta humana en 5 días "
 "laborables."
 
-#: templates/index.html:212 templates/social/feed.html:190
+#: templates/index.html:215 templates/social/feed.html:190
 msgid "See who pledged"
 msgstr "Ver quiénes se comprometieron"
 
@@ -2707,7 +2711,7 @@ msgid "Top pages"
 msgstr "Páginas principales"
 
 #: templates/admin/dashboard.html:107 templates/social/feed.html:136
-#: templates/social/saved.html:33 templates/social/space_detail.html:85
+#: templates/social/saved.html:33 templates/social/space_detail.html:88
 msgid "Page"
 msgstr "Página"
 
@@ -2884,74 +2888,85 @@ msgstr ""
 msgid "Back to Profile"
 msgstr "Volver al perfil"
 
-#: templates/bounties/board.html:11
+#: templates/bounties/board.html:5
+msgid ""
+"Browse open referral needs on Paid2Match — refer someone you know for a "
+"hire, a gig or a service, and get paid when it happens. Rewards are held "
+"by Stripe until both sides are happy."
+msgstr ""
+"Explora las necesidades de recomendación abiertas en Paid2Match: "
+"recomienda a alguien que conoces para un trabajo, un encargo o un "
+"servicio, y cobra cuando se concrete. Stripe retiene las recompensas "
+"hasta que ambas partes estén contentas."
+
+#: templates/bounties/board.html:14
 msgid "Find Your Next Opportunity"
 msgstr "Encuentra tu próxima oportunidad"
 
-#: templates/bounties/board.html:14
+#: templates/bounties/board.html:17
 msgid "Post a need"
 msgstr "Publicar una necesidad"
 
-#: templates/bounties/board.html:22
+#: templates/bounties/board.html:25
 msgid "Filter opportunities"
 msgstr "Filtrar oportunidades"
 
-#: templates/bounties/board.html:29
+#: templates/bounties/board.html:32
 #: templates/bounties/recruitment_board.html:31
 #: templates/bounties/services_board.html:31 templates/social/feed.html:80
 #: templates/social/notifications.html:24
 msgid "All"
 msgstr "Todo"
 
-#: templates/bounties/board.html:38
+#: templates/bounties/board.html:41
 msgid "Search opportunities…"
 msgstr "Buscar oportunidades…"
 
-#: templates/bounties/board.html:38
+#: templates/bounties/board.html:41
 msgid "Search opportunities"
 msgstr "Buscar oportunidades"
 
-#: templates/bounties/board.html:48
+#: templates/bounties/board.html:51
 msgid "Showing needs from one poster."
 msgstr "Mostrando las necesidades de un solo autor."
 
-#: templates/bounties/board.html:48
+#: templates/bounties/board.html:51
 msgid "Show all"
 msgstr "Mostrar todo"
 
-#: templates/bounties/board.html:52
+#: templates/bounties/board.html:55
 msgid "More filters"
 msgstr "Más filtros"
 
-#: templates/bounties/board.html:62 templates/deals/board.html:28
+#: templates/bounties/board.html:65 templates/deals/board.html:31
 msgid "All categories"
 msgstr "Todas las categorías"
 
-#: templates/bounties/board.html:74
+#: templates/bounties/board.html:77
 #: templates/bounties/recruitment_board.html:26
 msgid "e.g. Python"
 msgstr "p. ej. Python"
 
-#: templates/bounties/board.html:81
+#: templates/bounties/board.html:84
 #: templates/bounties/recruitment_board.html:42
 #: templates/bounties/services_board.html:42
 msgid "Min Reward"
 msgstr "Recompensa mín."
 
-#: templates/bounties/board.html:85
+#: templates/bounties/board.html:88
 #: templates/bounties/recruitment_board.html:46
 #: templates/bounties/services_board.html:46
 msgid "Max Reward"
 msgstr "Recompensa máx."
 
-#: templates/bounties/board.html:89
+#: templates/bounties/board.html:92
 #: templates/bounties/recruitment_board.html:50
-#: templates/bounties/services_board.html:50 templates/deals/board.html:49
+#: templates/bounties/services_board.html:50 templates/deals/board.html:52
 msgid "Filter"
 msgstr "Filtrar"
 
-#: templates/bounties/board.html:112 templates/bounties/detail.html:214
-#: templates/profile/public.html:32 templates/profile/public.html:146
+#: templates/bounties/board.html:115 templates/bounties/detail.html:215
+#: templates/profile/public.html:38 templates/profile/public.html:152
 #: templates/profile/view.html:27 templates/social/_post_card.html:110
 msgid ""
 "Pledged human-reviewed hiring — no AI screening, human response within 5 "
@@ -2960,49 +2975,49 @@ msgstr ""
 "Comprometido con la contratación revisada por humanos: sin selección por "
 "IA, respuesta humana en 5 días laborables"
 
-#: templates/bounties/board.html:112 templates/bounties/detail.html:214
-#: templates/profile/public.html:32 templates/profile/public.html:146
+#: templates/bounties/board.html:115 templates/bounties/detail.html:215
+#: templates/profile/public.html:38 templates/profile/public.html:152
 #: templates/profile/view.html:27 templates/social/_post_card.html:110
-#: templates/social/pledges.html:28
+#: templates/social/pledges.html:31
 msgid "Pledged"
 msgstr "Comprometido"
 
-#: templates/bounties/board.html:115 templates/bounties/detail.html:34
-#: templates/bounties/detail.html:249
+#: templates/bounties/board.html:118 templates/bounties/detail.html:35
+#: templates/bounties/detail.html:250
 msgid "Secured"
 msgstr "Asegurado"
 
-#: templates/bounties/board.html:117
+#: templates/bounties/board.html:120
 msgid "Not Secured"
 msgstr "No asegurado"
 
-#: templates/bounties/board.html:137
+#: templates/bounties/board.html:140
 #: templates/bounties/recruitment_board.html:88
 #: templates/bounties/services_board.html:88
 msgid "View Details"
 msgstr "Ver detalles"
 
-#: templates/bounties/board.html:149
+#: templates/bounties/board.html:152
 #: templates/bounties/recruitment_board.html:99
 #: templates/bounties/services_board.html:99 templates/social/feed.html:134
 #: templates/social/notifications.html:68 templates/social/saved.html:31
-#: templates/social/space_detail.html:83
+#: templates/social/space_detail.html:86
 msgid "Previous"
 msgstr "Anterior"
 
-#: templates/bounties/board.html:157
+#: templates/bounties/board.html:160
 #: templates/bounties/recruitment_board.html:107
 #: templates/bounties/services_board.html:107 templates/social/feed.html:138
 #: templates/social/notifications.html:72 templates/social/saved.html:35
-#: templates/social/space_detail.html:87
+#: templates/social/space_detail.html:90
 msgid "Next"
 msgstr "Siguiente"
 
-#: templates/bounties/board.html:165
+#: templates/bounties/board.html:168
 msgid "No referral needs found"
 msgstr "No se encontraron necesidades de recomendación"
 
-#: templates/bounties/board.html:166
+#: templates/bounties/board.html:169
 msgid "Try adjusting your filters or check back later."
 msgstr "Prueba a ajustar los filtros o vuelve más tarde."
 
@@ -3083,7 +3098,7 @@ msgstr "Tarifa de Stripe (%(pct)s %% + %(fixed)s)"
 msgid "Total Refund"
 msgstr "Reembolso total"
 
-#: templates/bounties/close.html:74 templates/bounties/detail.html:246
+#: templates/bounties/close.html:74 templates/bounties/detail.html:247
 #: templates/bounties/secure_third_party.html:44
 msgid "Payments are processed in Canadian dollars (CAD) at the amount shown."
 msgstr ""
@@ -3115,7 +3130,7 @@ msgstr ""
 msgid "Close This Need"
 msgstr "Cerrar esta necesidad"
 
-#: templates/bounties/confirmed_match.html:3 templates/bounties/detail.html:320
+#: templates/bounties/confirmed_match.html:3 templates/bounties/detail.html:321
 msgid "Match Confirmed"
 msgstr "Coincidencia confirmada"
 
@@ -3132,7 +3147,7 @@ msgstr "¡Ambas partes han confirmado! El pago se está procesando."
 msgid "Reward:"
 msgstr "Recompensa:"
 
-#: templates/bounties/confirmed_match.html:29 templates/bounties/detail.html:49
+#: templates/bounties/confirmed_match.html:29 templates/bounties/detail.html:50
 #: templates/bounties/pending_match.html:42
 msgid "Free Need"
 msgstr "Necesidad gratuita"
@@ -3186,7 +3201,7 @@ msgid "Dispute open — under admin review"
 msgstr "Disputa abierta: en revisión por un administrador"
 
 #: templates/bounties/confirmed_match.html:100
-#: templates/profile/public.html:222
+#: templates/profile/public.html:228
 msgid "Reviews"
 msgstr "Reseñas"
 
@@ -3208,66 +3223,66 @@ msgstr "Enviar mensaje a la otra parte"
 msgid "Browse More Needs"
 msgstr "Explorar más necesidades"
 
-#: templates/bounties/detail.html:53
+#: templates/bounties/detail.html:54
 msgid "Reward secured by Stripe"
 msgstr "Recompensa protegida por Stripe"
 
-#: templates/bounties/detail.html:59
+#: templates/bounties/detail.html:60
 msgid "Due:"
 msgstr "Vence:"
 
-#: templates/bounties/detail.html:72 templates/profile/public.html:357
+#: templates/bounties/detail.html:73 templates/profile/public.html:363
 #: templates/profile/view.html:394
 msgid "Skills"
 msgstr "Habilidades"
 
-#: templates/bounties/detail.html:91
+#: templates/bounties/detail.html:92
 msgid "See the Money Trail"
 msgstr "Ver el rastro del dinero"
 
-#: templates/bounties/detail.html:93
+#: templates/bounties/detail.html:94
 msgid "Who posted, shared, referred — and what each person earned."
 msgstr "Quién publicó, compartió y recomendó, y cuánto ganó cada persona."
 
-#: templates/bounties/detail.html:101
+#: templates/bounties/detail.html:102
 msgid "This bounty is"
 msgstr "Esta recompensa es"
 
-#: templates/bounties/detail.html:101
+#: templates/bounties/detail.html:102
 msgid "Payment is required to publish it."
 msgstr "Se requiere el pago para publicarlo."
 
-#: templates/bounties/detail.html:108 templates/bounties/detail.html:238
+#: templates/bounties/detail.html:109 templates/bounties/detail.html:239
 msgid "Refer yourself"
 msgstr "Recomendarme"
 
-#: templates/bounties/detail.html:116
+#: templates/bounties/detail.html:117
 msgid "Explain why you are the right person for this need..."
 msgstr "Explica por qué eres la persona adecuada para esta necesidad…"
 
-#: templates/bounties/detail.html:122
+#: templates/bounties/detail.html:123
 msgid "Your referral stays anonymous until the poster shows interest."
 msgstr ""
 "Tu recomendación se mantiene anónima hasta que quien publicó muestre "
 "interés."
 
-#: templates/bounties/detail.html:134
+#: templates/bounties/detail.html:135
 msgid "Your video pitch"
 msgstr "Tu presentación en vídeo"
 
-#: templates/bounties/detail.html:140
+#: templates/bounties/detail.html:141
 msgid "Pitch by video"
 msgstr "Preséntate en vídeo"
 
-#: templates/bounties/detail.html:141
+#: templates/bounties/detail.html:142
 msgid "Skip the text — pitch in 30 seconds on camera."
 msgstr "Olvídate del texto: preséntate en 30 segundos ante la cámara."
 
-#: templates/bounties/detail.html:155
+#: templates/bounties/detail.html:156
 msgid "Know someone better?"
 msgstr "¿Conoces a alguien mejor?"
 
-#: templates/bounties/detail.html:156
+#: templates/bounties/detail.html:157
 msgid ""
 "Refer a person you know — they confirm before the poster sees anything, "
 "and you earn the bounty or karma if they're the one who gets hired."
@@ -3276,12 +3291,12 @@ msgstr ""
 "publicó vea nada, y ganas la recompensa o karma si es la persona "
 "contratada."
 
-#: templates/bounties/detail.html:164 templates/bounties/post.html:312
+#: templates/bounties/detail.html:165 templates/bounties/post.html:312
 #: templates/referrals/refer_form.html:26
 msgid "In this group, the referrer keeps"
 msgstr "En este grupo, el recomendador se queda con"
 
-#: templates/bounties/detail.html:164 templates/bounties/post.html:312
+#: templates/bounties/detail.html:165 templates/bounties/post.html:312
 #: templates/referrals/refer_form.html:26
 msgid ""
 "of what's left after payment fees. The group admin sets this rate; "
@@ -3290,121 +3305,121 @@ msgstr ""
 "de lo que queda después de las comisiones de pago. El administrador del "
 "grupo fija esta tasa; Paid2Match se queda con"
 
-#: templates/bounties/detail.html:167 templates/bounties/detail.html:239
-#: templates/bounties/detail.html:494 templates/referrals/refer_form.html:3
+#: templates/bounties/detail.html:168 templates/bounties/detail.html:240
+#: templates/bounties/detail.html:495 templates/referrals/refer_form.html:3
 #: templates/social/_post_card.html:118
 msgid "Refer someone"
 msgstr "Recomendar a alguien"
 
-#: templates/bounties/detail.html:179
+#: templates/bounties/detail.html:180
 msgid "People in your network who could help"
 msgstr "Personas de tu red que pueden ayudar"
 
-#: templates/bounties/detail.html:180
+#: templates/bounties/detail.html:181
 msgid "Your connections closest to the right person for this need."
 msgstr "Tus contactos más cercanos a la persona adecuada para esta necesidad."
 
-#: templates/bounties/detail.html:192
+#: templates/bounties/detail.html:193
 msgid "View profile"
 msgstr "Ver perfil"
 
-#: templates/bounties/detail.html:201
+#: templates/bounties/detail.html:202
 msgid "You have already referred someone for this need."
 msgstr "Ya recomendaste a alguien para esta necesidad."
 
-#: templates/bounties/detail.html:210 templates/intro_bounties/detail.html:22
-#: templates/intro_bounties/list.html:18
+#: templates/bounties/detail.html:211 templates/intro_bounties/detail.html:22
+#: templates/intro_bounties/list.html:21
 msgid "Posted by"
 msgstr "Publicado por"
 
-#: templates/bounties/detail.html:217 templates/pledge/register.html:21
-#: templates/profile/public.html:33 templates/profile/public.html:147
+#: templates/bounties/detail.html:218 templates/pledge/register.html:21
+#: templates/profile/public.html:39 templates/profile/public.html:153
 #: templates/profile/view.html:28
 msgid "Human-Reviewed"
 msgstr "Revisado por una persona"
 
-#: templates/bounties/detail.html:225 templates/payments/payouts.html:104
+#: templates/bounties/detail.html:226 templates/payments/payouts.html:104
 #: templates/payments/payouts.html:173
 msgid "Reward"
 msgstr "Recompensa"
 
-#: templates/bounties/detail.html:234
+#: templates/bounties/detail.html:235
 msgid "Payment Secured"
 msgstr "Pago asegurado"
 
-#: templates/bounties/detail.html:244
+#: templates/bounties/detail.html:245
 #, python-format
 msgid "Secure This Bounty (%(amount)s)"
 msgstr "Asegurar esta necesidad (%(amount)s)"
 
-#: templates/bounties/detail.html:253
+#: templates/bounties/detail.html:254
 msgid "Boost Visibility"
 msgstr "Aumentar la visibilidad"
 
-#: templates/bounties/detail.html:257 templates/social/_post_card.html:54
-#: templates/social/post_detail.html:14
+#: templates/bounties/detail.html:258 templates/social/_post_card.html:54
+#: templates/social/post_detail.html:17
 msgid "Edit"
 msgstr "Editar"
 
-#: templates/bounties/detail.html:261 templates/partials/tip_button.html:20
+#: templates/bounties/detail.html:262 templates/partials/tip_button.html:20
 msgid "Close"
 msgstr "Cerrar"
 
-#: templates/bounties/detail.html:277
+#: templates/bounties/detail.html:278
 #, python-format
 msgid "Referrals (%(count)s)"
 msgstr "Recomendaciones (%(count)s)"
 
-#: templates/bounties/detail.html:287
+#: templates/bounties/detail.html:288
 msgid "Candidate revealed"
 msgstr "Candidato revelado"
 
-#: templates/bounties/detail.html:294 templates/bounties/detail.html:366
+#: templates/bounties/detail.html:295 templates/bounties/detail.html:367
 #, python-format
 msgid "Rep: %(score)s pts"
 msgstr "Rep.: %(score)s pts"
 
-#: templates/bounties/detail.html:299 templates/bounties/detail.html:354
+#: templates/bounties/detail.html:300 templates/bounties/detail.html:355
 #, python-format
 msgid "Referred %(date)s"
 msgstr "Recomendado el %(date)s"
 
-#: templates/bounties/detail.html:322 templates/bounties/detail.html:328
+#: templates/bounties/detail.html:323 templates/bounties/detail.html:329
 msgid "Awaiting Your Confirm"
 msgstr "Esperando tu confirmación"
 
-#: templates/bounties/detail.html:325 templates/bounties/detail.html:331
-#: templates/bounties/detail.html:336
+#: templates/bounties/detail.html:326 templates/bounties/detail.html:332
+#: templates/bounties/detail.html:337
 msgid "Confirm Match"
 msgstr "Confirmar la coincidencia"
 
-#: templates/bounties/detail.html:339 templates/intro_bounties/detail.html:39
+#: templates/bounties/detail.html:340 templates/intro_bounties/detail.html:39
 #: templates/intro_bounties/detail.html:82 templates/referrals/detail.html:14
 #: templates/social/analytics.html:221
 msgid "Confirmed"
 msgstr "Confirmados"
 
-#: templates/bounties/detail.html:350 templates/bounties/detail.html:363
+#: templates/bounties/detail.html:351 templates/bounties/detail.html:364
 msgid "Anonymous referrer"
 msgstr "Recomendador anónimo"
 
-#: templates/bounties/detail.html:351 templates/bounties/detail.html:368
+#: templates/bounties/detail.html:352 templates/bounties/detail.html:369
 msgid "Rep: ???"
 msgstr "Rep.: ???"
 
-#: templates/bounties/detail.html:377
+#: templates/bounties/detail.html:378
 msgid "Interested"
 msgstr "Interesado"
 
-#: templates/bounties/detail.html:382
+#: templates/bounties/detail.html:383
 msgid "Pass"
 msgstr "Pasar"
 
-#: templates/bounties/detail.html:404 templates/profile/public.html:294
+#: templates/bounties/detail.html:405 templates/profile/public.html:300
 msgid "Staked vouches"
 msgstr "Avales apostados"
 
-#: templates/bounties/detail.html:407
+#: templates/bounties/detail.html:408
 msgid ""
 "Recorded commitments behind the people on this need — no money moved. "
 "Resolve each stake once the outcome is known."
@@ -3412,11 +3427,11 @@ msgstr ""
 "Compromisos registrados detrás de las personas en esta necesidad — no se "
 "movió dinero. Resuelve cada apuesta una vez que se conozca el resultado."
 
-#: templates/bounties/detail.html:426 templates/profile/public.html:255
+#: templates/bounties/detail.html:427 templates/profile/public.html:261
 msgid "Video pitches"
 msgstr "Presentaciones en vídeo"
 
-#: templates/bounties/detail.html:491 templates/partials/hiring_strip.html:16
+#: templates/bounties/detail.html:492 templates/partials/hiring_strip.html:16
 #: templates/social/search.html:91
 msgid "Free need"
 msgstr "Necesidad gratuita"
@@ -3776,7 +3791,7 @@ msgstr "Detalles específicos"
 msgid "Recruitment-Specific Fields"
 msgstr "Campos específicos de reclutamiento"
 
-#: templates/bounties/post.html:91 templates/social/pledges.html:28
+#: templates/bounties/post.html:91 templates/social/pledges.html:31
 msgid "Company"
 msgstr "Empresa"
 
@@ -4259,11 +4274,22 @@ msgstr ""
 "Puedes mejorar en cualquier momento desde la página de detalles de la "
 "necesidad."
 
-#: templates/deals/board.html:3 templates/deals/board.html:9
+#: templates/deals/board.html:3 templates/deals/board.html:12
 msgid "Protected Deals"
 msgstr "Tratos protegidos"
 
-#: templates/deals/board.html:10
+#: templates/deals/board.html:4
+msgid ""
+"Browse protected deals on Paid2Match — referrals, gigs, sales, deposits, "
+"group buys, milestone jobs, events and collections. Pay safe: money is "
+"held by Stripe until both sides are happy."
+msgstr ""
+"Explora los tratos protegidos en Paid2Match: recomendaciones, encargos, "
+"ventas, depósitos, compras grupales, trabajos por hitos, eventos y "
+"colectas. Paga seguro: Stripe retiene el dinero hasta que ambas partes "
+"estén contentas."
+
+#: templates/deals/board.html:13
 msgid ""
 "Gigs, milestone jobs, sales, deposits, group buys, events, collections "
 "and referrals with the money held by Stripe until both sides confirm."
@@ -4272,85 +4298,85 @@ msgstr ""
 "eventos, colectas y referencias, con el dinero retenido por Stripe hasta "
 "que ambas partes confirmen."
 
-#: templates/deals/board.html:13
+#: templates/deals/board.html:16
 msgid "Post a deal"
 msgstr "Publicar un trato"
 
-#: templates/deals/board.html:20
+#: templates/deals/board.html:23
 msgid "All kinds"
 msgstr "Todos los tipos"
 
-#: templates/deals/board.html:37 templates/deals/detail.html:28
-#: templates/deals/detail.html:37 templates/deals/detail.html:46
-#: templates/deals/detail.html:52 templates/deals/detail.html:72
-#: templates/deals/detail.html:81
+#: templates/deals/board.html:40 templates/deals/detail.html:29
+#: templates/deals/detail.html:38 templates/deals/detail.html:47
+#: templates/deals/detail.html:53 templates/deals/detail.html:73
+#: templates/deals/detail.html:82
 msgid "Place"
 msgstr "Lugar"
 
-#: templates/deals/board.html:40
+#: templates/deals/board.html:43
 msgid "Min price"
 msgstr "Precio mín."
 
-#: templates/deals/board.html:43
+#: templates/deals/board.html:46
 msgid "Max price"
 msgstr "Precio máx."
 
-#: templates/deals/board.html:68 templates/deals/detail.html:17
+#: templates/deals/board.html:71 templates/deals/detail.html:18
 msgid "per person"
 msgstr "por persona"
 
-#: templates/deals/board.html:68 templates/deals/detail.html:17
+#: templates/deals/board.html:71 templates/deals/detail.html:18
 msgid "per ticket"
 msgstr "por entrada"
 
-#: templates/deals/board.html:68 templates/deals/detail.html:17
+#: templates/deals/board.html:71 templates/deals/detail.html:18
 msgid "target"
 msgstr "meta"
 
-#: templates/deals/board.html:69 templates/deals/detail.html:150
+#: templates/deals/board.html:72 templates/deals/detail.html:151
 msgid "Participants"
 msgstr "Participantes"
 
-#: templates/deals/board.html:70 templates/deals/detail.html:150
+#: templates/deals/board.html:73 templates/deals/detail.html:151
 msgid "Attendees"
 msgstr "Asistentes"
 
-#: templates/deals/board.html:73 templates/deals/detail.html:152
+#: templates/deals/board.html:76 templates/deals/detail.html:153
 msgid "Raised"
 msgstr "Recaudado"
 
-#: templates/deals/board.html:78 templates/deals/detail.html:27
-#: templates/deals/detail.html:36
+#: templates/deals/board.html:81 templates/deals/detail.html:28
+#: templates/deals/detail.html:37
 msgid "Pickup"
 msgstr "Recogida"
 
-#: templates/deals/board.html:86
+#: templates/deals/board.html:89
 msgid "No deals yet — be the first to post one."
 msgstr "Aún no hay tratos: sé el primero en publicar uno."
 
-#: templates/deals/detail.html:5
+#: templates/deals/detail.html:6
 msgid "Free deal"
 msgstr "Trato gratuito"
 
-#: templates/deals/detail.html:6
+#: templates/deals/detail.html:7
 msgid "Payment held by Stripe"
 msgstr "Pago retenido por Stripe"
 
-#: templates/deals/detail.html:6
+#: templates/deals/detail.html:7
 msgid "Protected deal on Paid2Match."
 msgstr "Trato protegido en Paid2Match."
 
-#: templates/deals/detail.html:15
+#: templates/deals/detail.html:16
 msgid "Payment secured"
 msgstr "Pago asegurado"
 
-#: templates/deals/detail.html:32
+#: templates/deals/detail.html:33
 msgid "Meet in person, inspect the item, confirm only if it matches the listing."
 msgstr ""
 "Queden en persona, inspeccionen el artículo y confirmen solo si coincide "
 "con el anuncio."
 
-#: templates/deals/detail.html:41
+#: templates/deals/detail.html:42
 msgid ""
 "Each participant pays their share + 3% — Stripe holds it until the "
 "organizer marks the buy delivered and 48 hours pass with no dispute. If "
@@ -4360,11 +4386,11 @@ msgstr ""
 "organizador marque la compra como entregada y pasen 48 horas sin disputa."
 " Si la compra se cancela, cada parte retenida se reembolsa."
 
-#: templates/deals/detail.html:56 templates/deals/post.html:41
+#: templates/deals/detail.html:57 templates/deals/post.html:41
 msgid "Booking deposits: no-show rules"
 msgstr "Depósitos de reserva: reglas en caso de ausencia"
 
-#: templates/deals/detail.html:56 templates/deals/post.html:38
+#: templates/deals/detail.html:57 templates/deals/post.html:38
 #: templates/deals/post.html:41
 msgid ""
 "If the provider doesn't show up, you get your deposit back (open a "
@@ -4375,14 +4401,14 @@ msgstr ""
 " el administrador te lo reembolsa). Si eres tú quien no se presenta, el "
 "proveedor se queda con el depósito: había reservado ese horario para ti."
 
-#: templates/deals/detail.html:56 templates/deals/post.html:38
+#: templates/deals/detail.html:57 templates/deals/post.html:38
 #: templates/deals/post.html:41
 msgid "The deposit is held by Stripe until both sides confirm or 48 hours pass."
 msgstr ""
 "El depósito queda retenido por Stripe hasta que ambas partes confirmen o "
 "pasen 48 horas."
 
-#: templates/deals/detail.html:61
+#: templates/deals/detail.html:62
 msgid ""
 "The provider says the buyer didn't show up. The deposit releases to the "
 "provider in 48 hours unless the buyer disputes it — use the deal thread "
@@ -4392,7 +4418,7 @@ msgstr ""
 " al proveedor en 48 horas, a menos que el comprador abra una disputa; usa"
 " el hilo del trato para mostrar lo que pasó."
 
-#: templates/deals/detail.html:67
+#: templates/deals/detail.html:68
 msgid ""
 "Each step gets its own hold: when a step starts, the poster funds just "
 "that step (step amount + 3%) — Stripe holds it until the poster confirms "
@@ -4407,7 +4433,7 @@ msgstr ""
 "nunca se inician nunca se cobran. Si algo sale mal, una disputa congela "
 "el dinero y un administrador decide."
 
-#: templates/deals/detail.html:76
+#: templates/deals/detail.html:77
 msgid ""
 "Each attendee pays the ticket price + 3% — Stripe holds it until the "
 "organizer marks the event as happened and 48 hours pass with no dispute. "
@@ -4418,7 +4444,7 @@ msgstr ""
 " sin disputa. Si el evento se cancela, cada entrada retenida se "
 "reembolsa."
 
-#: templates/deals/detail.html:85
+#: templates/deals/detail.html:86
 msgid ""
 "Each contributor pays their chosen amount + 3% — Stripe holds it until "
 "the collection closes (or its deadline passes) and 48 hours pass with no "
@@ -4430,7 +4456,7 @@ msgstr ""
 "disputa. No es necesario alcanzar la meta — la colecta se paga "
 "igualmente. Si se cancela, cada contribución retenida se reembolsa."
 
-#: templates/deals/detail.html:93 templates/deals/post.html:12
+#: templates/deals/detail.html:94 templates/deals/post.html:12
 msgid ""
 "Stripe holds the money — it is not charged yet. Both sides confirm, then "
 "Stripe releases it. If anything goes wrong, a dispute freezes the money "
@@ -4440,134 +4466,134 @@ msgstr ""
 " Stripe lo libera. Si algo sale mal, una disputa congela el dinero y un "
 "administrador arbitra."
 
-#: templates/deals/detail.html:99 templates/deals/detail.html:106
+#: templates/deals/detail.html:100 templates/deals/detail.html:107
 msgid "How the money splits"
 msgstr "Cómo se reparte el dinero"
 
-#: templates/deals/detail.html:100
+#: templates/deals/detail.html:101
 msgid "Per-person share"
 msgstr "Parte por persona"
 
-#: templates/deals/detail.html:100
+#: templates/deals/detail.html:101
 msgid "Ticket price"
 msgstr "Precio de la entrada"
 
-#: templates/deals/detail.html:100 templates/deals/detail.html:107
+#: templates/deals/detail.html:101 templates/deals/detail.html:108
 msgid "Price"
 msgstr "Precio"
 
-#: templates/deals/detail.html:100
+#: templates/deals/detail.html:101
 msgid "Platform fee (5% after Stripe)"
 msgstr "Comisión de la plataforma (5 % después de Stripe)"
 
-#: templates/deals/detail.html:100
+#: templates/deals/detail.html:101
 msgid "Organizer keeps"
 msgstr "El organizador se queda"
 
-#: templates/deals/detail.html:100
+#: templates/deals/detail.html:101
 msgid "Payee keeps"
 msgstr "El beneficiario se queda con"
 
-#: templates/deals/detail.html:107
+#: templates/deals/detail.html:108
 msgid "Referrer keeps"
 msgstr "El recomendador se queda con"
 
-#: templates/deals/detail.html:107
+#: templates/deals/detail.html:108
 msgid "Group admin keeps"
 msgstr "El administrador del grupo se queda con"
 
-#: templates/deals/detail.html:107
+#: templates/deals/detail.html:108
 msgid "Platform keeps"
 msgstr "La plataforma se queda con"
 
-#: templates/deals/detail.html:118 templates/deals/post.html:169
+#: templates/deals/detail.html:119 templates/deals/post.html:169
 msgid "Milestone steps"
 msgstr "Pasos del trabajo"
 
-#: templates/deals/detail.html:119
+#: templates/deals/detail.html:120
 #, python-format
 msgid "Step %(current)s of %(total)s — %(released)s of %(price)s released"
 msgstr "Paso %(current)s de %(total)s — %(released)s de %(price)s liberados"
 
-#: templates/deals/detail.html:126
+#: templates/deals/detail.html:127
 msgid "Waiting for confirmation"
 msgstr "En espera de confirmación"
 
-#: templates/deals/detail.html:127
+#: templates/deals/detail.html:128
 msgid "Awaiting funding"
 msgstr "Esperando financiación"
 
-#: templates/deals/detail.html:128 templates/deals/detail.html:225
+#: templates/deals/detail.html:129 templates/deals/detail.html:226
 #: templates/intro_bounties/detail.html:18
 msgid "Cancelled"
 msgstr "Cancelada"
 
-#: templates/deals/detail.html:129 templates/deals/detail.html:169
-#: templates/deals/detail.html:224
+#: templates/deals/detail.html:130 templates/deals/detail.html:170
+#: templates/deals/detail.html:225
 msgid "Refunded"
 msgstr "Reembolsado"
 
-#: templates/deals/detail.html:130
+#: templates/deals/detail.html:131
 msgid "Funded"
 msgstr "Financiado"
 
-#: templates/deals/detail.html:131 templates/intro_bounties/detail.html:37
+#: templates/deals/detail.html:132 templates/intro_bounties/detail.html:37
 #: templates/intro_bounties/detail.html:80
 msgid "Pending"
 msgstr "Pendiente"
 
-#: templates/deals/detail.html:132
+#: templates/deals/detail.html:133
 msgid "Current step"
 msgstr "Paso actual"
 
-#: templates/deals/detail.html:137
+#: templates/deals/detail.html:138
 msgid "No steps yet."
 msgstr "Aún no hay pasos."
 
-#: templates/deals/detail.html:150
+#: templates/deals/detail.html:151
 msgid "Contributors"
 msgstr "Contribuidores"
 
-#: templates/deals/detail.html:152
+#: templates/deals/detail.html:153
 msgid "Target"
 msgstr "Meta"
 
-#: templates/deals/detail.html:156
+#: templates/deals/detail.html:157
 msgid "Total collected"
 msgstr "Total recaudado"
 
-#: templates/deals/detail.html:158 templates/deals/detail.html:165
+#: templates/deals/detail.html:159 templates/deals/detail.html:166
 msgid "Joined — payment pending"
 msgstr "Unido — pago pendiente"
 
-#: templates/deals/detail.html:163 templates/social/analytics.html:221
-#: templates/social/spaces.html:24
+#: templates/deals/detail.html:164 templates/social/analytics.html:221
+#: templates/social/spaces.html:27
 msgid "Paid"
 msgstr "Pagados"
 
-#: templates/deals/detail.html:167
+#: templates/deals/detail.html:168
 msgid "Released to the organizer"
 msgstr "Liberada al organizador"
 
-#: templates/deals/detail.html:174
+#: templates/deals/detail.html:175
 msgid "No participants yet — be the first to join."
 msgstr "Aún no hay participantes — sé el primero en unirte."
 
-#: templates/deals/detail.html:185
+#: templates/deals/detail.html:186
 msgid "Referral reward"
 msgstr "Recompensa por referido"
 
-#: templates/deals/detail.html:187
+#: templates/deals/detail.html:188
 #, python-format
 msgid "Referred by %(name)s"
 msgstr "Referido por %(name)s"
 
-#: templates/deals/detail.html:187
+#: templates/deals/detail.html:188
 #, python-format
 msgid "they earn %(amount)s when this gig is done."
 msgstr "ganan %(amount)s cuando este gig esté terminado."
 
-#: templates/deals/detail.html:189
+#: templates/deals/detail.html:190
 #, python-format
 msgid ""
 "Referral reward %(amount)s — paid to %(name)s if you take this gig "
@@ -4576,18 +4602,18 @@ msgstr ""
 "Recompensa por referido de %(amount)s — pagada a %(name)s si aceptas este"
 " gig a través de su enlace."
 
-#: templates/deals/detail.html:191
+#: templates/deals/detail.html:192
 #, python-format
 msgid "Referral reward %(amount)s — paid to whoever refers the seller."
 msgstr ""
 "Recompensa por referido de %(amount)s — pagada a quien refiera al "
 "prestador."
 
-#: templates/deals/detail.html:203
+#: templates/deals/detail.html:204
 msgid "Share & earn"
 msgstr "Compartir y ganar"
 
-#: templates/deals/detail.html:204
+#: templates/deals/detail.html:205
 msgid ""
 "Share this gig — if someone takes it through your link, you earn the "
 "referral reward."
@@ -4595,48 +4621,48 @@ msgstr ""
 "Comparte este gig — si alguien lo acepta a través de tu enlace, ganas la "
 "recompensa por referido."
 
-#: templates/deals/detail.html:206
+#: templates/deals/detail.html:207
 msgid "Share link"
 msgstr "Enlace para compartir"
 
-#: templates/deals/detail.html:207 templates/social/_post_card.html:52
+#: templates/deals/detail.html:208 templates/social/_post_card.html:52
 msgid "Copy link"
 msgstr "Copiar enlace"
 
-#: templates/deals/detail.html:216 templates/payments/payouts.html:108
-#: templates/payments/payouts.html:177 templates/social/pledges.html:28
+#: templates/deals/detail.html:217 templates/payments/payouts.html:108
+#: templates/payments/payouts.html:177 templates/social/pledges.html:31
 msgid "Status"
 msgstr "Estado"
 
-#: templates/deals/detail.html:218
+#: templates/deals/detail.html:219
 msgid "Posted"
 msgstr "Publicado"
 
-#: templates/deals/detail.html:219
+#: templates/deals/detail.html:220
 msgid "Payment secured (held by Stripe)"
 msgstr "Pago asegurado (retenido por Stripe)"
 
-#: templates/deals/detail.html:220
+#: templates/deals/detail.html:221
 msgid "Bought — payment held"
 msgstr "Comprado: pago retenido"
 
-#: templates/deals/detail.html:220
+#: templates/deals/detail.html:221
 msgid "Taken"
 msgstr "Tomado"
 
-#: templates/deals/detail.html:221
+#: templates/deals/detail.html:222
 msgid "Marked delivered — shares release in 48 hours unless someone disputes"
 msgstr ""
 "Marcada como entregada — las partes se liberarán en 48 horas salvo que "
 "alguien reclame"
 
-#: templates/deals/detail.html:221
+#: templates/deals/detail.html:222
 msgid "Event happened — tickets release in 48 hours unless someone disputes"
 msgstr ""
 "Evento realizado — las entradas se liberan en 48 horas salvo que alguien "
 "dispute"
 
-#: templates/deals/detail.html:221
+#: templates/deals/detail.html:222
 msgid ""
 "Collection closed — contributions release in 48 hours unless someone "
 "disputes"
@@ -4644,174 +4670,174 @@ msgstr ""
 "Colecta cerrada — las contribuciones se liberan en 48 horas salvo que "
 "alguien dispute"
 
-#: templates/deals/detail.html:221
+#: templates/deals/detail.html:222
 msgid "Marked done — waiting for both sides to confirm"
 msgstr "Marcado como terminado: esperando la confirmación de ambas partes"
 
-#: templates/deals/detail.html:222
+#: templates/deals/detail.html:223
 msgid "Completed — payment released"
 msgstr "Completado: pago liberado"
 
-#: templates/deals/detail.html:223
+#: templates/deals/detail.html:224
 msgid "Disputed — payment frozen"
 msgstr "En disputa: pago congelado"
 
-#: templates/deals/detail.html:234
+#: templates/deals/detail.html:235
 msgid "Secure payment"
 msgstr "Asegurar el pago"
 
-#: templates/deals/detail.html:237
+#: templates/deals/detail.html:238
 msgid "Buy"
 msgstr "Comprar"
 
-#: templates/deals/detail.html:240
+#: templates/deals/detail.html:241
 msgid "Take this gig"
 msgstr "Aceptar este gig"
 
-#: templates/deals/detail.html:240
+#: templates/deals/detail.html:241
 msgid "Take this deal"
 msgstr "Tomar este trato"
 
-#: templates/deals/detail.html:243
+#: templates/deals/detail.html:244
 msgid "Join this group buy"
 msgstr "Unirse a esta compra grupal"
 
-#: templates/deals/detail.html:243
+#: templates/deals/detail.html:244
 msgid "Join this event"
 msgstr "Unirse a este evento"
 
-#: templates/deals/detail.html:246 utils/deals.py:762
+#: templates/deals/detail.html:247 utils/deals.py:762
 msgid "This event has already happened — it is no longer open to join."
 msgstr "Este evento ya se realizó — ya no está abierto para unirse."
 
-#: templates/deals/detail.html:258
+#: templates/deals/detail.html:259
 msgid "Pay your share"
 msgstr "Paga tu parte"
 
-#: templates/deals/detail.html:258
+#: templates/deals/detail.html:259
 msgid "Pay for your ticket"
 msgstr "Pagar tu entrada"
 
-#: templates/deals/detail.html:258
+#: templates/deals/detail.html:259
 msgid "Pay your contribution"
 msgstr "Pagar tu contribución"
 
-#: templates/deals/detail.html:261
+#: templates/deals/detail.html:262
 msgid "Leave this group buy"
 msgstr "Salir de esta compra grupal"
 
-#: templates/deals/detail.html:261
+#: templates/deals/detail.html:262
 msgid "Leave this event"
 msgstr "Salir de este evento"
 
-#: templates/deals/detail.html:261
+#: templates/deals/detail.html:262
 msgid "Leave this collection"
 msgstr "Salir de esta colecta"
 
-#: templates/deals/detail.html:264
+#: templates/deals/detail.html:265
 msgid "Mark delivered"
 msgstr "Marcar como entregada"
 
-#: templates/deals/detail.html:267
+#: templates/deals/detail.html:268
 msgid "Mark event happened"
 msgstr "Marcar como realizado"
 
-#: templates/deals/detail.html:270
+#: templates/deals/detail.html:271
 msgid "Close collection"
 msgstr "Cerrar la colecta"
 
-#: templates/deals/detail.html:273
+#: templates/deals/detail.html:274
 msgid "Handed over"
 msgstr "Entregado"
 
-#: templates/deals/detail.html:273
+#: templates/deals/detail.html:274
 msgid "Mark service done"
 msgstr "Marcar el servicio como terminado"
 
-#: templates/deals/detail.html:273
+#: templates/deals/detail.html:274
 msgid "Mark done"
 msgstr "Marcar como terminado"
 
-#: templates/deals/detail.html:276
+#: templates/deals/detail.html:277
 msgid "Buyer didn't show"
 msgstr "El comprador no se presentó"
 
-#: templates/deals/detail.html:279
+#: templates/deals/detail.html:280
 #, python-format
 msgid "Fund step %(n)s (%(amount)s)"
 msgstr "Financiar el paso %(n)s (%(amount)s)"
 
-#: templates/deals/detail.html:282
+#: templates/deals/detail.html:283
 msgid "Mark step done"
 msgstr "Marcar paso como terminado"
 
-#: templates/deals/detail.html:285
+#: templates/deals/detail.html:286
 msgid "Confirm step done"
 msgstr "Confirmar paso terminado"
 
-#: templates/deals/detail.html:288
+#: templates/deals/detail.html:289
 msgid "Received as described"
 msgstr "Recibido como se describe"
 
-#: templates/deals/detail.html:288
+#: templates/deals/detail.html:289
 msgid "Confirm service done"
 msgstr "Confirmar que el servicio está hecho"
 
-#: templates/deals/detail.html:288
+#: templates/deals/detail.html:289
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: templates/deals/detail.html:291 templates/deals/detail.html:300
+#: templates/deals/detail.html:292 templates/deals/detail.html:301
 msgid "Open a dispute"
 msgstr "Abrir una disputa"
 
-#: templates/deals/detail.html:294
+#: templates/deals/detail.html:295
 msgid "Cancel deal"
 msgstr "Cancelar el trato"
 
-#: templates/deals/detail.html:301
+#: templates/deals/detail.html:302
 msgid "Opening a dispute freezes the payment until an admin resolves it."
 msgstr "Abrir una disputa congela el pago hasta que un administrador la resuelva."
 
-#: templates/deals/detail.html:319 templates/deals/detail.html:335
+#: templates/deals/detail.html:320 templates/deals/detail.html:336
 msgid "Dispute open"
 msgstr "Disputa abierta"
 
-#: templates/deals/detail.html:323 templates/deals/detail.html:339
+#: templates/deals/detail.html:324 templates/deals/detail.html:340
 #: templates/groups/space.html:95
 msgid "Choose an outcome"
 msgstr "Elige un resultado"
 
-#: templates/deals/detail.html:324 templates/deals/detail.html:340
+#: templates/deals/detail.html:325 templates/deals/detail.html:341
 #: templates/groups/space.html:96
 msgid "Upheld — refund"
 msgstr "Confirmada: reembolsar"
 
-#: templates/deals/detail.html:325 templates/deals/detail.html:341
+#: templates/deals/detail.html:326 templates/deals/detail.html:342
 #: templates/groups/space.html:97
 msgid "Dismissed — continue"
 msgstr "Desestimada: continuar"
 
-#: templates/deals/detail.html:327 templates/deals/detail.html:343
+#: templates/deals/detail.html:328 templates/deals/detail.html:344
 #: templates/groups/space.html:99
 msgid "Resolution (optional)"
 msgstr "Resolución (opcional)"
 
-#: templates/deals/detail.html:328 templates/deals/detail.html:344
+#: templates/deals/detail.html:329 templates/deals/detail.html:345
 #: templates/groups/space.html:100
 msgid "Resolve"
 msgstr "Resolver"
 
-#: templates/deals/detail.html:354
+#: templates/deals/detail.html:355
 msgid "Deal thread"
 msgstr "Hilo del trato"
 
-#: templates/deals/detail.html:356 templates/groups/settings.html:24
+#: templates/deals/detail.html:357 templates/groups/settings.html:24
 #: templates/messages/_message.html:6
 msgid "You"
 msgstr "Tú"
 
-#: templates/deals/detail.html:358 templates/messages/inbox.html:55
+#: templates/deals/detail.html:359 templates/messages/inbox.html:55
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
@@ -4948,41 +4974,41 @@ msgstr ""
 "servicios para adultos, servicios de acompañantes, servicios ilegales, "
 "documentos falsos, lavado de dinero."
 
-#: templates/errors/400.html:3 templates/errors/400.html:10
+#: templates/errors/400.html:3 templates/errors/400.html:11
 msgid "Bad Request"
 msgstr "Solicitud incorrecta"
 
-#: templates/errors/400.html:11
+#: templates/errors/400.html:12
 msgid "The link you followed isn't valid."
 msgstr "El enlace que seguiste no es válido."
 
-#: templates/errors/400.html:12 templates/errors/403.html:12
-#: templates/errors/404.html:12 templates/errors/500.html:12
+#: templates/errors/400.html:13 templates/errors/403.html:13
+#: templates/errors/404.html:13 templates/errors/500.html:13
 msgid "Go Home"
 msgstr "Inicio"
 
-#: templates/errors/403.html:3 templates/errors/403.html:10
+#: templates/errors/403.html:3 templates/errors/403.html:11
 msgid "Forbidden"
 msgstr "Prohibido"
 
-#: templates/errors/403.html:11
+#: templates/errors/403.html:12
 msgid "You don't have permission to do that."
 msgstr "No tienes permiso para hacer eso."
 
-#: templates/errors/404.html:3 templates/errors/404.html:10
+#: templates/errors/404.html:3 templates/errors/404.html:11
 #: tests/test_phase2.py:245 tests/test_phase2.py:252
 msgid "Page Not Found"
 msgstr "Página no encontrada"
 
-#: templates/errors/404.html:11
+#: templates/errors/404.html:12
 msgid "The page you're looking for doesn't exist."
 msgstr "La página que buscas no existe."
 
-#: templates/errors/500.html:3 templates/errors/500.html:10
+#: templates/errors/500.html:3 templates/errors/500.html:11
 msgid "Server Error"
 msgstr "Error del servidor"
 
-#: templates/errors/500.html:11
+#: templates/errors/500.html:12
 msgid "Something went wrong on our end."
 msgstr "Algo salió mal de nuestro lado."
 
@@ -5040,7 +5066,7 @@ msgid "Paid2Match keeps"
 msgstr "Paid2Match se queda con"
 
 #: templates/groups/settings.html:35 templates/social/_post_card.html:155
-#: templates/social/_post_card.html:156 templates/social/space_detail.html:47
+#: templates/social/_post_card.html:156 templates/social/space_detail.html:50
 #: tests/test_phase2.py:168 tests/test_phase2.py:172
 msgid "Save"
 msgstr "Guardar"
@@ -5204,11 +5230,11 @@ msgstr "Inicia sesión para reclamar esta presentación"
 msgid "Back to intro bounties"
 msgstr "Volver a las recompensas por presentación"
 
-#: templates/intro_bounties/list.html:2 templates/intro_bounties/list.html:5
+#: templates/intro_bounties/list.html:2 templates/intro_bounties/list.html:8
 msgid "Intro bounties"
 msgstr "Recompensas por presentación"
 
-#: templates/intro_bounties/list.html:6
+#: templates/intro_bounties/list.html:3 templates/intro_bounties/list.html:9
 msgid ""
 "Get paid for a warm introduction — not just for a hire. Someone here will"
 " pay you to introduce them to the right person."
@@ -5216,7 +5242,7 @@ msgstr ""
 "Gana dinero por una presentación cordial, no solo por una contratación. "
 "Alguien aquí te pagará por presentarle a la persona adecuada."
 
-#: templates/intro_bounties/list.html:26
+#: templates/intro_bounties/list.html:29
 msgid ""
 "No open intro bounties yet. Be the first to offer a reward for an "
 "introduction."
@@ -5224,12 +5250,12 @@ msgstr ""
 "Aún no hay recompensas por presentación abiertas. Sé el primero en "
 "ofrecer una recompensa por una presentación."
 
-#: templates/intro_bounties/list.html:30 templates/intro_bounties/new.html:2
+#: templates/intro_bounties/list.html:33 templates/intro_bounties/new.html:2
 #: templates/intro_bounties/new.html:5
 msgid "Post an intro bounty"
 msgstr "Publicar una recompensa por presentación"
 
-#: templates/intro_bounties/list.html:32
+#: templates/intro_bounties/list.html:35
 msgid "Sign in to post an intro bounty"
 msgstr "Inicia sesión para publicar una recompensa por presentación"
 
@@ -5319,7 +5345,7 @@ msgid "Seen"
 msgstr "Visto"
 
 #: templates/messages/_message.html:16 templates/social/_composer.html:33
-#: templates/social/_post_card.html:59 templates/social/post_detail.html:17
+#: templates/social/_post_card.html:59 templates/social/post_detail.html:20
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -6081,12 +6107,12 @@ msgstr ""
 msgid "Per-need stats"
 msgstr "Estadísticas por necesidad"
 
-#: templates/payments/payouts.html:249 templates/profile/public.html:211
+#: templates/payments/payouts.html:249 templates/profile/public.html:217
 #: templates/profile/view.html:201
 msgid "Matches"
 msgstr "Matches"
 
-#: templates/payments/payouts.html:250 templates/wins/wall.html:16
+#: templates/payments/payouts.html:250 templates/wins/wall.html:19
 msgid "Earned"
 msgstr "Ganado"
 
@@ -6353,7 +6379,7 @@ msgstr ""
 "en tu perfil. La verificación caduca a los 90 días; vuelve para volver a "
 "verificar. El número de seguidores nunca se usa."
 
-#: templates/profile/linked.html:15 templates/profile/public.html:373
+#: templates/profile/linked.html:15 templates/profile/public.html:379
 #: utils/verification_tiers.py:29
 msgid "Verified"
 msgstr "Verificado"
@@ -6409,7 +6435,7 @@ msgstr "Revisión manual solicitada: un administrador la comprobará."
 msgid "Public"
 msgstr "Público"
 
-#: templates/profile/linked.html:55 templates/profile/public.html:68
+#: templates/profile/linked.html:55 templates/profile/public.html:74
 #: templates/profile/view.html:78 templates/social/follow_list.html:2
 msgid "Followers"
 msgstr "Seguidores"
@@ -6457,270 +6483,270 @@ msgstr ""
 "otra plataforma. Código único: publica el código que te damos. En ambos "
 "casos, lo comprobamos públicamente: no necesitan iniciar sesión."
 
-#: templates/profile/public.html:3 templates/profile/public.html:20
-#: templates/profile/public.html:25 templates/profile/view.html:15
+#: templates/profile/public.html:3 templates/profile/public.html:26
+#: templates/profile/public.html:31 templates/profile/view.html:15
 #: templates/profile/view.html:20
 msgid "User"
 msgstr "Usuario"
 
-#: templates/profile/public.html:9
+#: templates/profile/public.html:15
 msgid "This profile is private"
 msgstr "Este perfil es privado"
 
-#: templates/profile/public.html:10
+#: templates/profile/public.html:16
 msgid "The user has set their profile to private."
 msgstr "El usuario ha establecido su perfil como privado."
 
-#: templates/profile/public.html:31 templates/profile/public.html:77
-#: templates/profile/public.html:103 templates/profile/view.html:26
+#: templates/profile/public.html:37 templates/profile/public.html:83
+#: templates/profile/public.html:109 templates/profile/view.html:26
 #: templates/profile/view.html:87 templates/social/_post_card.html:36
 msgid "Creator of Paid2Match"
 msgstr "Creador de Paid2Match"
 
-#: templates/profile/public.html:31 templates/profile/view.html:26
+#: templates/profile/public.html:37 templates/profile/view.html:26
 #: templates/social/_post_card.html:36
 msgid "Creator"
 msgstr "Creador"
 
-#: templates/profile/public.html:35 templates/profile/view.html:30
+#: templates/profile/public.html:41 templates/profile/view.html:30
 msgid "No headline added yet"
 msgstr "Aún no hay titular"
 
-#: templates/profile/public.html:40 templates/profile/view.html:35
+#: templates/profile/public.html:46 templates/profile/view.html:35
 msgid "Joined"
 msgstr "Se unió"
 
-#: templates/profile/public.html:46 templates/social/feed.html:164
-#: templates/social/people.html:56 templates/social/people.html:76
+#: templates/profile/public.html:52 templates/social/feed.html:164
+#: templates/social/people.html:59 templates/social/people.html:79
 #: templates/social/search.html:65
 msgid "Follow"
 msgstr "Seguir"
 
-#: templates/profile/public.html:47 templates/profile/public.html:67
+#: templates/profile/public.html:53 templates/profile/public.html:73
 #: templates/profile/view.html:77 templates/social/feed.html:63
 #: templates/social/feed.html:164 templates/social/follow_list.html:2
-#: templates/social/people.html:56 templates/social/people.html:76
+#: templates/social/people.html:59 templates/social/people.html:79
 #: templates/social/search.html:65
 msgid "Following"
 msgstr "Siguiendo"
 
-#: templates/profile/public.html:48 templates/social/feed.html:164
-#: templates/social/people.html:56 templates/social/people.html:76
+#: templates/profile/public.html:54 templates/social/feed.html:164
+#: templates/social/people.html:59 templates/social/people.html:79
 #: templates/social/search.html:65
 msgid "Unfollow"
 msgstr "Dejar de seguir"
 
-#: templates/profile/public.html:59
+#: templates/profile/public.html:65
 msgid "Block"
 msgstr "Bloquear"
 
-#: templates/profile/public.html:61 templates/social/_post_card.html:61
-#: templates/social/post_detail.html:33 templates/social/report_form.html:2
+#: templates/profile/public.html:67 templates/social/_post_card.html:61
+#: templates/social/post_detail.html:36 templates/social/report_form.html:2
 msgid "Report"
 msgstr "Reportar"
 
-#: templates/profile/public.html:70 templates/profile/view.html:80
+#: templates/profile/public.html:76 templates/profile/view.html:80
 #: templates/social/analytics.html:30
 msgid "Karma"
 msgstr "Karma"
 
-#: templates/profile/public.html:72 templates/profile/view.html:82
+#: templates/profile/public.html:78 templates/profile/view.html:82
 #, python-format
 msgid "%(num)s tip"
 msgid_plural "%(num)s tips"
 msgstr[0] "%(num)s propina"
 msgstr[1] "%(num)s propinas"
 
-#: templates/profile/public.html:77 templates/profile/public.html:103
+#: templates/profile/public.html:83 templates/profile/public.html:109
 #: templates/profile/view.html:87
 msgid "Trust:"
 msgstr "Confianza:"
 
-#: templates/profile/public.html:79 templates/profile/public.html:141
+#: templates/profile/public.html:85 templates/profile/public.html:147
 #: templates/profile/view.html:89
 msgid "Identity verified"
 msgstr "Identidad verificada"
 
-#: templates/profile/public.html:82 templates/profile/public.html:144
+#: templates/profile/public.html:88 templates/profile/public.html:150
 msgid "Two or more linked accounts verified elsewhere"
 msgstr "Dos o más cuentas vinculadas verificadas en otro lugar"
 
-#: templates/profile/public.html:82 templates/profile/public.html:144
+#: templates/profile/public.html:88 templates/profile/public.html:150
 msgid "Verified elsewhere"
 msgstr "Verificado en otro lugar"
 
-#: templates/profile/public.html:85
+#: templates/profile/public.html:91
 msgid "People who vouch for this member"
 msgstr "Personas que avalan a este miembro"
 
-#: templates/profile/public.html:85 templates/profile/public.html:126
+#: templates/profile/public.html:91 templates/profile/public.html:132
 #: templates/profile/view.html:98
 msgid "vouch"
 msgstr "aval"
 
-#: templates/profile/public.html:85 templates/profile/public.html:126
+#: templates/profile/public.html:91 templates/profile/public.html:132
 #: templates/profile/view.html:98
 msgid "vouches"
 msgstr "avales"
 
-#: templates/profile/public.html:102
+#: templates/profile/public.html:108
 msgid "Trust"
 msgstr "Confianza"
 
-#: templates/profile/public.html:114 templates/profile/view.html:197
+#: templates/profile/public.html:120 templates/profile/view.html:197
 msgid "Referrals completed"
 msgstr "Recomendaciones completadas"
 
-#: templates/profile/public.html:120 templates/profile/public.html:226
+#: templates/profile/public.html:126 templates/profile/public.html:232
 #, python-format
 msgid "%(num)s review"
 msgid_plural "%(num)s reviews"
 msgstr[0] "%(num)s reseña"
 msgstr[1] "%(num)s reseñas"
 
-#: templates/profile/public.html:133
+#: templates/profile/public.html:139
 #, python-format
 msgid "Responds in %(time)s · answers %(rate)s%% of referrals"
 msgstr "Responde en %(time)s · responde al %(rate)s%% de las recomendaciones"
 
-#: templates/profile/public.html:133
+#: templates/profile/public.html:139
 #, python-format
 msgid "Answers %(rate)s%% of referrals"
 msgstr "Responde al %(rate)s%% de las recomendaciones"
 
-#: templates/profile/public.html:137
+#: templates/profile/public.html:143
 msgid "No history yet — no completed referrals, reviews, or responses to show."
 msgstr ""
 "Sin historial todavía: no hay recomendaciones completadas, reseñas ni "
 "respuestas que mostrar."
 
-#: templates/profile/public.html:151
+#: templates/profile/public.html:157
 msgid "Why this score:"
 msgstr "Por qué esta puntuación:"
 
-#: templates/profile/public.html:153 templates/social/analytics.html:17
+#: templates/profile/public.html:159 templates/social/analytics.html:17
 msgid "Identity:"
 msgstr "Identidad:"
 
-#: templates/profile/public.html:154 templates/social/analytics.html:18
+#: templates/profile/public.html:160 templates/social/analytics.html:18
 msgid "Transactions:"
 msgstr "Transacciones:"
 
-#: templates/profile/public.html:155 templates/social/analytics.html:19
+#: templates/profile/public.html:161 templates/social/analytics.html:19
 msgid "Reliability:"
 msgstr "Fiabilidad:"
 
-#: templates/profile/public.html:156 templates/social/analytics.html:20
+#: templates/profile/public.html:162 templates/social/analytics.html:20
 msgid "Community:"
 msgstr "Comunidad:"
 
-#: templates/profile/public.html:157 templates/social/analytics.html:21
+#: templates/profile/public.html:163 templates/social/analytics.html:21
 msgid "Tenure:"
 msgstr "Antigüedad:"
 
-#: templates/profile/public.html:158 templates/social/analytics.html:22
+#: templates/profile/public.html:164 templates/social/analytics.html:22
 msgid "Penalties:"
 msgstr "Penalizaciones:"
 
-#: templates/profile/public.html:171 templates/profile/view.html:123
+#: templates/profile/public.html:177 templates/profile/view.html:123
 #: templates/social/search.html:74
 msgid "Posts"
 msgstr "Publicaciones"
 
-#: templates/profile/public.html:194 templates/profile/view.html:179
+#: templates/profile/public.html:200 templates/profile/view.html:179
 msgid "No posts yet"
 msgstr "Aún no hay publicaciones"
 
-#: templates/profile/public.html:195
+#: templates/profile/public.html:201
 msgid "This user"
 msgstr "Este usuario"
 
-#: templates/profile/public.html:195
+#: templates/profile/public.html:201
 msgid "hasn't posted anything yet."
 msgstr "aún no ha publicado nada."
 
-#: templates/profile/public.html:203 templates/profile/view.html:189
+#: templates/profile/public.html:209 templates/profile/view.html:189
 msgid "Referral activity"
 msgstr "Actividad de recomendaciones"
 
-#: templates/profile/public.html:215 templates/profile/view.html:209
+#: templates/profile/public.html:221 templates/profile/view.html:209
 #: templates/profile/view.html:238
 msgid "Reputation"
 msgstr "Reputación"
 
-#: templates/profile/public.html:226
+#: templates/profile/public.html:232
 msgid "from"
 msgstr "de"
 
-#: templates/profile/public.html:245
+#: templates/profile/public.html:251
 msgid "No reviews yet."
 msgstr "Aún no hay reseñas."
 
-#: templates/profile/public.html:262 templates/profile/view.html:262
+#: templates/profile/public.html:268 templates/profile/view.html:262
 msgid "No video pitches yet."
 msgstr "Aún no hay presentaciones en vídeo."
 
-#: templates/profile/public.html:269 templates/profile/view.html:277
+#: templates/profile/public.html:275 templates/profile/view.html:277
 msgid "Video vouches"
 msgstr "Avales en vídeo"
 
-#: templates/profile/public.html:273 templates/profile/view.html:282
+#: templates/profile/public.html:279 templates/profile/view.html:282
 msgid "Vouched by"
 msgstr "Avalado por"
 
-#: templates/profile/public.html:277 templates/profile/view.html:286
+#: templates/profile/public.html:283 templates/profile/view.html:286
 msgid "No video vouches yet."
 msgstr "Aún no hay avales en vídeo."
 
-#: templates/profile/public.html:280
+#: templates/profile/public.html:286
 msgid "Vouch for this person on camera — 30 seconds, no CV needed."
 msgstr "Avala a esta persona en vídeo: 30 segundos, sin CV."
 
-#: templates/profile/public.html:295
+#: templates/profile/public.html:301
 msgid "People who put their own money on the line behind this member."
 msgstr "Personas que pusieron su propio dinero en juego por este miembro."
 
-#: templates/profile/public.html:305
+#: templates/profile/public.html:311
 msgid "No staked vouches yet."
 msgstr "Aún no hay avales apostados."
 
-#: templates/profile/public.html:308
+#: templates/profile/public.html:314
 msgid "Stake on this person — put your money where your vouch is."
 msgstr "Apuesta por esta persona — pon tu dinero donde está tu aval."
 
-#: templates/profile/public.html:324 templates/profile/view.html:332
+#: templates/profile/public.html:330 templates/profile/view.html:332
 msgid "No bio added yet."
 msgstr "Aún no hay biografía."
 
-#: templates/profile/public.html:367
+#: templates/profile/public.html:373
 msgid "Links"
 msgstr "Enlaces"
 
-#: templates/profile/public.html:386 templates/profile/view.html:352
+#: templates/profile/public.html:392 templates/profile/view.html:352
 msgid "LinkedIn Profile"
 msgstr "Perfil de LinkedIn"
 
-#: templates/profile/public.html:392 templates/profile/view.html:359
+#: templates/profile/public.html:398 templates/profile/view.html:359
 msgid "GitHub Profile"
 msgstr "Perfil de GitHub"
 
-#: templates/profile/public.html:398 templates/profile/view.html:366
+#: templates/profile/public.html:404 templates/profile/view.html:366
 msgid "Instagram"
 msgstr "Instagram"
 
-#: templates/profile/public.html:404 templates/profile/view.html:373
+#: templates/profile/public.html:410 templates/profile/view.html:373
 msgid "Facebook"
 msgstr "Facebook"
 
-#: templates/profile/public.html:410 templates/profile/view.html:380
+#: templates/profile/public.html:416 templates/profile/view.html:380
 msgid "TikTok"
 msgstr "TikTok"
 
-#: templates/profile/public.html:416 templates/profile/view.html:387
+#: templates/profile/public.html:422 templates/profile/view.html:387
 msgid "YouTube"
 msgstr "YouTube"
 
-#: templates/profile/public.html:420
+#: templates/profile/public.html:426
 msgid "No links added."
 msgstr "No se han añadido enlaces."
 
@@ -7169,7 +7195,7 @@ msgstr ""
 "Stripe Connect te pagará directamente en tu banco una vez que ambas "
 "partes confirmen."
 
-#: templates/social/_composer.html:17 templates/social/space_detail.html:74
+#: templates/social/_composer.html:17 templates/social/space_detail.html:77
 msgid "Write a post"
 msgstr "Escribir una publicación"
 
@@ -7261,7 +7287,7 @@ msgid "Vote to see the results."
 msgstr "Vota para ver los resultados."
 
 #: templates/social/_poll.html:35 templates/social/_post_card.html:186
-#: templates/social/post_detail.html:69
+#: templates/social/post_detail.html:72
 msgid "Log in"
 msgstr "Inicia sesión"
 
@@ -7350,11 +7376,11 @@ msgstr[1] "%(num)s vistas"
 msgid "Like"
 msgstr "Me gusta"
 
-#: templates/social/_post_card.html:182 templates/social/post_detail.html:63
+#: templates/social/_post_card.html:182 templates/social/post_detail.html:66
 msgid "Write a comment..."
 msgstr "Escribe un comentario…"
 
-#: templates/social/_post_card.html:186 templates/social/post_detail.html:69
+#: templates/social/_post_card.html:186 templates/social/post_detail.html:72
 msgid "to comment."
 msgstr "para comentar."
 
@@ -7480,7 +7506,7 @@ msgstr "Me gusta"
 
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/bump.html:100 templates/social/notifications.html:26
-#: templates/social/post_detail.html:22
+#: templates/social/post_detail.html:25
 msgid "Comments"
 msgstr "Comentarios"
 
@@ -7681,8 +7707,8 @@ msgstr "(5 por CA$8, 10 por CA$15)."
 msgid "Recurring bump"
 msgstr "Impulso recurrente"
 
-#: templates/social/bump.html:55 templates/social/space_detail.html:12
-#: templates/social/space_pitch.html:29 templates/social/spaces.html:24
+#: templates/social/bump.html:55 templates/social/space_detail.html:15
+#: templates/social/space_pitch.html:29 templates/social/spaces.html:27
 msgid "month"
 msgstr "mes"
 
@@ -7837,7 +7863,7 @@ msgid "Nothing to discover yet — check back once people start posting."
 msgstr "Aún no hay nada que descubrir: vuelve cuando la gente empiece a publicar."
 
 #: templates/social/feed.html:136 templates/social/saved.html:33
-#: templates/social/space_detail.html:85
+#: templates/social/space_detail.html:88
 msgid "of"
 msgstr "de"
 
@@ -7845,7 +7871,7 @@ msgstr "de"
 msgid "People to follow"
 msgstr "Personas a seguir"
 
-#: templates/social/feed.html:169 templates/social/people.html:81
+#: templates/social/feed.html:169 templates/social/people.html:84
 msgid ""
 "No suggestions right now — as the network grows, people in your spaces "
 "and area will show up here."
@@ -7902,19 +7928,27 @@ msgstr ""
 msgid "Nothing in this group yet."
 msgstr "Aún no hay nada en este grupo."
 
-#: templates/social/people.html:8
+#: templates/social/people.html:3
+msgid ""
+"Meet the people on Paid2Match — referrers, posters and group admins. Get "
+"social, refer and get paid."
+msgstr ""
+"Conoce a la gente de Paid2Match: recomendadores, anunciantes y "
+"administradores de grupo. Socializa, recomienda y cobra."
+
+#: templates/social/people.html:11
 msgid "Search by name"
 msgstr "Buscar por nombre"
 
-#: templates/social/people.html:63
+#: templates/social/people.html:66
 msgid "No people match that search."
 msgstr "Ninguna persona coincide con esa búsqueda."
 
-#: templates/social/people.html:69
+#: templates/social/people.html:72
 msgid "Suggested connections"
 msgstr "Conexiones sugeridas"
 
-#: templates/social/people.html:70
+#: templates/social/people.html:73
 msgid "People who refer in your area."
 msgstr "Personas que recomiendan en tu zona."
 
@@ -7926,15 +7960,15 @@ msgstr "Comprometerse con la contratación revisada por humanos"
 msgid "By pledging, your company promises:"
 msgstr "Al comprometerte, tu empresa promete:"
 
-#: templates/social/pledge_form.html:7 templates/social/pledges.html:7
+#: templates/social/pledge_form.html:7 templates/social/pledges.html:10
 msgid "no AI screening"
 msgstr "sin selección por IA"
 
-#: templates/social/pledge_form.html:7 templates/social/pledges.html:7
+#: templates/social/pledge_form.html:7 templates/social/pledges.html:10
 msgid "of candidates, and a"
 msgstr "de candidatos, y una"
 
-#: templates/social/pledge_form.html:7 templates/social/pledges.html:7
+#: templates/social/pledge_form.html:7 templates/social/pledges.html:10
 msgid "human response to every referral within 5 business days"
 msgstr "respuesta humana a cada recomendación en 5 días laborables"
 
@@ -7947,11 +7981,21 @@ msgstr ""
 "ignorar: y si dejas de responder, el compromiso se muestra como "
 "suspendido."
 
-#: templates/social/pledges.html:7
+#: templates/social/pledges.html:3
+msgid ""
+"The Human-reviewed hiring pledge — every employer on this register "
+"promises no AI screening of candidates and a human response to every "
+"referral within 5 business days."
+msgstr ""
+"El compromiso de contratación revisado por humanos: cada empleador de "
+"este registro promete no filtrar candidatos con IA y responder "
+"personalmente a cada recomendación en un plazo de 5 días laborables."
+
+#: templates/social/pledges.html:10
 msgid "Every employer on this register promises two things:"
 msgstr "Cada empleador de este registro promete dos cosas:"
 
-#: templates/social/pledges.html:7
+#: templates/social/pledges.html:10
 msgid ""
 ". If a pledger stops answering, their pledge shows as suspended — and the"
 " platform publishes its own compliance rate, so the promise is checkable."
@@ -7960,62 +8004,62 @@ msgstr ""
 "suspendido, y la plataforma publica su propia tasa de cumplimiento, para "
 "que la promesa sea comprobable."
 
-#: templates/social/pledges.html:11
+#: templates/social/pledges.html:14
 msgid "Platform-wide no-ghosting compliance (last 30 days)"
 msgstr "Cumplimiento de no ignorar en toda la plataforma (últimos 30 días)"
 
-#: templates/social/pledges.html:14
+#: templates/social/pledges.html:17
 #, python-format
 msgid "%(on_time)s of %(due)s referrals answered within 5 business days."
 msgstr "%(on_time)s de %(due)s recomendaciones respondidas en 5 días laborables."
 
-#: templates/social/pledges.html:16
+#: templates/social/pledges.html:19
 msgid "No referrals were due an answer in the last 30 days yet."
 msgstr "Ninguna recomendación esperaba respuesta en los últimos 30 días."
 
-#: templates/social/pledges.html:22
+#: templates/social/pledges.html:25
 msgid "Pledge for my company"
 msgstr "Comprometer a mi empresa"
 
-#: templates/social/pledges.html:25
+#: templates/social/pledges.html:28
 #, python-format
 msgid "Pledged employers (%(count)s)"
 msgstr "Empleadores comprometidos (%(count)s)"
 
-#: templates/social/pledges.html:28
+#: templates/social/pledges.html:31
 msgid "No-ghosting (30 days)"
 msgstr "No ignorar (30 días)"
 
-#: templates/social/pledges.html:39
+#: templates/social/pledges.html:42
 msgid "Suspended — response overdue"
 msgstr "Suspendido: respuesta vencida"
 
-#: templates/social/pledges.html:44
+#: templates/social/pledges.html:47
 #, python-format
 msgid "%(count)s due"
 msgstr "%(count)s pendientes"
 
-#: templates/social/pledges.html:46
+#: templates/social/pledges.html:49
 msgid "No referrals due yet"
 msgstr "Aún no hay recomendaciones pendientes"
 
-#: templates/social/pledges.html:54
+#: templates/social/pledges.html:57
 msgid "No employers have pledged yet — be the first."
 msgstr "Aún ningún empleador se ha comprometido: sé el primero."
 
-#: templates/social/post_detail.html:15
+#: templates/social/post_detail.html:18
 msgid "Delete this post?"
 msgstr "¿Eliminar esta publicación?"
 
-#: templates/social/post_detail.html:47
+#: templates/social/post_detail.html:50
 msgid "Reply..."
 msgstr "Responder…"
 
-#: templates/social/post_detail.html:48
+#: templates/social/post_detail.html:51
 msgid "Reply"
 msgstr "Responder"
 
-#: templates/social/post_detail.html:56
+#: templates/social/post_detail.html:59
 msgid "No comments yet — be the first."
 msgstr "Aún no hay comentarios: sé el primero."
 
@@ -8115,49 +8159,49 @@ msgstr "Explorar personas"
 msgid "Browse opportunities"
 msgstr "Explorar oportunidades"
 
-#: templates/social/space_detail.html:12 templates/social/space_detail.html:14
+#: templates/social/space_detail.html:15 templates/social/space_detail.html:17
 msgid "Paid space"
 msgstr "Espacio de pago"
 
-#: templates/social/space_detail.html:19 templates/social/space_pitch.html:14
-#: templates/social/spaces.html:26
+#: templates/social/space_detail.html:22 templates/social/space_pitch.html:14
+#: templates/social/spaces.html:29
 msgid "members"
 msgstr "miembros"
 
-#: templates/social/space_detail.html:19 templates/social/space_pitch.html:14
-#: templates/social/spaces.html:26
+#: templates/social/space_detail.html:22 templates/social/space_pitch.html:14
+#: templates/social/spaces.html:29
 msgid "posts"
 msgstr "publicaciones"
 
-#: templates/social/space_detail.html:28
+#: templates/social/space_detail.html:31
 msgid "Cancels at period end"
 msgstr "Se cancela al final del período"
 
-#: templates/social/space_detail.html:30
+#: templates/social/space_detail.html:33
 msgid "Cancel subscription"
 msgstr "Cancelar suscripción"
 
-#: templates/social/space_detail.html:37
+#: templates/social/space_detail.html:40
 msgid "Leave space"
 msgstr "Salir del espacio"
 
-#: templates/social/space_detail.html:41
+#: templates/social/space_detail.html:44
 msgid "Notifications for this space"
 msgstr "Notificaciones de este espacio"
 
-#: templates/social/space_detail.html:52
+#: templates/social/space_detail.html:55
 msgid "Join space"
 msgstr "Unirse al espacio"
 
-#: templates/social/space_detail.html:59 templates/social/space_pitch.html:19
+#: templates/social/space_detail.html:62 templates/social/space_pitch.html:19
 msgid "All spaces"
 msgstr "Todos los espacios"
 
-#: templates/social/space_detail.html:72
+#: templates/social/space_detail.html:75
 msgid "Nothing in this space yet"
 msgstr "Aún no hay nada en este espacio"
 
-#: templates/social/space_detail.html:73
+#: templates/social/space_detail.html:76
 msgid "Be the first to post here — pick this space when you write your post."
 msgstr ""
 "Sé el primero en publicar aquí: elige este espacio cuando escribas tu "
@@ -8190,7 +8234,7 @@ msgstr "Inicia sesión para unirte"
 msgid "Membership pricing isn't set yet — check back soon."
 msgstr "El precio de la membresía aún no está definido: vuelve pronto."
 
-#: templates/social/spaces.html:7
+#: templates/social/spaces.html:4 templates/social/spaces.html:10
 msgid ""
 "Places inside the network — by trade, city, or interest. Posts in a space"
 " still appear in the main feed; the space is an extra home for them, not "
@@ -8200,23 +8244,23 @@ msgstr ""
 " de un espacio siguen apareciendo en el feed principal; el espacio es un "
 "hogar adicional para ellas, no un silo."
 
-#: templates/social/spaces.html:28
+#: templates/social/spaces.html:31
 msgid "Open space"
 msgstr "Abrir el espacio"
 
-#: templates/social/spaces.html:33
+#: templates/social/spaces.html:36
 msgid "Leave"
 msgstr "Salir"
 
-#: templates/social/spaces.html:38
+#: templates/social/spaces.html:41
 msgid "Join"
 msgstr "Unirse"
 
-#: templates/social/spaces.html:51
+#: templates/social/spaces.html:54
 msgid "No spaces yet"
 msgstr "Aún no hay espacios"
 
-#: templates/social/spaces.html:52
+#: templates/social/spaces.html:55
 msgid "Spaces are coming — check back soon."
 msgstr "Los espacios están en camino: vuelve pronto."
 
@@ -8429,11 +8473,11 @@ msgstr "Lo que pasó, con tus propias palabras (hasta 1000 caracteres)."
 msgid "Back to the wins wall"
 msgstr "Volver al muro de logros"
 
-#: templates/wins/wall.html:2 templates/wins/wall.html:5
+#: templates/wins/wall.html:2 templates/wins/wall.html:8
 msgid "Wins wall"
 msgstr "Muro de logros"
 
-#: templates/wins/wall.html:6
+#: templates/wins/wall.html:3 templates/wins/wall.html:9
 msgid ""
 "Real hires, real payouts — stories from the people on both sides of a "
 "completed referral."
@@ -8441,21 +8485,21 @@ msgstr ""
 "Contrataciones reales, pagos reales: historias de las personas de ambos "
 "lados de una recomendación completada."
 
-#: templates/wins/wall.html:28
+#: templates/wins/wall.html:31
 msgid "shared on the hired candidate’s behalf"
 msgstr "compartido en nombre del candidato contratado"
 
-#: templates/wins/wall.html:39
+#: templates/wins/wall.html:42
 msgid "No wins yet"
 msgstr "Aún no hay logros"
 
-#: templates/wins/wall.html:40
+#: templates/wins/wall.html:43
 msgid "No win stories yet — the first completed hire will start the wall."
 msgstr ""
 "Aún no hay historias de logros: la primera contratación completada "
 "inaugurará el muro."
 
-#: templates/wins/wall.html:41
+#: templates/wins/wall.html:44
 msgid "Browse referral needs"
 msgstr "Explorar necesidades de recomendación"
 

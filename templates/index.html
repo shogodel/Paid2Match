@@ -2,7 +2,10 @@
 {% from 'partials/icon.html' import icon %}
 {% from 'partials/logo_mark.html' import logo_mark %}
 
-{% block title %}{{ _('Home') }} - Paid2Match{% endblock %}
+{% block title %}Paid2Match — {{ _('The safe checkout for social media.') }}{% endblock %}
+{% block meta_description %}{{ _('The safe checkout for social media.') }} {{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 
 {% block content %}
 <!-- HERO — Phase 7 storefront: the headline is the positioning

@@ -235,10 +235,15 @@ class TestMetaDescriptions:
         """SHOULD-1 (Phase 7 audit fix-round): the og/twitter
         descriptions wrap the both-ways line in _(), so a FR
         homepage carries the translated line in both tags — and
-        the EN page still carries the English line in both."""
-        fr_line = ('Trouvé sur Facebook ? Payez en sécurité ici. '
+        the EN page still carries the English line in both.
+        SEO update: the homepage og/twitter descriptions mirror
+        the meta description, so both carry the positioning line
+        first, then the both-ways line, translated."""
+        fr_line = ('Le paiement sécurisé pour les réseaux sociaux. '
+                   'Trouvé sur Facebook ? Payez en sécurité ici. '
                    'Vous offrez quelque chose ? Faites-vous payer ici.')
-        en_line = ('Found it on Facebook? Pay safe here. '
+        en_line = ('The safe checkout for social media. '
+                   'Found it on Facebook? Pay safe here. '
                    'Offering it? Get paid here.')
         with client.session_transaction() as sess:
             sess['language'] = 'fr'

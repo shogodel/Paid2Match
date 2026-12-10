@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from 'partials/icon.html' import icon %}
 {% block title %}{{ profile.display_name or _('User') }} - {{ _('Profile') }}{% endblock %}
+{% block meta_description %}{% if profile and profile.bio %}{{ profile.display_name }} — {{ profile.bio|striptags|replace('\n', ' ')|truncate(140) }}{% elif profile and profile.headline %}{{ profile.display_name }} — {{ profile.headline }}{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 {% if not profile or profile.privacy_level == 2 %}
     <div class="container mt-5">

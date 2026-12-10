@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Human-reviewed hiring pledge') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('The Human-reviewed hiring pledge — every employer on this register promises no AI screening of candidates and a human response to every referral within 5 business days.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 <div class="container py-4">
     <h2>{{ _('Human-reviewed hiring pledge') }}</h2>

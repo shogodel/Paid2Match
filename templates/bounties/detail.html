@@ -2,6 +2,7 @@
 {% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ bounty.title }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ self.og_description() }}{% endblock %}
 
 {# Per-need link previews: a need shared to Facebook or X shows the
    need and its reward instead of the generic site card. og:image

@@ -2,6 +2,9 @@
 {% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ _('All Opportunities') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('Browse open referral needs on Paid2Match — refer someone you know for a hire, a gig or a service, and get paid when it happens. Rewards are held by Stripe until both sides are happy.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">

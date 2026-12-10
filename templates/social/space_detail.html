@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from 'partials/icon.html' import icon %}
 {% block title %}{{ space.name }} - Paid2Match{% endblock %}
+{% block meta_description %}{% if space.description %}{{ space.description }}{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 <div class="container py-4">
     <div class="d-flex flex-wrap gap-3 align-items-start justify-content-between mb-3">

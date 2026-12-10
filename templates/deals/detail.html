@@ -2,6 +2,7 @@
 {% from 'partials/icon.html' import icon %}
 
 {% block title %}{{ deal.title }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ self.og_description() }}{% endblock %}
 {% block og_title %}{{ deal.title }} — {{ deal.price|money(deal.currency) if deal.price else _('Free deal') }} | Paid2Match{% endblock %}
 {% block og_description %}{{ deal.title }}{% if deal.location %} in {{ deal.location }}{% endif %}{% if deal.payment_status == 'secured' %}. {{ _('Payment held by Stripe') }}.{% endif %} {{ _('Protected deal on Paid2Match.') }}{% endblock %}
 {% block twitter_title %}{{ self.og_title() }}{% endblock %}

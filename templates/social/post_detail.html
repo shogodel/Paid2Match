@@ -1,5 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _('Post') }} - Paid2Match{% endblock %}
+{% block title %}{% if post.body %}{{ post.body|striptags|replace('\n', ' ')|truncate(60) }} - Paid2Match{% else %}{{ _('Post') }} - Paid2Match{% endif %}{% endblock %}
+{% block meta_description %}{% if post.body %}{{ post.body|striptags|replace('\n', ' ')|truncate(150) }}{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 <div class="container py-4">
     <div class="row justify-content-center">

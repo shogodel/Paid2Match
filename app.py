@@ -525,19 +525,35 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
         from models.space import Space
         from models.post import Post
         from models.bounty import Bounty
+        from models.deal import Deal
         from models.user import User
         from models.profile import Profile
+
+        def _lastmod(dt):
+            # Sitemap dates are YYYY-MM-DD. updated_at is preferred;
+            # created_at is the honest fallback (spaces only have it).
+            return dt.strftime('%Y-%m-%d') if dt else None
+
+        # (path, changefreq, priority, lastmod-or-None). Static
+        # pages carry no lastmod — there is no honest date for them.
         urls = [
-            ('/', 'daily', '1.0'),
-            ('/needs/', 'daily', '0.9'),
-            ('/wins/', 'daily', '0.8'),
-            ('/pledge/', 'weekly', '0.7'),
-            ('/intros/', 'daily', '0.8'),
-            ('/social/spaces', 'weekly', '0.8'),
-            ('/social/people', 'weekly', '0.7'),
+            ('/', 'daily', '1.0', None),
+            ('/about', 'monthly', '0.7', None),
+            ('/help', 'monthly', '0.7', None),
+            ('/needs/', 'daily', '0.9', None),
+            ('/deals/', 'daily', '0.9', None),
+            ('/wins/', 'daily', '0.8', None),
+            ('/pledge/', 'weekly', '0.7', None),
+            ('/intros/', 'daily', '0.8', None),
+            ('/social/spaces', 'weekly', '0.8', None),
+            ('/social/people', 'weekly', '0.7', None),
+            ('/terms', 'yearly', '0.3', None),
+            ('/privacy', 'yearly', '0.3', None),
+            ('/cookie-policy', 'yearly', '0.3', None),
         ]
         for space in Space.query.order_by(Space.name).all():
-            urls.append((f'/social/spaces/{space.slug}', 'daily', '0.8'))
+            urls.append((f'/social/spaces/{space.slug}', 'daily', '0.8',
+                         _lastmod(space.created_at)))
         # Open, publicly visible needs only — the exact filter the board
         # itself uses (status open, deadline not passed,
         # publicly_visible_filter()). url_slug is '<slug>-<shortcode>';
@@ -552,7 +568,18 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
             ),
             Bounty.publicly_visible_filter(),
         ).order_by(Bounty.created_at.desc()).limit(500).all():
-            urls.append((f'/needs/{bounty.url_slug}', 'weekly', '0.8'))
+            urls.append((f'/needs/{bounty.url_slug}', 'weekly', '0.8',
+                         _lastmod(bounty.updated_at or bounty.created_at)))
+        # Publicly visible deals only — the exact filter the deals
+        # board itself uses (Deal.publicly_visible_filter()): funded
+        # or free, never drafts/cancelled/refunded, and never an
+        # unsecured paid deal. A stranger opening any listed URL
+        # sees the deal (the detail route 404s the rest).
+        for deal in Deal.query.filter(
+            Deal.publicly_visible_filter(),
+        ).order_by(Deal.created_at.desc()).limit(500).all():
+            urls.append((f'/deals/{deal.url_slug}', 'weekly', '0.8',
+                         _lastmod(deal.updated_at or deal.created_at)))
         # Public handle profiles only: user must have a handle AND a
         # profile AND privacy_level != 2 (private). Never list UUIDs.
         for user in User.query.filter(
@@ -561,7 +588,9 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
         ).all():
             profile = Profile.query.filter_by(user_id=user.id).first()
             if profile and profile.privacy_level != 2:
-                urls.append((f'/profile/{user.handle}', 'weekly', '0.6'))
+                urls.append((f'/profile/{user.handle}', 'weekly', '0.6',
+                             _lastmod(profile.updated_at
+                                      or profile.created_at)))
         # Public posts only: not hidden AND publicly visible to a
         # stranger. A post linked to an unsecured paid bounty is not
         # public (`_post_is_public` in blueprints/social/routes.py —
@@ -571,13 +600,16 @@ def create_app(config_name: str = None, config_overrides: dict = None) -> Flask:
             Post.created_at.desc()
         ).limit(500).all():
             if post.bounty is None or post.bounty.is_publicly_visible:
-                urls.append((f'/social/posts/{post.id}', 'weekly', '0.6'))
+                urls.append((f'/social/posts/{post.id}', 'weekly', '0.6',
+                             _lastmod(post.updated_at or post.created_at)))
         base = 'https://paid2match.work'
         items = ''.join(
             f'<url><loc>{base}{path}</loc>'
             f'<changefreq>{freq}</changefreq>'
-            f'<priority>{prio}</priority></url>'
-            for path, freq, prio in urls
+            f'<priority>{prio}</priority>'
+            + (f'<lastmod>{lastmod}</lastmod>' if lastmod else '')
+            + '</url>'
+            for path, freq, prio, lastmod in urls
         )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>'

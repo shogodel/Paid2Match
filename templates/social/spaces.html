@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from 'partials/icon.html' import icon %}
 {% block title %}{{ _('Spaces') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('Places inside the network — by trade, city, or interest. Posts in a space still appear in the main feed; the space is an extra home for them, not a silo.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 <div class="container py-4">
     <h2>{{ _('Spaces') }}</h2>

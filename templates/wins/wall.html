@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Wins wall') }} - Paid2Match{% endblock %}
+{% block meta_description %}{{ _('Real hires, real payouts — stories from the people on both sides of a completed referral.') }}{% endblock %}
+{% block og_description %}{{ self.meta_description() }}{% endblock %}
+{% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block content %}
 <div class="container py-4 wins-wall">
     <h2>{{ _('Wins wall') }}</h2>
