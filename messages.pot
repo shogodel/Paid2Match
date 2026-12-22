@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 15:22+0000\n"
+"POT-Creation-Date: 2026-12-22 02:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1222,8 +1222,8 @@ msgstr ""
 msgid "Poll options (one per line)"
 msgstr ""
 
-#: blueprints/social/forms.py:44 templates/base.html:219
-#: templates/base.html:591 templates/base.html:592
+#: blueprints/social/forms.py:44 templates/base.html:221
+#: templates/base.html:599 templates/base.html:600
 #: templates/social/_composer.html:97 templates/social/_post_card.html:183
 #: templates/social/analytics.html:84 templates/social/analytics.html:113
 #: templates/social/post_detail.html:2
@@ -1522,12 +1522,12 @@ msgstr ""
 msgid "Video removed."
 msgstr ""
 
-#: models/bounty.py:29 templates/base.html:180 templates/base.html:423
+#: models/bounty.py:29 templates/base.html:182 templates/base.html:425
 #: templates/bounties/board.html:33
 msgid "Recruitment"
 msgstr ""
 
-#: models/bounty.py:30 templates/base.html:181 templates/base.html:424
+#: models/bounty.py:30 templates/base.html:183 templates/base.html:426
 #: templates/bounties/board.html:34
 msgid "Services"
 msgstr ""
@@ -1772,7 +1772,7 @@ msgid "Poster"
 msgstr ""
 
 #: models/win_story.py:44 templates/groups/settings.html:24
-#: templates/groups/settings.html:33
+#: templates/groups/settings.html:33 templates/index.html:73
 msgid "Referrer"
 msgstr ""
 
@@ -1812,15 +1812,15 @@ msgid ""
 msgstr ""
 
 #: templates/about.html:18 templates/bounties/post.html:287
-#: templates/index.html:62
+#: templates/index.html:131
 msgid "How it works"
 msgstr ""
 
-#: templates/about.html:21 templates/help.html:37 templates/index.html:72
+#: templates/about.html:21 templates/help.html:37 templates/index.html:141
 msgid "How you get paid"
 msgstr ""
 
-#: templates/about.html:25 templates/index.html:53
+#: templates/about.html:25 templates/index.html:122
 msgid "See all deals"
 msgstr ""
 
@@ -1832,74 +1832,73 @@ msgstr ""
 msgid "Get social, refer and get paid. Only on paid2match.work!"
 msgstr ""
 
-#: templates/base.html:33 templates/base.html:44 templates/base.html:561
-#: templates/index.html:6 templates/index.html:19
+#: templates/base.html:33 templates/base.html:44 templates/base.html:569
 msgid "Found it on Facebook? Pay safe here. Offering it? Get paid here."
 msgstr ""
 
-#: templates/base.html:118 templates/base.html:285
+#: templates/base.html:120 templates/base.html:287
 msgid "Toggle dark mode"
 msgstr ""
 
-#: templates/base.html:128 templates/base.html:291 templates/base.html:468
+#: templates/base.html:130 templates/base.html:293 templates/base.html:470
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:154 templates/base.html:376 templates/base.html:586
-#: templates/base.html:611 templates/social/feed.html:3
+#: templates/base.html:156 templates/base.html:378 templates/base.html:594
+#: templates/base.html:619 templates/social/feed.html:3
 #: templates/social/feed.html:45 tests/test_phase2.py:166
 msgid "Feed"
 msgstr ""
 
-#: templates/base.html:159 templates/base.html:379
+#: templates/base.html:161 templates/base.html:381
 #: templates/social/people.html:2 templates/social/people.html:8
 #: templates/social/search.html:32 tests/test_phase2.py:167
 #: tests/test_phase2.py:171
 msgid "People"
 msgstr ""
 
-#: templates/base.html:164 templates/base.html:382 templates/base.html:614
+#: templates/base.html:166 templates/base.html:384 templates/base.html:622
 #: templates/social/spaces.html:3 templates/social/spaces.html:9
 msgid "Spaces"
 msgstr ""
 
-#: templates/base.html:170 templates/base.html:385 templates/base.html:617
+#: templates/base.html:172 templates/base.html:387 templates/base.html:625
 msgid "Needs"
 msgstr ""
 
-#: templates/base.html:176 templates/base.html:418
+#: templates/base.html:178 templates/base.html:420
 #: templates/social/search.html:82
 msgid "Opportunities"
 msgstr ""
 
-#: templates/base.html:179 templates/base.html:422
+#: templates/base.html:181 templates/base.html:424
 #: templates/bounties/board.html:4 templates/bounties/board.html:13
 msgid "All Opportunities"
 msgstr ""
 
-#: templates/base.html:187 templates/base.html:392
+#: templates/base.html:189 templates/base.html:394
 #: templates/groups/space.html:21
 msgid "Deals"
 msgstr ""
 
-#: templates/base.html:188 templates/base.html:396 templates/base.html:425
+#: templates/base.html:190 templates/base.html:398 templates/base.html:427
 msgid "All deals"
 msgstr ""
 
-#: templates/base.html:193 templates/base.html:429
+#: templates/base.html:195 templates/base.html:431
 #: templates/social/pledges.html:2 templates/social/pledges.html:8
 msgid "Human-reviewed hiring pledge"
 msgstr ""
 
-#: templates/base.html:194 templates/base.html:430
+#: templates/base.html:196 templates/base.html:432
 msgid "Employer pledge register"
 msgstr ""
 
-#: templates/base.html:212
+#: templates/base.html:214
 msgid "Search people, posts, opportunities…"
 msgstr ""
 
-#: templates/base.html:212 templates/base.html:402
+#: templates/base.html:214 templates/base.html:404
 #: templates/bounties/board.html:46
 #: templates/bounties/recruitment_board.html:21
 #: templates/bounties/services_board.html:21 templates/deals/board.html:49
@@ -1909,152 +1908,156 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: templates/base.html:233 templates/base.html:242 templates/base.html:406
+#: templates/base.html:235 templates/base.html:244 templates/base.html:408
 #: templates/social/notifications.html:3 templates/social/notifications.html:10
 msgid "Notifications"
 msgstr ""
 
-#: templates/base.html:243 templates/social/notifications.html:14
+#: templates/base.html:245 templates/social/notifications.html:14
 msgid "Mark all read"
 msgstr ""
 
-#: templates/base.html:249 templates/social/notifications.html:48
+#: templates/base.html:251 templates/social/notifications.html:48
 msgid "New"
 msgstr ""
 
-#: templates/base.html:257 templates/social/notifications.html:55
+#: templates/base.html:259 templates/social/notifications.html:55
 msgid "Earlier"
 msgstr ""
 
-#: templates/base.html:265
+#: templates/base.html:267
 msgid "No notifications yet."
 msgstr ""
 
-#: templates/base.html:268
+#: templates/base.html:270
 msgid "View all notifications"
 msgstr ""
 
-#: templates/base.html:272 templates/base.html:410 templates/base.html:599
+#: templates/base.html:274 templates/base.html:412 templates/base.html:607
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
 #: templates/messages/index.html:7
 msgid "Messages"
 msgstr ""
 
-#: templates/auth/login.html:3 templates/base.html:279 templates/base.html:368
-#: templates/base.html:620 templates/social/feed.html:37
+#: templates/auth/login.html:3 templates/base.html:281 templates/base.html:370
+#: templates/base.html:628 templates/social/feed.html:37
 msgid "Login"
 msgstr ""
 
-#: templates/base.html:303
+#: templates/base.html:305
 msgid "Account menu"
 msgstr ""
 
-#: templates/base.html:312 templates/base.html:364 templates/base.html:603
+#: templates/base.html:314 templates/base.html:366 templates/base.html:611
 #: templates/profile/public.html:3 templates/profile/view.html:106
 msgid "Profile"
 msgstr ""
 
-#: templates/base.html:313 templates/base.html:446
+#: templates/base.html:315 templates/base.html:448
 #: templates/social/saved.html:3
 msgid "Saved"
 msgstr ""
 
-#: templates/base.html:314 templates/base.html:437
+#: templates/base.html:316 templates/base.html:439
 msgid "My Referrals"
 msgstr ""
 
-#: templates/base.html:315 templates/base.html:440
+#: templates/base.html:317 templates/base.html:442
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
 msgid "My Stakes"
 msgstr ""
 
-#: templates/base.html:316 templates/base.html:443
+#: templates/base.html:318 templates/base.html:445
 #: templates/social/notifications.html:29
 msgid "Payouts"
 msgstr ""
 
-#: templates/base.html:317 templates/base.html:449
+#: templates/base.html:319 templates/base.html:451
 msgid "Analytics"
 msgstr ""
 
-#: templates/base.html:318 templates/base.html:452
+#: templates/base.html:320 templates/base.html:454
 #: templates/social/analytics.html:105 templates/social/analytics.html:243
 msgid "Pro"
 msgstr ""
 
-#: templates/base.html:320 templates/base.html:456
+#: templates/base.html:322 templates/base.html:458
 msgid "Admin"
 msgstr ""
 
-#: templates/base.html:323
+#: templates/base.html:325
 msgid "Appearance"
 msgstr ""
 
-#: templates/base.html:324 templates/base.html:480
+#: templates/base.html:326 templates/base.html:482
 msgid "Light"
 msgstr ""
 
-#: templates/base.html:325 templates/base.html:481
+#: templates/base.html:327 templates/base.html:483
 msgid "Dark"
 msgstr ""
 
-#: templates/base.html:326 templates/base.html:482
+#: templates/base.html:328 templates/base.html:484
 msgid "System"
 msgstr ""
 
-#: templates/base.html:328 templates/base.html:487
+#: templates/base.html:330 templates/base.html:489
 msgid "Logout"
 msgstr ""
 
-#: templates/base.html:544
+#: templates/base.html:546
 msgid "Connecting talent with opportunity across the globe."
 msgstr ""
 
-#: templates/base.html:545 templates/index.html:26
+#: templates/base.html:547 templates/index.html:24
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
 msgstr ""
 
-#: templates/base.html:549
+#: templates/base.html:548
+msgid "Paid2Match on social media"
+msgstr ""
+
+#: templates/base.html:557
 msgid "Our Opportunities"
 msgstr ""
 
-#: templates/base.html:565
+#: templates/base.html:573
 msgid "Legal"
 msgstr ""
 
-#: templates/auth/settings.html:40 templates/base.html:567
+#: templates/auth/settings.html:40 templates/base.html:575
 #: templates/help.html:3 templates/help.html:12
 msgid "Help"
 msgstr ""
 
-#: templates/base.html:568 templates/legal/privacy.html:3
+#: templates/base.html:576 templates/legal/privacy.html:3
 #: templates/legal/privacy.html:9
 msgid "Privacy Policy"
 msgstr ""
 
-#: templates/base.html:569 templates/legal/terms.html:3
+#: templates/base.html:577 templates/legal/terms.html:3
 #: templates/legal/terms.html:9
 msgid "Terms of Service"
 msgstr ""
 
-#: templates/base.html:570 templates/legal/cookies.html:3
+#: templates/base.html:578 templates/legal/cookies.html:3
 #: templates/legal/cookies.html:9
 msgid "Cookie Policy"
 msgstr ""
 
-#: templates/base.html:576
+#: templates/base.html:584
 msgid "All rights reserved."
 msgstr ""
 
-#: templates/base.html:584 templates/base.html:609
+#: templates/base.html:592 templates/base.html:617
 msgid "Primary"
 msgstr ""
 
-#: templates/base.html:589
+#: templates/base.html:597
 msgid "Discover"
 msgstr ""
 
-#: templates/base.html:595
+#: templates/base.html:603
 msgid "Alerts"
 msgstr ""
 
@@ -2281,7 +2284,7 @@ msgid ""
 "extra 3 percent that comes straight back once the step is confirmed."
 msgstr ""
 
-#: templates/help.html:67
+#: templates/help.html:67 templates/index.html:89
 msgid ""
 "If anything goes wrong, a dispute freezes the money and an admin "
 "arbitrates."
@@ -2342,116 +2345,253 @@ msgstr ""
 msgid "We reply within a few business days."
 msgstr ""
 
-#: templates/index.html:5 templates/index.html:6 templates/index.html:18
-msgid "The safe checkout for social media."
+#: templates/index.html:5
+msgid "Paid2Match — Safe Checkout for Facebook Referrals & Deals"
 msgstr ""
 
-#: templates/index.html:20
+#: templates/index.html:6
 msgid ""
-"Your money is held until both sides are happy. The person who connected "
-"you gets paid. Your group admin settles it if something goes wrong."
+"Found it on Facebook? Do not send money blind. Paid2Match is the safe "
+"checkout for social media referrals, gigs, goods and group deals — money "
+"moves only when both sides confirm."
 msgstr ""
 
-#: templates/index.html:22 tests/test_phase2.py:165 tests/test_phase2.py:170
-msgid "Join the network"
+#: templates/index.html:17
+msgid "THE SAFE CHECKOUT FOR SOCIAL MEDIA"
 msgstr ""
 
-#: templates/index.html:23
-msgid "Explore the Feed"
+#: templates/index.html:18
+msgid "YOU FOUND THEM ON FACEBOOK."
 msgstr ""
 
-#: templates/index.html:28
+#: templates/index.html:18
+msgid "DON'T SEND THE MONEY BLIND!!!"
+msgstr ""
+
+#: templates/index.html:19
+msgid ""
+"Facebook connects you. It does not protect your money. Paid2Match does: "
+"Stripe holds the money on your card at checkout, and it only moves when "
+"both sides confirm."
+msgstr ""
+
+#: templates/index.html:21 templates/index.html:59 templates/index.html:94
+#: templates/index.html:289
+msgid "POST A PAID NEED — FREE"
+msgstr ""
+
+#: templates/index.html:22
+msgid "I RUN A GROUP"
+msgstr ""
+
+#: templates/index.html:24
+msgid "Free to join. Nobody pays to earn."
+msgstr ""
+
+#: templates/index.html:30
+msgid "THIS IS HOW PEOPLE LOSE MONEY EVERY DAY"
+msgstr ""
+
+#: templates/index.html:31
+msgid "Examples only — not our users, not our numbers. The pattern is real."
+msgstr ""
+
+#: templates/index.html:34 templates/index.html:40 templates/index.html:46
+msgid "EXAMPLE"
+msgstr ""
+
+#: templates/index.html:36
+msgid "THE AGENCY GOT PAID. YOUR FRIEND GOT $0."
+msgstr ""
+
+#: templates/index.html:37
+msgid ""
+"Example: a company pays an agency to find one worker. The friend who "
+"actually knew the right person gets nothing."
+msgstr ""
+
+#: templates/index.html:42
+msgid "YOU RUN THE GROUP. YOU EARN NOTHING."
+msgstr ""
+
+#: templates/index.html:43
+msgid ""
+"Example: your Facebook group connects buyers, sellers and workers every "
+"day — and every dollar walks past you."
+msgstr ""
+
+#: templates/index.html:47
+msgid "GONE"
+msgstr ""
+
+#: templates/index.html:48
+msgid "YOU SENT THE DEPOSIT. THEY VANISHED."
+msgstr ""
+
+#: templates/index.html:49
+msgid ""
+"Example: a stranger from a group chat asks for an e-transfer first. No "
+"hold, no dispute, no money back."
+msgstr ""
+
+#: templates/index.html:57
+msgid "BUT WAIT — THIS IS NOT ALL."
+msgstr ""
+
+#: templates/index.html:58
+msgid ""
+"Now the same three stories run through a safe checkout: the referrer gets"
+" paid, the group admin sets the split, and the deposit cannot vanish — "
+"both sides confirm before money moves."
+msgstr ""
+
+#: templates/index.html:65
+msgid "WHO GETS PAID? YOU SET THE SPLIT."
+msgstr ""
+
+#: templates/index.html:66
+msgid ""
+"Group hire example — drag the slider. Percentages apply after Stripe "
+"fees; the exact rate locks when the need is posted."
+msgstr ""
+
+#: templates/index.html:68
+msgid "Example reward (CAD)"
+msgstr ""
+
+#: templates/index.html:70
+msgid "Referrer share"
+msgstr ""
+
+#: templates/index.html:74 templates/payments/payouts.html:125
+#: templates/payments/payouts.html:194
+msgid "Group admin"
+msgstr ""
+
+#: templates/index.html:77
+msgid ""
+"Illustration before Stripe fees. Outside a group, referrers keep 80 "
+"percent and Paid2Match keeps 20 percent."
+msgstr ""
+
+#: templates/index.html:84
+msgid "THE RULES. PLAIN. NO FINE-PRINT TRICKS."
+msgstr ""
+
+#: templates/index.html:87
 msgid ""
 "Free to join. Paid2Match keeps 5 percent on deals and group hires, 20 "
 "percent on other referrals. A 3 percent fee applies on paid needs, group "
 "buys, events and collections."
 msgstr ""
 
-#: templates/index.html:38
+#: templates/index.html:88 templates/partials/how_it_works.html:18
+msgid ""
+"Stripe holds the money on your card at checkout. It only moves when both "
+"sides confirm."
+msgstr ""
+
+#: templates/index.html:90
+msgid ""
+"Group admins set their own referrer and admin split. The rate locks when "
+"the need is posted."
+msgstr ""
+
+#: templates/index.html:91
+msgid ""
+"Nobody pays to join or to earn. Rewards are referrals — people get paid "
+"for real introductions and real deals."
+msgstr ""
+
+#: templates/index.html:95
+msgid "Read how it works"
+msgstr ""
+
+#: templates/index.html:107
 msgid "Pay safe for all of it"
 msgstr ""
 
-#: templates/index.html:39
+#: templates/index.html:108
 msgid ""
 "One safe checkout for everything you find on social media — pick what you"
 " are looking for."
 msgstr ""
 
-#: templates/index.html:63
+#: templates/index.html:132
 msgid ""
 "We are a new way to socialize and pay or get paid. Payments are powered "
 "by Stripe Connect!"
 msgstr ""
 
-#: templates/index.html:77 templates/partials/get_paid.html:15
+#: templates/index.html:146 templates/partials/get_paid.html:15
 #: templates/payments/payouts.html:34 templates/profile/view.html:164
 msgid "Set up payouts"
 msgstr ""
 
-#: templates/index.html:94
+#: templates/index.html:163
 msgid "Paid out so far"
 msgstr ""
 
-#: templates/index.html:95
+#: templates/index.html:164
 msgid "Real money paid to real people for referrals."
 msgstr ""
 
-#: templates/index.html:102
+#: templates/index.html:171
 msgid "See the wins"
 msgstr ""
 
-#: templates/index.html:118
+#: templates/index.html:187
 msgid "Fresh from the network"
 msgstr ""
 
-#: templates/index.html:119 templates/social/saved.html:22
+#: templates/index.html:188 templates/social/saved.html:22
 msgid "Open the Feed"
 msgstr ""
 
-#: templates/index.html:121
+#: templates/index.html:190
 msgid "What people are posting right now."
 msgstr ""
 
-#: templates/index.html:134
+#: templates/index.html:203
 msgid "The network is just waking up"
 msgstr ""
 
-#: templates/index.html:135
+#: templates/index.html:204
 msgid ""
 "No posts yet — be the first to say hello, share a win, or ask the network"
 " for help."
 msgstr ""
 
-#: templates/index.html:136
+#: templates/index.html:205
 msgid "Be the first to post"
 msgstr ""
 
-#: templates/index.html:148 templates/social/feed.html:176
+#: templates/index.html:217 templates/social/feed.html:176
 msgid "Top Helpers"
 msgstr ""
 
-#: templates/index.html:149
+#: templates/index.html:218
 msgid "People who completed the most referrals — the heart of the network."
 msgstr ""
 
-#: templates/index.html:158 templates/social/feed.html:24
+#: templates/index.html:227 templates/social/feed.html:24
 #: templates/social/feed.html:181 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "karma"
 msgstr ""
 
-#: templates/index.html:158 templates/profile/public.html:72
+#: templates/index.html:227 templates/profile/public.html:72
 #: templates/profile/view.html:79 templates/social/analytics.html:32
 #: templates/social/feed.html:24 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "Helped"
 msgstr ""
 
-#: templates/index.html:174
+#: templates/index.html:243
 msgid "Referrals — our signature"
 msgstr ""
 
-#: templates/index.html:175
+#: templates/index.html:244
 msgid ""
 "Know someone for the job? Get paid for the introduction. Open needs from "
 "the community — refer someone you know and earn the reward."
@@ -2465,26 +2605,26 @@ msgstr ""
 #: templates/bounties/services_board.html:69
 #: templates/bounties/services_board.html:79 templates/deals/board.html:71
 #: templates/deals/detail.html:18 templates/groups/space.html:33
-#: templates/index.html:185 templates/index.html:198
+#: templates/index.html:254 templates/index.html:267
 #: templates/social/_composer.html:77 templates/social/_post_card.html:103
 msgid "Free"
 msgstr ""
 
-#: templates/index.html:207
+#: templates/index.html:276
 msgid "View"
 msgstr ""
 
-#: templates/index.html:214
+#: templates/index.html:283
 msgid "View All"
 msgstr ""
 
-#: templates/index.html:216
+#: templates/index.html:285
 msgid ""
 "Every employer on our register pledges human-reviewed hiring — no AI "
 "screening, a human response within 5 business days."
 msgstr ""
 
-#: templates/index.html:216 templates/social/feed.html:190
+#: templates/index.html:285 templates/social/feed.html:190
 msgid "See who pledged"
 msgstr ""
 
@@ -5162,12 +5302,6 @@ msgstr ""
 msgid "Pay safe"
 msgstr ""
 
-#: templates/partials/how_it_works.html:18
-msgid ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm."
-msgstr ""
-
 #: templates/partials/how_it_works.html:22
 msgid "Both sides happy"
 msgstr ""
@@ -5662,10 +5796,6 @@ msgstr ""
 
 #: templates/payments/payouts.html:125
 msgid "Your share of a hire from your Facebook group"
-msgstr ""
-
-#: templates/payments/payouts.html:125 templates/payments/payouts.html:194
-msgid "Group admin"
 msgstr ""
 
 #: templates/payments/payouts.html:142 templates/payments/payouts.html:211
@@ -7917,6 +8047,10 @@ msgstr ""
 
 #: templates/wins/wall.html:44
 msgid "Browse referral needs"
+msgstr ""
+
+#: tests/test_phase2.py:165 tests/test_phase2.py:170
+msgid "Join the network"
 msgstr ""
 
 #: utils/bumps.py:112

@@ -3257,3 +3257,55 @@ input.admin-email-input { width: 180px !important; }
     background: rgba(217, 164, 65, 0.16);
     border-color: var(--p2m-accent);
 }
+
+/* ============ BEAST HOMEPAGE (2026-12-21) ============
+   Screaming Mister Beast style in brand palette: navy #1B2A4A,
+   cream #FAF7F4, terracotta #D9481C, red #C8102E, gold #D9A441.
+   Attention sections scream; rules/calculator stay calm and plain.
+   No fake proof — example cards are labelled EXAMPLE. */
+.beast-hero{background:radial-gradient(ellipse at 50% -10%,#2A3F6E 0%,#1B2A4A 55%,#121E38 100%);color:#FAF7F4;border-bottom:6px solid #D9A441}
+.beast-kicker{font-weight:800;letter-spacing:.18em;color:#D9A441;font-size:.85rem;margin-bottom:1rem}
+.beast-title{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(2.1rem,7.5vw,4.6rem);line-height:1.02;text-transform:uppercase;color:#FAF7F4;margin-bottom:1.25rem;overflow-wrap:break-word}
+.beast-title-red{color:#FFD166;text-shadow:3px 3px 0 #C8102E}
+.beast-sub{max-width:720px;font-size:clamp(1.05rem,2.6vw,1.3rem);color:rgba(250,247,244,.92)}
+.beast-btn-main{background:#C8102E;color:#fff;font-weight:900;letter-spacing:.02em;border:3px solid #FAF7F4;border-radius:999px;padding:.9rem 1.8rem;box-shadow:0 6px 0 #7A0A1D}
+.beast-btn-main:hover,.beast-btn-main:focus{background:#E01636;color:#fff;transform:translateY(-2px)}
+.beast-btn-alt{background:#D9A441;color:#1B2A4A;font-weight:900;border:3px solid #1B2A4A;border-radius:999px;padding:.9rem 1.8rem;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.beast-btn-alt:hover,.beast-btn-alt:focus{background:#E8B95C;color:#1B2A4A}
+.beast-trust{margin-top:1.4rem;color:rgba(250,247,244,.85);font-weight:600}
+.beast-examples{background:#FAF7F4;color:#1B2A4A}
+[data-bs-theme="dark"] .beast-examples{background:#141A2E;color:#FAF7F4}
+.beast-h2{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(1.7rem,5.5vw,3rem);text-transform:uppercase;line-height:1.08}
+.beast-example-note{color:inherit;opacity:.75;font-weight:600}
+.beast-card{border-radius:20px;padding:1.6rem;border:4px solid #1B2A4A;box-shadow:8px 8px 0 rgba(27,42,74,.9)}
+.beast-card-red{background:#C8102E;color:#fff}
+.beast-card-gold{background:#D9A441;color:#1B2A4A}
+.beast-card-terra{background:#D9481C;color:#fff}
+.beast-card-tag{display:inline-block;background:#1B2A4A;color:#FFD166;font-weight:900;letter-spacing:.14em;font-size:.75rem;padding:.25rem .7rem;border-radius:999px}
+.beast-card-num{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(2.6rem,8vw,4rem);line-height:1;margin:.6rem 0}
+.beast-card h3{font-weight:900;text-transform:uppercase;font-size:1.25rem;line-height:1.2}
+.beast-butwait{background:#C8102E;color:#fff;border-top:6px solid #1B2A4A;border-bottom:6px solid #1B2A4A}
+.beast-butwait-title{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(2rem,7vw,4rem);text-transform:uppercase;color:#FFD166;text-shadow:3px 3px 0 #1B2A4A}
+.beast-butwait .beast-sub{color:#fff}
+.beast-calc{background:#1B2A4A;color:#FAF7F4}
+.beast-calc-box{max-width:760px;background:#FAF7F4;color:#1B2A4A;border-radius:20px;border:4px solid #D9A441;padding:1.6rem;box-shadow:8px 8px 0 rgba(0,0,0,.4)}
+.beast-calc-label{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
+.beast-calc-input{font-size:1.4rem;font-weight:800;border:3px solid #1B2A4A;border-radius:12px}
+.beast-range{height:2rem}
+.beast-range::-webkit-slider-thumb{background:#C8102E;border:3px solid #1B2A4A;width:30px;height:30px}
+.beast-range::-moz-range-thumb{background:#C8102E;border:3px solid #1B2A4A;width:26px;height:26px}
+.beast-calc-num{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(1.5rem,6vw,2.6rem);color:#C8102E;margin-bottom:0;overflow-wrap:break-word}
+.beast-calc-who{font-weight:700}
+.beast-rules{background:#FAF7F4;color:#1B2A4A}
+[data-bs-theme="dark"] .beast-rules{background:#141A2E;color:#FAF7F4}
+.beast-rules-box{max-width:820px;border:4px solid #1B2A4A;border-radius:20px;padding:1.8rem;background:var(--p2m-surface,#fff);color:var(--p2m-text,#1B2A4A)}
+.beast-rules-box li{margin-bottom:.8rem;font-size:1.05rem}
+.beast-sticky-cta{display:none}
+@media (max-width:767px){
+  .beast-ctas .btn{width:100%}
+  .beast-sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1040;background:#C8102E;color:#fff;text-align:center;font-weight:900;padding:.95rem 1rem;border:3px solid #FAF7F4;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-decoration:none}
+  .beast-sticky-cta:hover,.beast-sticky-cta:focus{color:#fff;background:#E01636}
+}
+.footer-social{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.footer-social a{display:inline-flex;align-items:center;gap:.45rem;background:#FAF7F4;color:#1B2A4A;font-weight:800;border:2px solid #D9A441;border-radius:999px;padding:.45rem .9rem}
+.footer-social a:hover,.footer-social a:focus{background:#D9A441;color:#1B2A4A}

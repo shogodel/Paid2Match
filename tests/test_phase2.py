@@ -93,7 +93,7 @@ class TestPWA:
         assert r.status_code == 200
         assert r.content_type.startswith('application/javascript')
         body = r.data.decode()
-        assert 'p2m-v17' in body
+        assert 'p2m-v18' in body
         assert '/offline' in body
         # Auth/API/POSTs are network-only, never cached.
         assert '/auth/' in body
@@ -289,21 +289,21 @@ class TestI18n:
     def test_homepage_differs_in_french(self, client):
         en = client.get('/').data
         assert b'<html lang="en">' in en
-        assert b'Join the network' in en
+        assert b'POST A PAID NEED' in en
         client.get('/set-language/fr')
         _clear_babel_locale_cache()
         fr = client.get('/').data
         assert fr != en
         assert b'<html lang="fr">' in fr
-        assert 'Rejoindre le réseau'.encode() in fr
-        assert b'Join the network' not in fr
+        assert 'PUBLIER UN BESOIN PAYANT'.encode() in fr
+        assert b'POST A PAID NEED' not in fr
 
     def test_homepage_in_spanish(self, client):
         client.get('/set-language/es')
         _clear_babel_locale_cache()
         es = client.get('/').data
         assert b'<html lang="es">' in es
-        assert 'Unirse a la red'.encode() in es
+        assert 'PUBLICA UNA NECESIDAD PAGADA'.encode() in es
 
     def test_switcher_returns_to_current_page(self, client):
         r = client.get('/set-language/fr?next=/social/spaces')

@@ -150,7 +150,7 @@ class TestServiceCardTitles320px:
     def test_service_worker_cache_bumped(self, client):
         resp = client.get('/sw.js')
         assert resp.status_code == 200
-        assert 'p2m-v17' in resp.get_data(as_text=True)
+        assert 'p2m-v18' in resp.get_data(as_text=True)
 
 
 # ---------------------------------------------------------------------------

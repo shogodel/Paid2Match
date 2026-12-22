@@ -64,12 +64,12 @@ def _make_deal(poster, kind='gig', price=100, **kwargs):
 class TestHero:
     def test_approved_hero_copy(self, client):
         html = client.get('/').data.decode()
-        assert 'The safe checkout for social media.' in html
+        # Beast homepage 2026-12-21 supersedes the Phase 7 hero.
+        assert 'THE SAFE CHECKOUT FOR SOCIAL MEDIA' in html
+        assert 'YOU FOUND THEM ON FACEBOOK.' in html
+        assert 'SEND THE MONEY BLIND' in html
         assert ('Found it on Facebook? Pay safe here. '
                 'Offering it? Get paid here.') in html
-        assert ('Your money is held until both sides are happy. '
-                'The person who connected you gets paid. '
-                'Your group admin settles it if something goes wrong.') in html
 
     def test_old_hero_headline_gone(self, client):
         html = client.get('/').data.decode()
@@ -107,7 +107,7 @@ class TestServicesRow:
         referrals spotlight heading is gated on featured needs
         existing, so it is absent on this empty homepage too.)"""
         html = client.get('/').data.decode()
-        hero_pos = html.index('The safe checkout for social media.')
+        hero_pos = html.index('YOU FOUND THEM ON FACEBOOK.')
         for section in ('How it works', 'How you get paid',
                         'We are a new way to socialize and pay or '
                         'get paid'):
@@ -239,12 +239,16 @@ class TestMetaDescriptions:
         SEO update: the homepage og/twitter descriptions mirror
         the meta description, so both carry the positioning line
         first, then the both-ways line, translated."""
-        fr_line = ('Le paiement sécurisé pour les réseaux sociaux. '
-                   'Trouvé sur Facebook ? Payez en sécurité ici. '
-                   'Vous offrez quelque chose ? Faites-vous payer ici.')
-        en_line = ('The safe checkout for social media. '
-                   'Found it on Facebook? Pay safe here. '
-                   'Offering it? Get paid here.')
+        fr_line = ("Trouvé sur Facebook ? N&#39;envoyez pas "
+                   "d&#39;argent à l&#39;aveugle. Paid2Match est le "
+                   "paiement sécurisé pour les recommandations, "
+                   "services, biens et transactions de groupe sur "
+                   "les réseaux sociaux — l&#39;argent ne bouge que "
+                   "lorsque les deux parties confirment.")
+        en_line = ('Found it on Facebook? Do not send money blind. '
+                   'Paid2Match is the safe checkout for social '
+                   'media referrals, gigs, goods and group deals '
+                   '— money moves only when both sides confirm.')
         with client.session_transaction() as sess:
             sess['language'] = 'fr'
         from flask import g
