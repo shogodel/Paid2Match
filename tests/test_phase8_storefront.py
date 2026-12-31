@@ -108,12 +108,11 @@ class TestPhase8HomepageReframe:
         assert r.status_code == 200
         body = r.data.decode()
         assert 'How it works' in body
-        assert 'We are a new way to socialize' in body
-        assert 'Payments are powered by Stripe Connect' in body
-        assert 'How you get paid' in body
-        assert 'Set up payouts' in body
-        assert 'Find it' in body
-        assert 'Pay safe' in body
+        assert 'PEER-TO-PEER SOCIAL PAYMENTS' in body
+        assert 'All payments secured with Stripe Connect' in body
+        assert 'Four steps. No blind payments.' in body
+        assert 'Pay someone safe' in body
+        assert 'Get paid safe' in body
         assert 'Top Helpers' not in body
         assert 'No helpers yet' not in body
         assert 'Referrals — our signature' not in body

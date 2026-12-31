@@ -64,12 +64,11 @@ def _make_deal(poster, kind='gig', price=100, **kwargs):
 class TestHero:
     def test_approved_hero_copy(self, client):
         html = client.get('/').data.decode()
-        # Beast homepage 2026-12-21 supersedes the Phase 7 hero.
-        assert 'THE SAFE CHECKOUT FOR SOCIAL MEDIA' in html
-        assert 'YOU FOUND THEM ON FACEBOOK.' in html
-        assert 'SEND THE MONEY BLIND' in html
-        assert ('Found it on Facebook? Pay safe here. '
-                'Offering it? Get paid here.') in html
+        # P2P homepage 2026-12-31 supersedes the Beast hero.
+        assert 'PEER-TO-PEER SOCIAL PAYMENTS' in html
+        assert 'You found them online.' in html
+        assert 'pay blindly' in html
+        assert 'All payments secured with Stripe Connect' in html
 
     def test_old_hero_headline_gone(self, client):
         html = client.get('/').data.decode()
@@ -107,10 +106,9 @@ class TestServicesRow:
         referrals spotlight heading is gated on featured needs
         existing, so it is absent on this empty homepage too.)"""
         html = client.get('/').data.decode()
-        hero_pos = html.index('YOU FOUND THEM ON FACEBOOK.')
-        for section in ('How it works', 'How you get paid',
-                        'We are a new way to socialize and pay or '
-                        'get paid'):
+        hero_pos = html.index('You found them online.')
+        for section in ('How it works', 'Four steps. No blind payments.',
+                        'Fresh from the network'):
             assert section in html, f'missing section: {section}'
             assert html.index(section) > hero_pos, (
                 f'{section} renders above the hero')

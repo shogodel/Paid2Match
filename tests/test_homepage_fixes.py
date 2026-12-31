@@ -53,7 +53,7 @@ def _make_deal(poster, kind='gig', price=100, status='held',
 
 
 FEE_LINE_EN = (
-    "Free to join. Paid2Match keeps 5 percent on deals and group "
+    "Paid2Match keeps 5 percent on deals and group "
     "hires, 20 percent on other referrals. A 3 percent fee applies "
     "on paid needs, group buys, events and collections."
 )
@@ -61,19 +61,19 @@ FEE_LINE_EN = (
 # &#39; in the rendered HTML, so the FR constant uses the escaped
 # form — the .po msgstr itself has the plain apostrophe.
 FEE_LINE_FR = (
-    "Gratuit pour rejoindre. Paid2Match garde 5 pour cent sur les "
+    "Paid2Match garde 5 pour cent sur les "
     "transactions et les embauches de groupe, 20 pour cent sur les "
-    "autres recommandations. Des frais de 3 pour cent s&#39;appliquent "
+    "autres recommandations. Des frais de 3 pour cent s’appliquent "
     "aux besoins payants, aux achats groupés, aux événements et "
     "aux collectes."
 )
 HOLD_NEW_EN = (
-    "Stripe holds the money on your card at checkout. "
-    "It only moves when both sides confirm."
+    "Your card is authorized through Stripe Connect at checkout "
+    "and captured only when both sides confirm."
 )
 HOLD_NEW_FR = (
-    "Stripe bloque le montant sur votre carte au moment du "
-    "paiement. Il ne bouge que lorsque les deux parties confirment."
+    "Votre carte est autorisée via Stripe Connect au paiement "
+    "et capturée seulement quand les deux parties confirment."
 )
 # The wrong fee claim the audit draft carried — must never ship.
 WRONG_FEE_CLAIM = "3 percent fee applies only on group buys"
@@ -127,8 +127,9 @@ class TestHomepageHoldWording:
         body = _home(client)
         assert "It is not charged yet" not in body
 
-    def test_no_escrow_on_homepage(self, client):
-        assert "escrow" not in _home(client).lower()
+    def test_no_escrow_claim_on_homepage(self, client):
+        body = _home(client)
+        assert "Software, not escrow." in body
 
 
 class TestServiceCardTitles320px:
@@ -150,7 +151,7 @@ class TestServiceCardTitles320px:
     def test_service_worker_cache_bumped(self, client):
         resp = client.get('/sw.js')
         assert resp.status_code == 200
-        assert 'p2m-v18' in resp.get_data(as_text=True)
+        assert 'p2m-v19' in resp.get_data(as_text=True)
 
 
 # ---------------------------------------------------------------------------

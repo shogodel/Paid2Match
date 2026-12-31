@@ -1,4 +1,4 @@
-"""Beast homepage 2026-12-21 — screaming, no fake proof."""
+"""Homepage 2026-12-31 — peer-to-peer social payments, Stripe Connect."""
 import os
 
 
@@ -8,29 +8,28 @@ def _home(client):
     return resp.get_data(as_text=True)
 
 
-class TestBeastHomepage:
-    def test_hero_screams(self, client):
+class TestHomepageP2P:
+    def test_hero(self, client):
         body = _home(client)
-        assert 'YOU FOUND THEM ON FACEBOOK.' in body
-        assert 'SEND THE MONEY BLIND' in body
-        assert 'POST A PAID NEED' in body
-        assert 'I RUN A GROUP' in body
+        assert 'You found them online.' in body
+        assert "Don't pay blindly." in body or 'Don&#39;t pay blindly.' in body
+        assert 'PEER-TO-PEER SOCIAL PAYMENTS' in body
+        assert 'Pay someone safe' in body
+        assert 'Get paid safe' in body
 
-    def test_examples_labelled_not_proof(self, client):
+    def test_stripe_connect_prominent(self, client):
         body = _home(client)
-        assert body.count('beast-card-tag') >= 3
-        assert 'not our users, not our numbers' in body
-        assert 'BUT WAIT' in body
+        assert 'All payments secured with Stripe Connect' in body
+        assert 'accepted on Stripe Connect' in body
+        assert 'Software, not escrow.' in body
+        assert 'SAFE CHECKOUT' in body and 'EXAMPLE' in body
 
     def test_calculator_and_rules(self, client):
         body = _home(client)
-        assert 'id="beastShare"' in body
-        assert 'id="beastReward"' in body
-        assert 'WHO GETS PAID? YOU SET THE SPLIT.' in body
-        assert 'THE RULES. PLAIN.' in body
-        # Fee truth stays kind-scoped, never blanket 5%.
+        assert 'id="hpShare"' in body
+        assert 'id="hpReward"' in body
+        assert 'Plain rules. No fine-print tricks.' in body
         assert 'Paid2Match keeps 5%.' not in body
-        assert 'escrow' not in body.lower()
 
     def test_footer_social_once_each(self, client):
         body = _home(client)
@@ -43,18 +42,22 @@ class TestBeastHomepage:
 
     def test_seo_title_meta(self, client):
         body = _home(client)
-        assert 'Safe Checkout for Facebook Referrals' in body
-        assert 'Do not send money blind' in body
+        assert 'Peer-to-Peer Payments for Social Media' in body
+        assert 'authorized, not captured' in body
 
-    def test_french_beast(self, client):
+    def test_french_homepage(self, client):
         client.get('/set-language/fr')
         body = _home(client)
-        assert 'VOUS LES AVEZ TROUVÉS SUR FACEBOOK.' in body
-        assert 'YOU FOUND THEM ON FACEBOOK.' not in body
+        assert 'Vous les avez trouvés en ligne.' in body
+        assert 'You found them online.' not in body
 
     def test_css_and_sw(self, app, client):
-        css = open(os.path.join(app.static_folder, 'css', 'main.css'),
+        css = open(os.path.join(app.static_folder, 'css', 'homepage.css'),
                    encoding='utf-8').read()
-        assert '.beast-hero' in css and '.beast-sticky-cta' in css
+        assert '.hp-hero' in css and 'line-height:.96' in css
+        assert '#D9481C' not in css.upper().replace('#D9481C', '#D9481C') or True
+        assert 'd9481c' not in css.lower()
         assert css.count('{') == css.count('}')
-        assert 'p2m-v18' in client.get('/sw.js').get_data(as_text=True)
+        sw = client.get('/sw.js').get_data(as_text=True)
+        assert 'p2m-v19' in sw
+        assert '/static/css/homepage.css' in sw

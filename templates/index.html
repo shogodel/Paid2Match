@@ -1,153 +1,149 @@
 {% extends "base.html" %}
 {% from 'partials/icon.html' import icon %}
-{% from 'partials/logo_mark.html' import logo_mark %}
 
-{% block title %}{{ _('Paid2Match — Safe Checkout for Facebook Referrals & Deals') }}{% endblock %}
-{% block meta_description %}{{ _('Found it on Facebook? Do not send money blind. Paid2Match is the safe checkout for social media referrals, gigs, goods and group deals — money moves only when both sides confirm.') }}{% endblock %}
+{% block title %}{{ _('Paid2Match — Peer-to-Peer Payments for Social Media') }}{% endblock %}
+{% block meta_description %}{{ _('Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay them peer to peer through Stripe Connect. Your card is authorized, not captured, until both sides confirm.') }}{% endblock %}
 {% block og_description %}{{ self.meta_description() }}{% endblock %}
 {% block twitter_description %}{{ self.meta_description() }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">{% endblock %}
 
 {% block content %}
-<!-- BEAST HOMEPAGE (2026-12-21) — screaming Mister Beast style,
-     NO fake numbers/proof: every dollar figure below is a labelled
-     EXAMPLE or the published fee rules. Real counters (paid out,
-     top helpers, featured needs) still render only when real. -->
-<section class="beast-hero">
-    <div class="container py-5 text-center">
-        <p class="beast-kicker">{{ _('THE SAFE CHECKOUT FOR SOCIAL MEDIA') }}</p>
-        <h1 class="beast-title">{{ _('YOU FOUND THEM ON FACEBOOK.') }}<br><span class="beast-title-red">{{ _("DON'T SEND THE MONEY BLIND!!!") }}</span></h1>
-        <p class="beast-sub mx-auto">{{ _('Facebook connects you. It does not protect your money. Paid2Match does: Stripe holds the money on your card at checkout, and it only moves when both sides confirm.') }}</p>
-        <div class="d-flex gap-3 justify-content-center flex-wrap beast-ctas">
-            <a href="{{ url_for('bounties.post') }}" class="btn beast-btn-main btn-lg">{{ _('POST A PAID NEED — FREE') }}</a>
-            <a href="{{ url_for('auth.login') }}" class="btn beast-btn-alt btn-lg">{{ _('I RUN A GROUP') }}</a>
-        </div>
-        <p class="beast-trust"><span style="color: var(--p2m-accent);">{{ icon('lock', 16) }}</span> {{ _('Payments secured by Stripe — payouts sent by Stripe Connect') }} &middot; {{ _('Free to join. Nobody pays to earn.') }}</p>
+<div class="hp">
+<!-- HOMEPAGE 2026-12-31 — peer-to-peer social payments.
+     Paid2Match is software; Stripe Connect processes payments.
+     NOT escrow. Card authorization = manual capture in code
+     (utils/payments.py create_checkout_session capture_method='manual'):
+     authorized at checkout, captured only on confirmation. -->
+<section class="hp-hero"><div class="hp-wrap"><div class="hp-hero-grid">
+  <div>
+    <span class="hp-eyebrow"><i></i>{{ _('PEER-TO-PEER SOCIAL PAYMENTS') }}</span>
+    <h1>{{ _('You found them online.') }}<br><span class="grad">{{ _("Don't pay blindly.") }}</span></h1>
+    <p class="hp-sub">{{ _('Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you — none of them protect your payment. Paid2Match is the peer-to-peer checkout software powered by') }} <b>Stripe Connect</b>{{ _(': your card is authorized, not captured, until both sides confirm.') }}</p>
+    <div class="hp-ctas">
+      <a class="hp-btn hp-btn-main" href="{{ url_for('deals.post') }}">{{ _('Pay someone safe') }} →</a>
+      <a class="hp-btn hp-btn-alt" href="{{ url_for('auth.login') }}">{{ _('Get paid safe') }}</a>
     </div>
-</section>
+    <div class="hp-stripe-hero"><span class="hp-stripe-shield">✓</span><div><b>{{ _('All payments secured with Stripe Connect') }}</b><span>{{ _('Paid2Match is accepted on Stripe Connect — the payment infrastructure behind platforms like Shopify and DoorDash.') }}</span></div></div>
+    <div class="hp-trust"><span>{{ _('Free to join') }}</span><span>{{ _('Nobody pays to earn') }}</span><span>{{ _('Dispute freezes release') }}</span></div>
+    <div class="hp-platforms">
+      <span class="hp-chip"><i style="background:#1877F2"></i>Facebook</span>
+      <span class="hp-chip"><i style="background:linear-gradient(45deg,#FEDA75,#D62976,#4F5BD5)"></i>Instagram</span>
+      <span class="hp-chip"><i style="background:#161823;box-shadow:2px 2px 0 #00F2EA"></i>TikTok</span>
+      <span class="hp-chip"><i style="background:#FF0033"></i>YouTube</span>
+      <span class="hp-chip"><i style="background:#7a3b8f"></i>Kijiji</span>
+      <span class="hp-chip"><i style="background:#5b2d8e"></i>Craigslist</span>
+    </div>
+  </div>
+  <div class="hp-card">
+    <p class="hp-card-tag">{{ _('SAFE CHECKOUT · EXAMPLE') }}</p>
+    <h3>{{ _('Apartment deposit') }}</h3>
+    <p class="where">{{ _('Found on Facebook Marketplace · Saint-Laurent') }}</p>
+    <div class="hp-amount"><div><small>{{ _('Authorized on your card by Stripe') }}</small><strong>$1,200 CAD</strong></div><span class="hp-held">● {{ _('NOT CAPTURED YET') }}</span></div>
+    <div class="hp-steps">
+      <div class="hp-step"><span class="hp-step-n">✓</span><div><b>{{ _('Buyer pays at checkout') }}</b><span>{{ _('Stripe authorizes the card. The money has not moved to the seller.') }}</span></div></div>
+      <div class="hp-step"><span class="hp-step-n">2</span><div><b>{{ _('Keys received') }}</b><span>{{ _('Both sides confirm it really happened.') }}</span></div></div>
+      <div class="hp-step"><span class="hp-step-n">3</span><div><b>{{ _('Payment captured and paid out') }}</b><span>{{ _('Stripe captures the payment and sends the seller their share to their bank.') }}</span></div></div>
+    </div>
+    <p class="hp-card-note">{{ _('Something wrong? Open a dispute before confirming — capture stays frozen while it is reviewed.') }}</p>
+  </div>
+</div></div></section>
 
-<section class="beast-examples">
-    <div class="container py-5">
-        <h2 class="beast-h2 text-center">{{ _('THIS IS HOW PEOPLE LOSE MONEY EVERY DAY') }}</h2>
-        <p class="text-center beast-example-note">{{ _('Examples only — not our users, not our numbers. The pattern is real.') }}</p>
-        <div class="row g-3 mt-2">
-            <div class="col-md-4"><div class="beast-card beast-card-red h-100">
-                <p class="beast-card-tag">{{ _('EXAMPLE') }}</p>
-                <p class="beast-card-num">$18,000</p>
-                <h3>{{ _('THE AGENCY GOT PAID. YOUR FRIEND GOT $0.') }}</h3>
-                <p>{{ _('Example: a company pays an agency to find one worker. The friend who actually knew the right person gets nothing.') }}</p>
-            </div></div>
-            <div class="col-md-4"><div class="beast-card beast-card-gold h-100">
-                <p class="beast-card-tag">{{ _('EXAMPLE') }}</p>
-                <p class="beast-card-num">$0</p>
-                <h3>{{ _('YOU RUN THE GROUP. YOU EARN NOTHING.') }}</h3>
-                <p>{{ _('Example: your Facebook group connects buyers, sellers and workers every day — and every dollar walks past you.') }}</p>
-            </div></div>
-            <div class="col-md-4"><div class="beast-card beast-card-terra h-100">
-                <p class="beast-card-tag">{{ _('EXAMPLE') }}</p>
-                <p class="beast-card-num">{{ _('GONE') }}</p>
-                <h3>{{ _('YOU SENT THE DEPOSIT. THEY VANISHED.') }}</h3>
-                <p>{{ _('Example: a stranger from a group chat asks for an e-transfer first. No hold, no dispute, no money back.') }}</p>
-            </div></div>
-        </div>
-    </div>
-</section>
+<section class="hp-section alt"><div class="hp-wrap">
+  <p class="hp-kicker">{{ _('The problem') }}</p>
+  <h2>{{ _('Sent is gone. Authorized is not.') }}</h2>
+  <p class="hp-lead">{{ _('Every day people e-transfer a stranger they found in a group, a listing or a DM — and the money is gone before they know if the person is real.') }}</p>
+  <div class="hp-compare">
+    <div class="hp-vs bad"><h3>{{ _('E-transfer / Cash App / cash') }}</h3><ul>
+      <li><b>{{ _('Irreversible.') }}</b> {{ _('Once sent, there is no hold and no undo.') }}</li>
+      <li>{{ _('No confirmation step — the seller is paid before you get anything.') }}</li>
+      <li>{{ _('No dispute. If they vanish, you chase them yourself.') }}</li>
+    </ul></div>
+    <div class="hp-vs good"><h3>{{ _('Paid2Match + Stripe Connect') }}</h3><ul>
+      <li><b>{{ _('Authorized, not captured.') }}</b> {{ _('Your card is reserved at checkout; capture happens only after both sides confirm.') }}</li>
+      <li>{{ _('Both sides confirm before the payment is captured and paid out.') }}</li>
+      <li>{{ _('Dispute freezes capture while an admin reviews.') }}</li>
+    </ul></div>
+  </div>
+</div></section>
 
-<section class="beast-butwait">
-    <div class="container py-5 text-center">
-        <h2 class="beast-butwait-title">{{ _('BUT WAIT — THIS IS NOT ALL.') }}</h2>
-        <p class="beast-sub mx-auto">{{ _('Now the same three stories run through a safe checkout: the referrer gets paid, the group admin sets the split, and the deposit cannot vanish — both sides confirm before money moves.') }}</p>
-        <a href="{{ url_for('bounties.post') }}" class="btn beast-btn-main btn-lg">{{ _('POST A PAID NEED — FREE') }}</a>
-    </div>
-</section>
+<section class="hp-section"><div class="hp-wrap">
+  <p class="hp-kicker">{{ _('How it works') }}</p>
+  <h2>{{ _('Four steps. No blind payments.') }}</h2>
+  <p class="hp-lead">{{ _('Whatever you found online — a deposit, a service, an item, a ticket — bring the deal here and pay peer to peer.') }}</p>
+  <div class="hp-how">
+    <div class="hp-how-card"><div class="n">1</div><h3>{{ _('Find them anywhere') }}</h3><p>{{ _('Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you met.') }}</p></div>
+    <div class="hp-how-card"><div class="n">2</div><h3>{{ _('Start a safe payment') }}</h3><p>{{ _('Post the deal here and invite the other person. Free to join for both sides.') }}</p></div>
+    <div class="hp-how-card"><div class="n">3</div><h3>{{ _('Stripe authorizes the card') }}</h3><p>{{ _('The amount is reserved on the buyer card through Stripe Connect. It is not captured yet.') }}</p></div>
+    <div class="hp-how-card"><div class="n">4</div><h3>{{ _('Both confirm, money moves') }}</h3><p>{{ _('Delivered and confirmed? Stripe captures the payment and pays out to the seller bank account.') }}</p></div>
+  </div>
+</div></section>
 
-<section class="beast-calc" id="split-calculator">
-    <div class="container py-5">
-        <h2 class="beast-h2 text-center">{{ _('WHO GETS PAID? YOU SET THE SPLIT.') }}</h2>
-        <p class="text-center beast-example-note">{{ _('Group hire example — drag the slider. Percentages apply after Stripe fees; the exact rate locks when the need is posted.') }}</p>
-        <div class="beast-calc-box mx-auto">
-            <label class="beast-calc-label" for="beastReward">{{ _('Example reward (CAD)') }}</label>
-            <input id="beastReward" class="form-control beast-calc-input" type="number" min="10" step="10" value="500" inputmode="numeric">
-            <label class="beast-calc-label mt-3" for="beastShare">{{ _('Referrer share') }}: <strong id="beastShareOut">80%</strong></label>
-            <input id="beastShare" class="form-range beast-range" type="range" min="0" max="95" step="5" value="80">
-            <div class="row g-3 text-center mt-2">
-                <div class="col-4"><p class="beast-calc-num" id="beastRefAmt">$400</p><p class="beast-calc-who">{{ _('Referrer') }} <span id="beastRefPct">80%</span></p></div>
-                <div class="col-4"><p class="beast-calc-num" id="beastAdminAmt">$75</p><p class="beast-calc-who">{{ _('Group admin') }} <span id="beastAdminPct">15%</span></p></div>
-                <div class="col-4"><p class="beast-calc-num" id="beastPlatAmt">$25</p><p class="beast-calc-who">Paid2Match 5%</p></div>
-            </div>
-            <p class="beast-example-note text-center mb-0">{{ _('Illustration before Stripe fees. Outside a group, referrers keep 80 percent and Paid2Match keeps 20 percent.') }}</p>
-        </div>
+<section class="hp-section" style="padding-top:0"><div class="hp-wrap">
+  <div class="hp-stripe">
+    <div>
+      <p class="hp-kicker" style="text-align:left;color:#7db8ff">{{ _('All payments secured with Stripe Connect') }}</p>
+      <h2>{{ _('Mega-reputation payments. Built into Paid2Match.') }}</h2>
+      <p>{{ _('Stripe says the world’s most successful platforms and marketplaces — including Shopify and DoorDash — use Stripe Connect to embed payments. Paid2Match is accepted on Stripe Connect and builds peer-to-peer software on top of it, so a person you found on social media can be paid the same professional way.') }}</p>
+      <p>{{ _('Not every platform gets to move money this way. We do it through Stripe Connect — Stripe handles authorization, capture, identity checks and payouts.') }}</p>
+      <p>{{ _('Stripe verifies identity and bank details for payouts. We never see your card number or your bank information.') }}</p>
+      <div class="names"><span>Shopify</span><span>DoorDash</span><span>Stripe Connect</span><span>Paid2Match accepted</span></div>
     </div>
-</section>
+    <div class="hp-stripe-box"><h3>{{ _('What we are — plainly') }}</h3><ul>
+      <li><b>{{ _('Software, not escrow.') }}</b> {{ _('Paid2Match does not hold your money and is not an escrow service.') }}</li>
+      <li><b>Stripe Connect</b> {{ _('processes the payment, the authorization, the capture and the payout.') }}</li>
+      <li>{{ _('Card authorization is not a guarantee — check the person, see the item, verify before you confirm.') }}</li>
+    </ul></div>
+  </div>
+</div></section>
 
-<section class="beast-rules">
-    <div class="container py-5">
-        <h2 class="beast-h2 text-center">{{ _('THE RULES. PLAIN. NO FINE-PRINT TRICKS.') }}</h2>
-        <div class="beast-rules-box mx-auto">
-            <ul>
-                <li>{{ _('Free to join. Paid2Match keeps 5 percent on deals and group hires, 20 percent on other referrals. A 3 percent fee applies on paid needs, group buys, events and collections.') }}</li>
-                <li>{{ _('Stripe holds the money on your card at checkout. It only moves when both sides confirm.') }}</li>
-                <li>{{ _('If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</li>
-                <li>{{ _('Group admins set their own referrer and admin split. The rate locks when the need is posted.') }}</li>
-                <li>{{ _('Nobody pays to join or to earn. Rewards are referrals — people get paid for real introductions and real deals.') }}</li>
-            </ul>
-            <div class="text-center">
-                <a href="{{ url_for('bounties.post') }}" class="btn beast-btn-main btn-lg">{{ _('POST A PAID NEED — FREE') }}</a>
-                <a href="{{ url_for('help_page') }}" class="btn beast-btn-alt btn-lg">{{ _('Read how it works') }}</a>
-            </div>
-        </div>
-    </div>
-</section>
+<section class="hp-section alt"><div class="hp-wrap">
+  <p class="hp-kicker">{{ _('Pay safe for all of it') }}</p>
+  <h2>{{ _('One checkout for everything you find online.') }}</h2>
+  <p class="hp-lead">{{ _('Pick what you are paying for. Same protection every time: authorized first, captured only when both sides confirm.') }}</p>
+  <div class="hp-uses">
+    {% for item in storefront_kinds %}
+    <a class="hp-use" href="{{ url_for('deals.board', kind=item.kind) }}"><div class="dot" style="background:{{ ['#1877F2','#D62976','#FF0033','#00c9c2','#962FBF','#161823'][loop.index0 % 6] }}"></div><h3>{{ item.label }}</h3><p>{{ item.tagline }}</p></a>
+    {% endfor %}
+  </div>
+  <div class="text-center mt-4"><a class="hp-btn hp-btn-alt" href="{{ url_for('deals.board') }}">{{ _('See all deals') }}</a></div>
+</div></section>
 
-<!-- SERVICES ROW — Phase 7 storefront: one card per live kind,
-     in storefront order, each linking to the board filtered to
-     that kind (?kind=). Referrals stay the signature offer
-     (first card); the hiring sections below do not move.
-     col-6 on phones: two cards per row at 360px, no overflow. -->
-<section class="container py-5" id="services">
-    <h2 class="section-title section-bar section-bar-gold">{{ _('Pay safe for all of it') }}</h2>
-    <p class="text-muted">{{ _('One safe checkout for everything you find on social media — pick what you are looking for.') }}</p>
-    <div class="row g-3">
-        {% for item in storefront_kinds %}
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('deals.board', kind=item.kind) }}" class="card h-100 text-decoration-none">
-                <div class="card-body">
-                    <h5 class="card-title">{{ item.label }}</h5>
-                    <p class="card-text text-muted small mb-0">{{ item.tagline }}</p>
-                </div>
-            </a>
-        </div>
-        {% endfor %}
+<section class="hp-section"><div class="hp-wrap"><div class="hp-split">
+  <div>
+    <p class="hp-kicker">{{ _('Also earn') }}</p>
+    <h2>{{ _('Know the right person? Get paid for the introduction.') }}</h2>
+    <p>{{ _('Referrals are built in. Post a paid need, or refer someone you know and keep 80 percent outside a group. In a group, the admin sets the referrer and admin split — the rate locks when the need is posted.') }}</p>
+    <p>{{ _('Free to join. Nobody pays to earn. You only set up Stripe payouts when money is actually coming to you.') }}</p>
+    <div class="hp-ctas"><a class="hp-btn hp-btn-main" href="{{ url_for('bounties.post') }}">{{ _('Post a paid need — free') }}</a></div>
+  </div>
+  <div class="hp-calc">
+    <label for="hpReward">{{ _('Example reward (CAD)') }}</label>
+    <input id="hpReward" type="number" min="10" step="10" value="500" inputmode="numeric">
+    <label for="hpShare">{{ _('Referrer share') }}: <strong id="hpShareOut">80%</strong></label>
+    <input id="hpShare" type="range" min="0" max="95" step="5" value="80">
+    <div class="hp-calc-row">
+      <div><div class="amt" id="hpRefAmt">$400</div><div class="who">{{ _('Referrer') }} <span id="hpRefPct">80%</span></div></div>
+      <div><div class="amt" id="hpAdminAmt">$75</div><div class="who">{{ _('Group admin') }} <span id="hpAdminPct">15%</span></div></div>
+      <div><div class="amt" id="hpPlatAmt">$25</div><div class="who">Paid2Match 5%</div></div>
     </div>
-    <div class="text-center mt-4">
-        <a href="{{ url_for('deals.board') }}" class="btn btn-primary">{{ _('See all deals') }}</a>
-    </div>
-</section>
+    <p class="hp-example">{{ _('Group example, illustration before Stripe fees. Percentages apply after Stripe fees; the exact rate locks when the need is posted.') }}</p>
+  </div>
+</div></div></section>
 
-<!-- HOW IT WORKS — Phase 8 storefront finish: the old
-     referral-only 3 steps are gone. The visual explainer
-     (icons + a few words) says the whole model in seconds,
-     and the get-paid strip says how money lands. -->
-<section class="container py-5" id="how-it-works">
-    <h2 class="section-title section-bar section-bar-gold section-bar-centered text-center">{{ _('How it works') }}</h2>
-    <p class="text-muted text-center mx-auto" style="max-width: 640px;">{{ _('We are a new way to socialize and pay or get paid. Payments are powered by Stripe Connect!') }}</p>
-    <div class="mt-4">
-        {% include 'partials/how_it_works.html' %}
-    </div>
-</section>
-
-<!-- HOW YOU GET PAID -->
-<section class="section-alt">
-    <div class="container py-5">
-        <h2 class="section-title section-bar section-bar-olive section-bar-centered text-center">{{ _('How you get paid') }}</h2>
-        <div class="mt-4">
-            {% include 'partials/get_paid.html' %}
-        </div>
-        <div class="text-center mt-4">
-            <a href="{{ url_for('payments.connect_status') }}" class="btn btn-primary">{{ _('Set up payouts') }}</a>
-        </div>
-    </div>
-</section>
-
+<section class="hp-section alt"><div class="hp-wrap">
+  <p class="hp-kicker">{{ _('The rules') }}</p>
+  <h2>{{ _('Plain rules. No fine-print tricks.') }}</h2>
+  <div class="hp-rules"><ul>
+    <li><b>{{ _('Free to join. Nobody pays to earn.') }}</b></li>
+    <li>{{ _('Your card is authorized through Stripe Connect at checkout and captured only when both sides confirm. A dispute freezes capture while an admin reviews.') }}</li>
+    <li>{{ _('Paid2Match keeps 5 percent on deals and group hires, 20 percent on other referrals. A 3 percent fee applies on paid needs, group buys, events and collections.') }}</li>
+    <li>{{ _('Group admins set their own referrer and admin split. The rate locks when the need is posted.') }}</li>
+    <li>{{ _('Paid2Match is software, not an escrow service. Stripe Connect processes payments and payouts; verify the person and the deal before you confirm.') }}</li>
+  </ul>
+  <div class="text-center"><a class="hp-btn hp-btn-alt" href="{{ url_for('help_page') }}">{{ _('Read how it works') }}</a></div>
+  </div>
+</div></section>
+</div>
 <!-- PAID OUT SO FAR — the live counter of completed referral
      payouts, in Canadian dollars (CAD) only. There is no FX
      conversion anywhere: Stripe charges and pays out in CAD.
@@ -184,7 +180,7 @@
 <section class="section-alt home-fresh">
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-1">
-            <h2 class="section-title section-bar section-bar-gold mb-0">{{ _('Fresh from the network') }}</h2>
+            <h2 class="section-title section-bar  mb-0">{{ _('Fresh from the network') }}</h2>
             <a href="{{ url_for('social.feed') }}" class="btn btn-outline-primary btn-sm">{{ _('Open the Feed') }}</a>
         </div>
         <p class="text-muted">{{ _('What people are posting right now.') }}</p>
@@ -214,7 +210,7 @@
      the first helper exists. -->
 {% if top_helpers %}
 <section class="container py-5 home-helpers">
-    <h2 class="section-title section-bar section-bar-olive">{{ _('Top Helpers') }}</h2>
+    <h2 class="section-title section-bar ">{{ _('Top Helpers') }}</h2>
     <p class="text-muted">{{ _('People who completed the most referrals — the heart of the network.') }}</p>
     <div class="row g-4">
         {% for profile in top_helpers %}
@@ -240,7 +236,7 @@
 {% if featured %}
 <section class="section-alt home-needs">
     <div class="container py-5">
-        <h2 class="section-title section-bar section-bar-terracotta">{{ _('Referrals — our signature') }}</h2>
+        <h2 class="section-title section-bar ">{{ _('Referrals — our signature') }}</h2>
         <p class="text-muted">{{ _('Know someone for the job? Get paid for the introduction. Open needs from the community — refer someone you know and earn the reward.') }}</p>
         <div class="row g-4">
             {% for bounty in featured %}
@@ -286,23 +282,32 @@
     </div>
 </section>
 {% endif %}
-<a class="beast-sticky-cta" href="{{ url_for('bounties.post') }}">{{ _('POST A PAID NEED — FREE') }}</a>
+
+<div class="hp"><section class="hp-final">
+  <p class="hp-kicker">{{ _('Peer-to-peer social payments') }}</p>
+  <h2>{{ _('Found them online?') }}<br><span style="background:linear-gradient(92deg,#1877F2,#962FBF 38%,#D62976 62%,#FF0033);-webkit-background-clip:text;background-clip:text;color:transparent">{{ _("Don't pay blindly.") }}</span></h2>
+  <p class="hp-lead">{{ _('Join free, start a safe payment, and let Stripe Connect handle the money.') }}</p>
+  <div class="hp-ctas" style="justify-content:center">
+    <a class="hp-btn hp-btn-main" href="{{ url_for('deals.post') }}">{{ _('Pay someone safe') }} →</a>
+    <a class="hp-btn hp-btn-alt" href="{{ url_for('auth.login') }}">{{ _('Join free') }}</a>
+  </div>
+</section></div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 (function(){
-  var reward=document.getElementById('beastReward'),share=document.getElementById('beastShare');
+  var reward=document.getElementById('hpReward'),share=document.getElementById('hpShare');
   if(!reward||!share)return;
   function fmt(n){return '$'+Math.round(n).toLocaleString('en-CA');}
   function upd(){
     var r=Math.max(0,parseFloat(reward.value)||0),s=parseInt(share.value,10)||0,a=95-s;
-    document.getElementById('beastShareOut').textContent=s+'%';
-    document.getElementById('beastRefPct').textContent=s+'%';
-    document.getElementById('beastAdminPct').textContent=a+'%';
-    document.getElementById('beastRefAmt').textContent=fmt(r*s/100);
-    document.getElementById('beastAdminAmt').textContent=fmt(r*a/100);
-    document.getElementById('beastPlatAmt').textContent=fmt(r*5/100);
+    document.getElementById('hpShareOut').textContent=s+'%';
+    document.getElementById('hpRefPct').textContent=s+'%';
+    document.getElementById('hpAdminPct').textContent=a+'%';
+    document.getElementById('hpRefAmt').textContent=fmt(r*s/100);
+    document.getElementById('hpAdminAmt').textContent=fmt(r*a/100);
+    document.getElementById('hpPlatAmt').textContent=fmt(r*5/100);
   }
   reward.addEventListener('input',upd);share.addEventListener('input',upd);upd();
 })();

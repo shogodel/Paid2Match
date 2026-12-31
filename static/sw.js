@@ -11,7 +11,7 @@
 // network-only. NEVER cached: feed data, API responses, user profiles,
 // messages, search results, or any HTML other than /offline.
 
-const CACHE_VERSION = 'p2m-v18';
+const CACHE_VERSION = 'p2m-v19';
 const CACHE_NAME = CACHE_VERSION;
 const OFFLINE_URL = '/offline';
 
@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
     '/static/css/font-awesome.min.css',
     '/static/css/google-fonts.css',
     '/static/css/main.css',
+    '/static/css/homepage.css',
     '/static/js/bootstrap.bundle.min.js',
     '/static/js/main.js',
     '/static/img/logo-mark.svg',

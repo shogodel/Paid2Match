@@ -303,10 +303,10 @@ class TestMetaTags:
         resp = client.get('/')
         assert resp.status_code == 200
         body = resp.get_data(as_text=True)
-        assert ('<title>Paid2Match — Safe Checkout for Facebook '
-                'Referrals &amp; Deals</title>') in body
+        assert ('<title>Paid2Match — Peer-to-Peer Payments for '
+                'Social Media</title>') in body
         desc = _meta_content(body, 'description')
-        assert desc and 'Do not send money blind' in desc
+        assert desc and 'authorized, not captured' in desc
         assert _canonical(body) == 'http://localhost/'
         assert _meta_content(body, 'robots') == 'index, follow'
 
