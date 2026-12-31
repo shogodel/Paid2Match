@@ -378,7 +378,7 @@ class TestHomepageDebranding:
             'Des humains',
         ):
             assert gone not in html, gone
-        assert 'Get social, refer and get paid. Only on paid2match.work!' in html
+        assert 'Paid2Match — Peer-to-Peer Payments for Social Media' in html
         assert 'Made with' in html
         assert 'Remus Bogdan' in html
         assert 'facebook.com/morteanu.bogdan' in html

@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{% block meta_description %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Paid2Match — {{ _("Peer-to-peer payments for social media. Don't pay blindly.") }}{% endblock %}">
     <link rel="canonical" href="{% block canonical %}{{ request.base_url }}{% endblock %}">
     {# Robots: login-gated and private areas stay out of search
        results. The central condition covers every page under the
@@ -16,8 +16,8 @@
        override here: the route bounces strangers to the homepage
        and the sitemap never lists them. #}
     <meta name="robots" content="{% block meta_robots %}{% if request.path.startswith(('/admin/', '/auth/', '/messages/', '/payments/', '/profile/linked', '/profile/edit', '/profile/setup', '/social/notifications', '/social/analytics', '/referrals/', '/stakes/', '/video-vouches/', '/needs/post', '/deals/post', '/social/posts/new', '/wins/new/', '/intros/new', '/digest/unsubscribe', '/offline')) or request.path in ('/profile', '/profile/') %}noindex, nofollow{% else %}index, follow{% endif %}{% endblock %}">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#D9481C">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F26B4A">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1877F2">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1B33">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- PWA: manifest, iOS install tags. The service worker is
          registered in main.js (it must be served from the site root,
@@ -29,7 +29,7 @@
     <!-- Open Graph / Twitter — link shares render a title card. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Paid2Match">
-    <meta property="og:title" content="{% block og_title %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Paid2Match — {{ _("Peer-to-peer payments for social media. Don't pay blindly.") }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}">
     <meta property="og:url" content="{{ request.url }}">
     <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
@@ -40,7 +40,7 @@
     {% if current_locale != 'fr' %}<meta property="og:locale:alternate" content="fr_CA">{% endif %}
     {% if current_locale != 'es' %}<meta property="og:locale:alternate" content="es_ES">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — {{ _('Get social, refer and get paid. Only on paid2match.work!') }}{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}Paid2Match — {{ _("Peer-to-peer payments for social media. Don't pay blindly.") }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ _('Found it on Facebook? Pay safe here. Offering it? Get paid here.') }}{% endblock %}">
     <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <!-- Structured data: Organization + WebSite only. Needs and
@@ -211,7 +211,7 @@
                    Search link in the collapsed menu instead. #}
                 <form method="GET" action="{{ url_for('social.search') }}" class="nav-search d-none d-lg-flex mx-2" role="search">
                     {{ icon('search', 18) }}
-                    <input type="search" name="q" class="form-control nav-search-input" placeholder="{{ _('Search people, posts, opportunities…') }}" aria-label="{{ _('Search') }}" value="{{ request.args.get('q', '') if request.endpoint == 'social.search' else '' }}">
+                    <input type="search" name="q" class="form-control nav-search-input" placeholder="{{ _('Search people and posts…') }}" aria-label="{{ _('Search') }}" value="{{ request.args.get('q', '') if request.endpoint == 'social.search' else '' }}">
                 </form>
 
                 <ul class="navbar-nav ms-auto align-items-lg-center">
@@ -543,7 +543,7 @@
                         <span style="color: var(--p2m-primary);">{{ logo_mark(24, 'footer', 'footer-mark') }}</span>
                         <span class="footer-wordmark">paid<span class="brand-2">$</span>match</span>
                     </div>
-                    <p class="text-white-50">{{ _('Connecting talent with opportunity across the globe.') }}</p>
+                    <p class="text-white-50">{{ _('Peer-to-peer payments for people who found each other online.') }}</p>
                     <p class="text-white-50 small mb-0"><span class="d-inline-flex align-items-center gap-1"><span style="color: var(--p2m-accent);">{{ icon('lock', 13) }}</span>{{ _('Payments secured by Stripe — payouts sent by Stripe Connect') }}</span></p>
                     <nav class="footer-social" aria-label="{{ _('Paid2Match on social media') }}">
                         <a href="https://www.facebook.com/profile.php?id=61596876100158" target="_blank" rel="noopener"><i class="fab fa-facebook-f" aria-hidden="true"></i>Facebook</a>

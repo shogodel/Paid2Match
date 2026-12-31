@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 02:18+0000\n"
+"POT-Creation-Date: 2026-12-31 18:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1772,7 +1772,7 @@ msgid "Poster"
 msgstr ""
 
 #: models/win_story.py:44 templates/groups/settings.html:24
-#: templates/groups/settings.html:33 templates/index.html:73
+#: templates/groups/settings.html:33 templates/index.html:128
 msgid "Referrer"
 msgstr ""
 
@@ -1805,22 +1805,22 @@ msgstr ""
 
 #: templates/about.html:16
 msgid ""
-"Your money is held by Stripe until both sides are happy. The person who "
-"connected you gets paid. Your group admin settles it if something goes "
-"wrong. Paid2Match never holds your money and never sees your bank "
-"details."
+"Your card is authorized through Stripe Connect and the payment is not "
+"captured until both sides are happy. The person who connected you gets "
+"paid. Your group admin settles it if something goes wrong. Paid2Match is "
+"software, not an escrow service, and never sees your bank details."
 msgstr ""
 
 #: templates/about.html:18 templates/bounties/post.html:287
-#: templates/index.html:131
+#: templates/index.html:73
 msgid "How it works"
 msgstr ""
 
-#: templates/about.html:21 templates/help.html:37 templates/index.html:141
+#: templates/about.html:21 templates/help.html:37
 msgid "How you get paid"
 msgstr ""
 
-#: templates/about.html:25 templates/index.html:122
+#: templates/about.html:25 templates/index.html:111
 msgid "See all deals"
 msgstr ""
 
@@ -1829,7 +1829,8 @@ msgid "Read the full help"
 msgstr ""
 
 #: templates/base.html:8 templates/base.html:32 templates/base.html:43
-msgid "Get social, refer and get paid. Only on paid2match.work!"
+#: templates/social/feed.html:35
+msgid "Peer-to-peer payments for social media. Don't pay blindly."
 msgstr ""
 
 #: templates/base.html:33 templates/base.html:44 templates/base.html:569
@@ -1895,7 +1896,7 @@ msgid "Employer pledge register"
 msgstr ""
 
 #: templates/base.html:214
-msgid "Search people, posts, opportunities…"
+msgid "Search people and posts…"
 msgstr ""
 
 #: templates/base.html:214 templates/base.html:404
@@ -2006,10 +2007,10 @@ msgid "Logout"
 msgstr ""
 
 #: templates/base.html:546
-msgid "Connecting talent with opportunity across the globe."
+msgid "Peer-to-peer payments for people who found each other online."
 msgstr ""
 
-#: templates/base.html:547 templates/index.html:24
+#: templates/base.html:547
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
 msgstr ""
 
@@ -2129,7 +2130,7 @@ msgid "All money is secured by Stripe — we never hold your money ourselves."
 msgstr ""
 
 #: templates/help.html:46
-msgid "Your money is held by Stripe, not by us."
+msgid "Your card is authorized through Stripe Connect, not captured by us."
 msgstr ""
 
 #: templates/help.html:46
@@ -2154,14 +2155,14 @@ msgstr ""
 
 #: templates/help.html:48
 msgid ""
-"Stripe HOLDS the money on your card at checkout. It only moves when both "
-"sides confirm."
+"Stripe authorizes your card at checkout through Stripe Connect. The "
+"payment is not captured until both sides confirm."
 msgstr ""
 
 #: templates/help.html:48
 msgid ""
-"Your need goes live only once the money is held, so every reward you see "
-"here is real and funded."
+"Your need goes live only once the payment is authorized, so every reward "
+"you see here is backed by a real card authorization."
 msgstr ""
 
 #: templates/help.html:49
@@ -2174,7 +2175,7 @@ msgstr ""
 
 #: templates/help.html:50
 msgid ""
-"When the hire is confirmed by both sides, Stripe captures the held "
+"When the hire is confirmed by both sides, Stripe captures the authorized "
 "payment and sends 80"
 msgstr ""
 
@@ -2254,7 +2255,7 @@ msgid "IF THERE'S NO HIRE"
 msgstr ""
 
 #: templates/help.html:62
-msgid "The hold is released and nothing is ever charged."
+msgid "The authorization is released and nothing is ever charged."
 msgstr ""
 
 #: templates/help.html:63
@@ -2276,18 +2277,21 @@ msgstr ""
 
 #: templates/help.html:67
 msgid ""
-"The buyer pays the price. Stripe holds the money on the buyer's card at "
-"checkout. It only moves when both sides confirm, then the seller is paid "
-"and Paid2Match keeps 5 percent of what is left after Stripe takes its "
-"fee. On group buys, paid events and collections, the buyer also pays a 3 "
-"percent transaction fee. On milestone jobs, each step is held with an "
-"extra 3 percent that comes straight back once the step is confirmed."
+"The buyer authorizes the price on their card at checkout through Stripe "
+"Connect — the payment is not captured until both sides confirm, then the "
+"seller is paid and Paid2Match keeps 5 percent of what is left after "
+"Stripe takes its fee. On group buys, paid events and collections, the "
+"buyer also pays a 3 percent transaction fee. On milestone jobs, each step"
+" is authorized with an extra 3 percent that is released once the step is "
+"confirmed. Paid2Match is software, not an escrow service."
 msgstr ""
 
-#: templates/help.html:67 templates/index.html:89
+#: templates/help.html:67
 msgid ""
-"If anything goes wrong, a dispute freezes the money and an admin "
-"arbitrates."
+"If anything goes wrong, open a dispute before confirming: capture stays "
+"frozen while an admin reviews. Card authorizations typically last about 7"
+" days and can expire sooner depending on the card. If one expires, the "
+"funds are released and the payment must be authorized again."
 msgstr ""
 
 #: templates/help.html:68
@@ -2345,187 +2349,383 @@ msgstr ""
 msgid "We reply within a few business days."
 msgstr ""
 
+#: templates/index.html:4 templates/index.html:6 templates/index.html:7
+msgid "Paid2Match — Peer-to-Peer Payments for Social Media"
+msgstr ""
+
 #: templates/index.html:5
-msgid "Paid2Match — Safe Checkout for Facebook Referrals & Deals"
-msgstr ""
-
-#: templates/index.html:6
 msgid ""
-"Found it on Facebook? Do not send money blind. Paid2Match is the safe "
-"checkout for social media referrals, gigs, goods and group deals — money "
-"moves only when both sides confirm."
+"Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay "
+"them peer to peer through Stripe Connect. Your card is authorized, not "
+"captured, until both sides confirm."
 msgstr ""
 
-#: templates/index.html:17
-msgid "THE SAFE CHECKOUT FOR SOCIAL MEDIA"
-msgstr ""
-
-#: templates/index.html:18
-msgid "YOU FOUND THEM ON FACEBOOK."
-msgstr ""
-
-#: templates/index.html:18
-msgid "DON'T SEND THE MONEY BLIND!!!"
-msgstr ""
-
-#: templates/index.html:19
-msgid ""
-"Facebook connects you. It does not protect your money. Paid2Match does: "
-"Stripe holds the money on your card at checkout, and it only moves when "
-"both sides confirm."
-msgstr ""
-
-#: templates/index.html:21 templates/index.html:59 templates/index.html:94
-#: templates/index.html:289
-msgid "POST A PAID NEED — FREE"
+#: templates/index.html:21
+msgid "PEER-TO-PEER SOCIAL PAYMENTS"
 msgstr ""
 
 #: templates/index.html:22
-msgid "I RUN A GROUP"
+msgid "You found them online."
 msgstr ""
 
-#: templates/index.html:24
-msgid "Free to join. Nobody pays to earn."
+#: templates/index.html:22 templates/index.html:292
+msgid "Don't pay blindly."
 msgstr ""
 
-#: templates/index.html:30
-msgid "THIS IS HOW PEOPLE LOSE MONEY EVERY DAY"
-msgstr ""
-
-#: templates/index.html:31
-msgid "Examples only — not our users, not our numbers. The pattern is real."
-msgstr ""
-
-#: templates/index.html:34 templates/index.html:40 templates/index.html:46
-msgid "EXAMPLE"
-msgstr ""
-
-#: templates/index.html:36
-msgid "THE AGENCY GOT PAID. YOUR FRIEND GOT $0."
-msgstr ""
-
-#: templates/index.html:37
+#: templates/index.html:23
 msgid ""
-"Example: a company pays an agency to find one worker. The friend who "
-"actually knew the right person gets nothing."
+"Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you —"
+" none of them protect your payment. Paid2Match is the peer-to-peer "
+"checkout software powered by"
+msgstr ""
+
+#: templates/index.html:23
+msgid ": your card is authorized, not captured, until both sides confirm."
+msgstr ""
+
+#: templates/index.html:25 templates/index.html:295
+msgid "Pay someone safe"
+msgstr ""
+
+#: templates/index.html:26
+msgid "Get paid safe"
+msgstr ""
+
+#: templates/index.html:28 templates/index.html:87
+msgid "All payments secured with Stripe Connect"
+msgstr ""
+
+#: templates/index.html:28
+msgid ""
+"Paid2Match is accepted on Stripe Connect — the payment infrastructure "
+"behind platforms like Shopify and DoorDash."
+msgstr ""
+
+#: templates/index.html:29
+msgid "Free to join"
+msgstr ""
+
+#: templates/index.html:29
+msgid "Nobody pays to earn"
+msgstr ""
+
+#: templates/index.html:29
+msgid "Dispute freezes release"
+msgstr ""
+
+#: templates/index.html:40
+msgid "SAFE CHECKOUT · EXAMPLE"
+msgstr ""
+
+#: templates/index.html:41
+msgid "Apartment deposit"
 msgstr ""
 
 #: templates/index.html:42
-msgid "YOU RUN THE GROUP. YOU EARN NOTHING."
+msgid "Found on Facebook Marketplace · Saint-Laurent"
 msgstr ""
 
 #: templates/index.html:43
-msgid ""
-"Example: your Facebook group connects buyers, sellers and workers every "
-"day — and every dollar walks past you."
+msgid "Authorized on your card by Stripe"
+msgstr ""
+
+#: templates/index.html:43
+msgid "NOT CAPTURED YET"
+msgstr ""
+
+#: templates/index.html:45
+msgid "Buyer pays at checkout"
+msgstr ""
+
+#: templates/index.html:45
+msgid "Stripe authorizes the card. The money has not moved to the seller."
+msgstr ""
+
+#: templates/index.html:46
+msgid "Keys received"
+msgstr ""
+
+#: templates/index.html:46
+msgid "Both sides confirm it really happened."
 msgstr ""
 
 #: templates/index.html:47
-msgid "GONE"
+msgid "Payment captured and paid out"
 msgstr ""
 
-#: templates/index.html:48
-msgid "YOU SENT THE DEPOSIT. THEY VANISHED."
+#: templates/index.html:47
+msgid ""
+"Stripe captures the payment and sends the seller their share to their "
+"bank."
 msgstr ""
 
 #: templates/index.html:49
 msgid ""
-"Example: a stranger from a group chat asks for an e-transfer first. No "
-"hold, no dispute, no money back."
+"Something wrong? Open a dispute before confirming — capture stays frozen "
+"while it is reviewed. Card authorizations typically last about 7 days and"
+" can expire sooner depending on the card. If one expires, the funds are "
+"released and the payment must be authorized again."
 msgstr ""
 
-#: templates/index.html:57
-msgid "BUT WAIT — THIS IS NOT ALL."
+#: templates/index.html:54
+msgid "The problem"
+msgstr ""
+
+#: templates/index.html:55
+msgid "Sent is gone. Authorized is not."
+msgstr ""
+
+#: templates/index.html:56
+msgid ""
+"Every day people e-transfer a stranger they found in a group, a listing "
+"or a DM — and the money is gone before they know if the person is real."
 msgstr ""
 
 #: templates/index.html:58
+msgid "E-transfer / Cash App / cash"
+msgstr ""
+
+#: templates/index.html:59
+msgid "Irreversible."
+msgstr ""
+
+#: templates/index.html:59
+msgid "Once sent, there is no hold and no undo."
+msgstr ""
+
+#: templates/index.html:60
+msgid "No confirmation step — the seller is paid before you get anything."
+msgstr ""
+
+#: templates/index.html:61
+msgid "No dispute. If they vanish, you chase them yourself."
+msgstr ""
+
+#: templates/index.html:63
+msgid "Paid2Match + Stripe Connect"
+msgstr ""
+
+#: templates/index.html:64
+msgid "Authorized, not captured."
+msgstr ""
+
+#: templates/index.html:64
 msgid ""
-"Now the same three stories run through a safe checkout: the referrer gets"
-" paid, the group admin sets the split, and the deposit cannot vanish — "
-"both sides confirm before money moves."
+"Your card is reserved at checkout; capture happens only after both sides "
+"confirm."
 msgstr ""
 
 #: templates/index.html:65
-msgid "WHO GETS PAID? YOU SET THE SPLIT."
+msgid "Both sides confirm before the payment is captured and paid out."
 msgstr ""
 
 #: templates/index.html:66
+msgid "Dispute freezes capture while an admin reviews."
+msgstr ""
+
+#: templates/index.html:67 templates/index.html:142
 msgid ""
-"Group hire example — drag the slider. Percentages apply after Stripe "
-"fees; the exact rate locks when the need is posted."
+"Card authorizations typically last about 7 days and can expire sooner "
+"depending on the card. If one expires, the funds are released and the "
+"payment must be authorized again."
 msgstr ""
 
-#: templates/index.html:68
-msgid "Example reward (CAD)"
+#: templates/index.html:74
+msgid "Four steps. No blind payments."
 msgstr ""
 
-#: templates/index.html:70
-msgid "Referrer share"
+#: templates/index.html:75
+msgid ""
+"Whatever you found online — a deposit, a service, an item, a ticket — "
+"bring the deal here and pay peer to peer."
 msgstr ""
 
-#: templates/index.html:74 templates/payments/payouts.html:125
-#: templates/payments/payouts.html:194
-msgid "Group admin"
+#: templates/index.html:77
+msgid "Find them anywhere"
 msgstr ""
 
 #: templates/index.html:77
 msgid ""
-"Illustration before Stripe fees. Outside a group, referrers keep 80 "
-"percent and Paid2Match keeps 20 percent."
+"Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you "
+"met."
 msgstr ""
 
-#: templates/index.html:84
-msgid "THE RULES. PLAIN. NO FINE-PRINT TRICKS."
+#: templates/index.html:78
+msgid "Start a safe payment"
 msgstr ""
 
-#: templates/index.html:87
+#: templates/index.html:78
 msgid ""
-"Free to join. Paid2Match keeps 5 percent on deals and group hires, 20 "
-"percent on other referrals. A 3 percent fee applies on paid needs, group "
-"buys, events and collections."
+"Post the deal here and invite the other person. Free to join for both "
+"sides."
 msgstr ""
 
-#: templates/index.html:88 templates/partials/how_it_works.html:18
+#: templates/index.html:79
+msgid "Stripe authorizes the card"
+msgstr ""
+
+#: templates/index.html:79
 msgid ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm."
+"The amount is reserved on the buyer card through Stripe Connect. It is "
+"not captured yet."
+msgstr ""
+
+#: templates/index.html:80
+msgid "Both confirm, money moves"
+msgstr ""
+
+#: templates/index.html:80
+msgid ""
+"Delivered and confirmed? Stripe captures the payment and pays out to the "
+"seller bank account."
+msgstr ""
+
+#: templates/index.html:88
+msgid "Mega-reputation payments. Built into Paid2Match."
+msgstr ""
+
+#: templates/index.html:89
+msgid ""
+"Stripe says the world’s most successful platforms and marketplaces — "
+"including Shopify and DoorDash — use Stripe Connect to embed payments. "
+"Paid2Match is accepted on Stripe Connect and builds peer-to-peer software"
+" on top of it, so a person you found on social media can be paid the same"
+" professional way."
 msgstr ""
 
 #: templates/index.html:90
+msgid ""
+"Not every platform gets to move money this way. We do it through Stripe "
+"Connect — Stripe handles authorization, capture, identity checks and "
+"payouts."
+msgstr ""
+
+#: templates/index.html:91
+msgid ""
+"Stripe verifies identity and bank details for payouts. We never see your "
+"card number or your bank information."
+msgstr ""
+
+#: templates/index.html:94
+msgid "What we are — plainly"
+msgstr ""
+
+#: templates/index.html:95
+msgid "Software, not escrow."
+msgstr ""
+
+#: templates/index.html:95
+msgid "Paid2Match does not hold your money and is not an escrow service."
+msgstr ""
+
+#: templates/index.html:96
+msgid "processes the payment, the authorization, the capture and the payout."
+msgstr ""
+
+#: templates/index.html:97
+msgid ""
+"Card authorization is not a guarantee — check the person, see the item, "
+"verify before you confirm."
+msgstr ""
+
+#: templates/index.html:103
+msgid "Pay safe for all of it"
+msgstr ""
+
+#: templates/index.html:104
+msgid "One checkout for everything you find online."
+msgstr ""
+
+#: templates/index.html:105
+msgid ""
+"Pick what you are paying for. Same protection every time: authorized "
+"first, captured only when both sides confirm."
+msgstr ""
+
+#: templates/index.html:116
+msgid "Also earn"
+msgstr ""
+
+#: templates/index.html:117
+msgid "Know the right person? Get paid for the introduction."
+msgstr ""
+
+#: templates/index.html:118
+msgid ""
+"Referrals are built in. Post a paid need, or refer someone you know and "
+"keep 80 percent outside a group. In a group, the admin sets the referrer "
+"and admin split — the rate locks when the need is posted."
+msgstr ""
+
+#: templates/index.html:119
+msgid ""
+"Free to join. Nobody pays to earn. You only set up Stripe payouts when "
+"money is actually coming to you."
+msgstr ""
+
+#: templates/index.html:120
+msgid "Post a paid need — free"
+msgstr ""
+
+#: templates/index.html:123
+msgid "Example reward (CAD)"
+msgstr ""
+
+#: templates/index.html:125
+msgid "Referrer share"
+msgstr ""
+
+#: templates/index.html:129 templates/payments/payouts.html:125
+#: templates/payments/payouts.html:194
+msgid "Group admin"
+msgstr ""
+
+#: templates/index.html:132
+msgid ""
+"Group example, illustration before Stripe fees. Percentages apply after "
+"Stripe fees; the exact rate locks when the need is posted."
+msgstr ""
+
+#: templates/index.html:137
+msgid "The rules"
+msgstr ""
+
+#: templates/index.html:138
+msgid "Plain rules. No fine-print tricks."
+msgstr ""
+
+#: templates/index.html:140
+msgid "Free to join. Nobody pays to earn."
+msgstr ""
+
+#: templates/index.html:141
+msgid ""
+"Your card is authorized through Stripe Connect at checkout and captured "
+"only when both sides confirm. A dispute freezes capture while an admin "
+"reviews."
+msgstr ""
+
+#: templates/index.html:143
+msgid ""
+"Paid2Match keeps 5 percent on deals and group hires, 20 percent on other "
+"referrals. A 3 percent fee applies on paid needs, group buys, events and "
+"collections."
+msgstr ""
+
+#: templates/index.html:144
 msgid ""
 "Group admins set their own referrer and admin split. The rate locks when "
 "the need is posted."
 msgstr ""
 
-#: templates/index.html:91
+#: templates/index.html:145
 msgid ""
-"Nobody pays to join or to earn. Rewards are referrals — people get paid "
-"for real introductions and real deals."
+"Paid2Match is software, not an escrow service. Stripe Connect processes "
+"payments and payouts; verify the person and the deal before you confirm."
 msgstr ""
 
-#: templates/index.html:95
+#: templates/index.html:147
 msgid "Read how it works"
-msgstr ""
-
-#: templates/index.html:107
-msgid "Pay safe for all of it"
-msgstr ""
-
-#: templates/index.html:108
-msgid ""
-"One safe checkout for everything you find on social media — pick what you"
-" are looking for."
-msgstr ""
-
-#: templates/index.html:132
-msgid ""
-"We are a new way to socialize and pay or get paid. Payments are powered "
-"by Stripe Connect!"
-msgstr ""
-
-#: templates/index.html:146 templates/partials/get_paid.html:15
-#: templates/payments/payouts.html:34 templates/profile/view.html:164
-msgid "Set up payouts"
 msgstr ""
 
 #: templates/index.html:163
@@ -2626,6 +2826,22 @@ msgstr ""
 
 #: templates/index.html:285 templates/social/feed.html:190
 msgid "See who pledged"
+msgstr ""
+
+#: templates/index.html:291
+msgid "Peer-to-peer social payments"
+msgstr ""
+
+#: templates/index.html:292
+msgid "Found them online?"
+msgstr ""
+
+#: templates/index.html:293
+msgid "Join free, start a safe payment, and let Stripe Connect handle the money."
+msgstr ""
+
+#: templates/index.html:296
+msgid "Join free"
 msgstr ""
 
 #: templates/offline.html:4 templates/offline.html:15
@@ -3698,9 +3914,10 @@ msgstr ""
 
 #: templates/bounties/post.html:22
 msgid ""
-"Your money is held by Stripe, not by us. The need goes live only once "
-"Stripe holds the reward. When both sides confirm the hire, Stripe Connect"
-" pays the referrer."
+"Your card is authorized through Stripe Connect, not captured by us. The "
+"need goes live only once the reward payment is authorized. When both "
+"sides confirm the hire, Stripe captures the payment and pays the "
+"referrer."
 msgstr ""
 
 #: templates/bounties/post.html:82
@@ -3927,8 +4144,11 @@ msgstr ""
 
 #: templates/bounties/post.html:310 templates/referrals/refer_form.html:24
 msgid ""
-"Stripe holds the money — a paid need goes live only once the money is "
-"held."
+"Stripe authorizes the card through Stripe Connect — a paid need goes live"
+" only once the payment is authorized, and it is not captured until both "
+"sides confirm. Card authorizations typically last about 7 days and can "
+"expire sooner depending on the card. If one expires, the funds are "
+"released and the payment must be authorized again."
 msgstr ""
 
 #: templates/bounties/post.html:314 templates/referrals/refer_form.html:28
@@ -4174,8 +4394,9 @@ msgstr ""
 #: templates/deals/board.html:4
 msgid ""
 "Browse protected deals on Paid2Match — referrals, gigs, sales, deposits, "
-"group buys, milestone jobs, events and collections. Pay safe: money is "
-"held by Stripe until both sides are happy."
+"group buys, milestone jobs, events and collections. Pay safe: your card "
+"is authorized through Stripe Connect and not captured until both sides "
+"are happy."
 msgstr ""
 
 #: templates/deals/board.html:13
@@ -4262,9 +4483,10 @@ msgstr ""
 
 #: templates/deals/detail.html:42
 msgid ""
-"Each participant pays their share + 3% — Stripe holds it until the "
-"organizer marks the buy delivered and 48 hours pass with no dispute. If "
-"the buy is cancelled, every held share is refunded."
+"Each participant authorizes their share + 3% through Stripe Connect — it "
+"is not captured until the organizer marks the buy delivered and 48 hours "
+"pass with no dispute. If the buy is cancelled, every authorization is "
+"released."
 msgstr ""
 
 #: templates/deals/detail.html:57 templates/deals/post.html:41
@@ -4293,33 +4515,43 @@ msgstr ""
 
 #: templates/deals/detail.html:68
 msgid ""
-"Each step gets its own hold: when a step starts, the poster funds just "
-"that step (step amount + 3%) — Stripe holds it until the poster confirms "
-"the step done (or it releases automatically after 3 days), and then the "
-"next step starts. Steps never started are never charged. If anything goes"
-" wrong, a dispute freezes the money and an admin arbitrates."
+"Each step gets its own card authorization: when a step starts, the poster"
+" authorizes just that step (step amount + 3%) through Stripe Connect — it"
+" is not captured until the poster confirms the step done (or it is "
+"captured automatically after 3 days), and then the next step starts. "
+"Steps never started are never charged. If anything goes wrong, open a "
+"dispute before confirming: capture stays frozen while an admin reviews. "
+"Card authorizations typically last about 7 days and can expire sooner "
+"depending on the card. If one expires, the funds are released and the "
+"payment must be authorized again."
 msgstr ""
 
 #: templates/deals/detail.html:77
 msgid ""
-"Each attendee pays the ticket price + 3% — Stripe holds it until the "
-"organizer marks the event as happened and 48 hours pass with no dispute. "
-"If the event is cancelled, every held ticket is refunded."
+"Each attendee authorizes the ticket price + 3% through Stripe Connect — "
+"it is not captured until the organizer marks the event as happened and 48"
+" hours pass with no dispute. If the event is cancelled, every "
+"authorization is released."
 msgstr ""
 
 #: templates/deals/detail.html:86
 msgid ""
-"Each contributor pays their chosen amount + 3% — Stripe holds it until "
-"the collection closes (or its deadline passes) and 48 hours pass with no "
-"dispute. The target does not need to be reached — the collection still "
-"pays out. If it is cancelled, every held contribution is refunded."
+"Each contributor authorizes their chosen amount + 3% through Stripe "
+"Connect — it is not captured until the collection closes (or its deadline"
+" passes) and 48 hours pass with no dispute. The target does not need to "
+"be reached — the collection still pays out. If it is cancelled, every "
+"authorization is released."
 msgstr ""
 
 #: templates/deals/detail.html:94 templates/deals/post.html:12
 msgid ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm. If anything goes wrong, a dispute freezes the money and an"
-" admin arbitrates."
+"Stripe authorizes the card at checkout through Stripe Connect — the "
+"payment is not captured until both sides confirm. If anything goes wrong,"
+" open a dispute before confirming: capture stays frozen while an admin "
+"reviews. Card authorizations typically last about 7 days and can expire "
+"sooner depending on the card. If one expires, the funds are released and "
+"the payment must be authorized again. Paid2Match is software, not an "
+"escrow service."
 msgstr ""
 
 #: templates/deals/detail.html:100 templates/deals/detail.html:107
@@ -4703,18 +4935,19 @@ msgstr ""
 
 #: templates/deals/post.html:80 templates/deals/post.html:83
 msgid ""
-"Each attendee pays the ticket price + 3% — Stripe holds it until you mark"
-" the event as happened and 48 hours pass with no dispute. If you cancel "
-"the event, every held ticket is refunded."
+"Each attendee authorizes the ticket price + 3% through Stripe Connect — "
+"it is not captured until you mark the event as happened and 48 hours pass"
+" with no dispute. If you cancel the event, every authorization is "
+"released."
 msgstr ""
 
 #: templates/deals/post.html:86 templates/deals/post.html:89
 msgid ""
-"Each contributor chooses their own amount (at least $5) and pays it + 3% "
-"— Stripe holds it until you close the collection (or its deadline passes)"
-" and 48 hours pass with no dispute. The target does not need to be "
-"reached — the collection still pays out. If you cancel it, every held "
-"contribution is refunded."
+"Each contributor chooses their own amount (at least $5) and authorizes it"
+" + 3% through Stripe Connect — it is not captured until you close the "
+"collection (or its deadline passes) and 48 hours pass with no dispute. "
+"The target does not need to be reached — the collection still pays out. "
+"If you cancel it, every authorization is released."
 msgstr ""
 
 #: templates/deals/post.html:153
@@ -4735,10 +4968,11 @@ msgstr ""
 #: templates/deals/post.html:170
 msgid ""
 "Split the job into 2 to 5 steps. Each step needs at least $5, and the "
-"steps must add up to the total price exactly. Each step gets its own "
-"hold: when a step starts, you fund just that step (step amount + 3%) — "
-"Stripe holds it until you confirm the step done, then the next step "
-"starts. Steps never started are never charged."
+"steps must add up to the total price exactly. Each step gets its own card"
+" authorization: when a step starts, you authorize just that step (step "
+"amount + 3%) through Stripe Connect — it is not captured until you "
+"confirm the step done, then the next step starts. Steps never started are"
+" never charged."
 msgstr ""
 
 #: templates/deals/post.html:205
@@ -5253,6 +5487,11 @@ msgstr ""
 msgid "No messages yet — start the conversation below."
 msgstr ""
 
+#: templates/partials/get_paid.html:15 templates/payments/payouts.html:34
+#: templates/profile/view.html:164
+msgid "Set up payouts"
+msgstr ""
+
 #: templates/partials/get_paid.html:16
 msgid "Tap \"Set up payouts\" on your profile — we create your Stripe account."
 msgstr ""
@@ -5300,6 +5539,12 @@ msgstr ""
 
 #: templates/partials/how_it_works.html:17
 msgid "Pay safe"
+msgstr ""
+
+#: templates/partials/how_it_works.html:18
+msgid ""
+"Stripe authorizes the card at checkout through Stripe Connect. The "
+"payment is not captured until both sides confirm."
 msgstr ""
 
 #: templates/partials/how_it_works.html:22
@@ -7426,10 +7671,6 @@ msgstr ""
 msgid "Complete your profile"
 msgstr ""
 
-#: templates/social/feed.html:35
-msgid "Get social, refer and get paid."
-msgstr ""
-
 #: templates/social/feed.html:36
 msgid "Sign in to post, refer and get paid."
 msgstr ""
@@ -7550,8 +7791,8 @@ msgstr ""
 
 #: templates/social/people.html:3
 msgid ""
-"Meet the people on Paid2Match — referrers, posters and group admins. Get "
-"social, refer and get paid."
+"Meet the people on Paid2Match — referrers, posters and group admins. "
+"Peer-to-peer payments for social media."
 msgstr ""
 
 #: templates/social/people.html:11

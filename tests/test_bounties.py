@@ -120,8 +120,8 @@ class TestBountyDetail:
     def test_board_keeps_generic_link_preview(self, client):
         r = client.get('/needs/')
         assert r.status_code == 200
-        title = ("Paid2Match \u2014 Get social, refer and get paid. "
-                 "Only on paid2match.work!").encode()
+        title = ("Paid2Match \u2014 Peer-to-peer payments for social media. "
+                 "Don&#39;t pay blindly.").encode()
         assert b'property="og:title" content="' + title + b'"' in r.data
 
 

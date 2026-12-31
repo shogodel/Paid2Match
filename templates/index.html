@@ -3,6 +3,8 @@
 
 {% block title %}{{ _('Paid2Match — Peer-to-Peer Payments for Social Media') }}{% endblock %}
 {% block meta_description %}{{ _('Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay them peer to peer through Stripe Connect. Your card is authorized, not captured, until both sides confirm.') }}{% endblock %}
+{% block og_title %}{{ _('Paid2Match — Peer-to-Peer Payments for Social Media') }}{% endblock %}
+{% block twitter_title %}{{ _('Paid2Match — Peer-to-Peer Payments for Social Media') }}{% endblock %}
 {% block og_description %}{{ self.meta_description() }}{% endblock %}
 {% block twitter_description %}{{ self.meta_description() }}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">{% endblock %}
@@ -15,7 +17,7 @@
      (utils/payments.py create_checkout_session capture_method='manual'):
      authorized at checkout, captured only on confirmation. -->
 <section class="hp-hero"><div class="hp-wrap"><div class="hp-hero-grid">
-  <div>
+  <div class="hp-hero-copy">
     <span class="hp-eyebrow"><i></i>{{ _('PEER-TO-PEER SOCIAL PAYMENTS') }}</span>
     <h1>{{ _('You found them online.') }}<br><span class="grad">{{ _("Don't pay blindly.") }}</span></h1>
     <p class="hp-sub">{{ _('Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you — none of them protect your payment. Paid2Match is the peer-to-peer checkout software powered by') }} <b>Stripe Connect</b>{{ _(': your card is authorized, not captured, until both sides confirm.') }}</p>
@@ -44,7 +46,7 @@
       <div class="hp-step"><span class="hp-step-n">2</span><div><b>{{ _('Keys received') }}</b><span>{{ _('Both sides confirm it really happened.') }}</span></div></div>
       <div class="hp-step"><span class="hp-step-n">3</span><div><b>{{ _('Payment captured and paid out') }}</b><span>{{ _('Stripe captures the payment and sends the seller their share to their bank.') }}</span></div></div>
     </div>
-    <p class="hp-card-note">{{ _('Something wrong? Open a dispute before confirming — capture stays frozen while it is reviewed.') }}</p>
+    <p class="hp-card-note">{{ _('Something wrong? Open a dispute before confirming — capture stays frozen while it is reviewed. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again.') }}</p>
   </div>
 </div></div></section>
 
@@ -62,6 +64,7 @@
       <li><b>{{ _('Authorized, not captured.') }}</b> {{ _('Your card is reserved at checkout; capture happens only after both sides confirm.') }}</li>
       <li>{{ _('Both sides confirm before the payment is captured and paid out.') }}</li>
       <li>{{ _('Dispute freezes capture while an admin reviews.') }}</li>
+      <li>{{ _('Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again.') }}</li>
     </ul></div>
   </div>
 </div></section>
@@ -120,7 +123,7 @@
     <label for="hpReward">{{ _('Example reward (CAD)') }}</label>
     <input id="hpReward" type="number" min="10" step="10" value="500" inputmode="numeric">
     <label for="hpShare">{{ _('Referrer share') }}: <strong id="hpShareOut">80%</strong></label>
-    <input id="hpShare" type="range" min="0" max="95" step="5" value="80">
+    <input id="hpShare" type="range" min="0" max="95" step="5" value="80" aria-valuetext="80%">
     <div class="hp-calc-row">
       <div><div class="amt" id="hpRefAmt">$400</div><div class="who">{{ _('Referrer') }} <span id="hpRefPct">80%</span></div></div>
       <div><div class="amt" id="hpAdminAmt">$75</div><div class="who">{{ _('Group admin') }} <span id="hpAdminPct">15%</span></div></div>
@@ -136,6 +139,7 @@
   <div class="hp-rules"><ul>
     <li><b>{{ _('Free to join. Nobody pays to earn.') }}</b></li>
     <li>{{ _('Your card is authorized through Stripe Connect at checkout and captured only when both sides confirm. A dispute freezes capture while an admin reviews.') }}</li>
+    <li>{{ _('Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again.') }}</li>
     <li>{{ _('Paid2Match keeps 5 percent on deals and group hires, 20 percent on other referrals. A 3 percent fee applies on paid needs, group buys, events and collections.') }}</li>
     <li>{{ _('Group admins set their own referrer and admin split. The rate locks when the need is posted.') }}</li>
     <li>{{ _('Paid2Match is software, not an escrow service. Stripe Connect processes payments and payouts; verify the person and the deal before you confirm.') }}</li>
@@ -186,7 +190,7 @@
         <p class="text-muted">{{ _('What people are posting right now.') }}</p>
         {% if recent_posts %}
         <div class="row g-3">
-            {% for post in recent_posts %}
+            {% for post in recent_posts[:2] %}
             <div class="col-md-6">
                 {% set share = None %}
                 {% include 'social/_post_card.html' %}
@@ -305,9 +309,11 @@
     document.getElementById('hpShareOut').textContent=s+'%';
     document.getElementById('hpRefPct').textContent=s+'%';
     document.getElementById('hpAdminPct').textContent=a+'%';
-    document.getElementById('hpRefAmt').textContent=fmt(r*s/100);
-    document.getElementById('hpAdminAmt').textContent=fmt(r*a/100);
-    document.getElementById('hpPlatAmt').textContent=fmt(r*5/100);
+    var ref=Math.round(r*s/100),adm=Math.round(r*a/100),plat=Math.max(0,Math.round(r)-ref-adm);
+    document.getElementById('hpRefAmt').textContent=fmt(ref);
+    document.getElementById('hpAdminAmt').textContent=fmt(adm);
+    document.getElementById('hpPlatAmt').textContent=fmt(plat);
+    share.setAttribute('aria-valuetext',s+'%');
   }
   reward.addEventListener('input',upd);share.addEventListener('input',upd);upd();
 })();

@@ -66,9 +66,9 @@ class TestPWA:
         assert manifest['start_url'] == '/'
         assert manifest['scope'] == '/'
         assert manifest['display'] == 'standalone'
-        assert manifest['theme_color'] == '#D9481C'
+        assert manifest['theme_color'] == '#1877F2'
         assert manifest['background_color'] == '#FAF7F4'
-        assert manifest['description'] == 'Get social, refer and get paid. Only on paid2match.work!'
+        assert manifest['description'] == "Peer-to-peer payments for social media. Don't pay blindly."
         assert 'proudly' not in manifest['description'].lower()
         sizes = {icon['sizes'] for icon in manifest['icons']}
         assert '192x192' in sizes
@@ -93,7 +93,7 @@ class TestPWA:
         assert r.status_code == 200
         assert r.content_type.startswith('application/javascript')
         body = r.data.decode()
-        assert 'p2m-v19' in body
+        assert 'p2m-v20' in body
         assert '/offline' in body
         # Auth/API/POSTs are network-only, never cached.
         assert '/auth/' in body
@@ -142,7 +142,7 @@ class TestPWA:
         html = client.get('/').data.decode()
         assert 'manifest.json' in html
         assert 'name="theme-color"' in html
-        assert '#D9481C' in html
+        assert '#1877F2' in html
         assert 'apple-touch-icon' in html
         assert 'apple-mobile-web-app-capable' in html
         assert 'mobile-web-app-capable' in html

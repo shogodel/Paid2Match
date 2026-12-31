@@ -80,8 +80,7 @@ class TestHero:
         meta/og tags (base.html) — the page still carries it once
         for search/social, never as the hero."""
         html = client.get('/').data.decode()
-        assert ('Get social, refer and get paid. '
-                'Only on paid2match.work!') in html
+        assert 'Paid2Match — Peer-to-Peer Payments for Social Media' in html
         assert 'hero-eyebrow' not in html
 
 
@@ -237,16 +236,15 @@ class TestMetaDescriptions:
         SEO update: the homepage og/twitter descriptions mirror
         the meta description, so both carry the positioning line
         first, then the both-ways line, translated."""
-        fr_line = ("Trouvé sur Facebook ? N&#39;envoyez pas "
-                   "d&#39;argent à l&#39;aveugle. Paid2Match est le "
-                   "paiement sécurisé pour les recommandations, "
-                   "services, biens et transactions de groupe sur "
-                   "les réseaux sociaux — l&#39;argent ne bouge que "
-                   "lorsque les deux parties confirment.")
-        en_line = ('Found it on Facebook? Do not send money blind. '
-                   'Paid2Match is the safe checkout for social '
-                   'media referrals, gigs, goods and group deals '
-                   '— money moves only when both sides confirm.')
+        fr_line = ("Vous avez trouvé quelqu&#39;un sur Facebook, "
+                   "Instagram, TikTok, Kijiji ou Craigslist ? Payez-le "
+                   "entre particuliers via Stripe Connect. Votre carte "
+                   "est autorisée, non débitée, jusqu&#39;à ce que les "
+                   "deux parties confirment.")
+        en_line = ('Found someone on Facebook, Instagram, TikTok, '
+                   'Kijiji or Craigslist? Pay them peer to peer through '
+                   'Stripe Connect. Your card is authorized, not '
+                   'captured, until both sides confirm.')
         with client.session_transaction() as sess:
             sess['language'] = 'fr'
         from flask import g

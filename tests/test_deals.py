@@ -529,7 +529,7 @@ class TestDealRoutes:
         deal = _make_deal(sample_user)
         resp = client.get(f'/deals/{deal.url_slug}')
         assert resp.status_code == 200
-        assert b'Stripe holds the money' in resp.data
+        assert b'Stripe authorizes the card' in resp.data
         assert b'91.96' in resp.data  # seller keeps on $100
 
     def test_draft_first_post_flow(
@@ -767,7 +767,7 @@ class TestDealHelpAndI18n:
         resp = client.get('/help')
         assert resp.status_code == 200
         assert b'Protected Deals' in resp.data
-        assert b'Stripe holds the money' in resp.data
+        assert b'Stripe authorizes the card' in resp.data
         assert b'91.96' in resp.data
         assert b'Weapons' in resp.data
 
@@ -794,10 +794,16 @@ class TestDealHelpAndI18n:
             # catches it).
             assert po == mo, f'{lang}: .po and .mo disagree'
             for msgid in (
-                'Stripe holds the money on your card at checkout. '
-                'It only moves when both sides confirm. If '
-                'anything goes wrong, a dispute freezes the money '
-                'and an admin arbitrates.',
+                'Stripe authorizes the card at checkout through '
+                'Stripe Connect — the payment is not captured until '
+                'both sides confirm. If anything goes wrong, open a '
+                'dispute before confirming: capture stays frozen '
+                'while an admin reviews. Card authorizations '
+                'typically last about 7 days and can expire sooner '
+                'depending on the card. If one expires, the funds '
+                'are released and the payment must be authorized '
+                'again. Paid2Match is software, not an escrow '
+                'service.',
                 'Protected Deals',
             ):
                 assert msgid in po, f'{lang}: missing {msgid!r}'

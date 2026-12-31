@@ -9,7 +9,7 @@
 
     <div class="alert alert-brand d-flex gap-2 align-items-start mb-4">
         {{ icon('lock', 18) }}
-        <span>{{ _('Stripe holds the money on your card at checkout. It only moves when both sides confirm. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+        <span>{{ _('Stripe authorizes the card at checkout through Stripe Connect — the payment is not captured until both sides confirm. If anything goes wrong, open a dispute before confirming: capture stays frozen while an admin reviews. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again. Paid2Match is software, not an escrow service.') }}</span>
     </div>
 
     {# How a deal works, in four steps — the same visual
@@ -77,16 +77,16 @@
        its kind is selected) and the translated text rides in data
        attributes so the script can build the alert when the
        server did not render it. #}
-    <div id="event-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'event' %} style="display:none"{% endif %} data-rules-title="{{ _('Paid events') }}" data-rules-body="{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}">
+    <div id="event-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'event' %} style="display:none"{% endif %} data-rules-title="{{ _('Paid events') }}" data-rules-body="{{ _('Each attendee authorizes the ticket price + 3% through Stripe Connect — it is not captured until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every authorization is released.') }}">
         {% if form.kind.data == 'event' %}
         {{ icon('calendar', 18) }}
-        <span><strong>{{ _('Paid events') }}</strong> — {{ _('Each attendee pays the ticket price + 3% — Stripe holds it until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every held ticket is refunded.') }}</span>
+        <span><strong>{{ _('Paid events') }}</strong> — {{ _('Each attendee authorizes the ticket price + 3% through Stripe Connect — it is not captured until you mark the event as happened and 48 hours pass with no dispute. If you cancel the event, every authorization is released.') }}</span>
         {% endif %}
     </div>
-    <div id="collection-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'collection' %} style="display:none"{% endif %} data-rules-title="{{ _('Collections') }}" data-rules-body="{{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}">
+    <div id="collection-rules-alert" class="alert alert-brand d-flex gap-2 align-items-start mb-4"{% if form.kind.data != 'collection' %} style="display:none"{% endif %} data-rules-title="{{ _('Collections') }}" data-rules-body="{{ _('Each contributor chooses their own amount (at least $5) and authorizes it + 3% through Stripe Connect — it is not captured until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every authorization is released.') }}">
         {% if form.kind.data == 'collection' %}
         {{ icon('calendar', 18) }}
-        <span><strong>{{ _('Collections') }}</strong> — {{ _('Each contributor chooses their own amount (at least $5) and pays it + 3% — Stripe holds it until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every held contribution is refunded.') }}</span>
+        <span><strong>{{ _('Collections') }}</strong> — {{ _('Each contributor chooses their own amount (at least $5) and authorizes it + 3% through Stripe Connect — it is not captured until you close the collection (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If you cancel it, every authorization is released.') }}</span>
         {% endif %}
     </div>
     <script>
@@ -167,7 +167,7 @@
             <div id="milestone-fields" class="col-12"{% if form.kind.data != 'milestone' %} style="display:none"{% endif %}>
                 <div class="card card-accent-teal"><div class="card-body">
                     <h5>{{ _('Milestone steps') }}</h5>
-                    <p class="text-muted">{{ _('Split the job into 2 to 5 steps. Each step needs at least $5, and the steps must add up to the total price exactly. Each step gets its own hold: when a step starts, you fund just that step (step amount + 3%) — Stripe holds it until you confirm the step done, then the next step starts. Steps never started are never charged.') }}</p>
+                    <p class="text-muted">{{ _('Split the job into 2 to 5 steps. Each step needs at least $5, and the steps must add up to the total price exactly. Each step gets its own card authorization: when a step starts, you authorize just that step (step amount + 3%) through Stripe Connect — it is not captured until you confirm the step done, then the next step starts. Steps never started are never charged.') }}</p>
                     {% for i in range(1, 6) %}
                     {% set tfield = form['milestone_title_' ~ i] %}
                     {% set afield = form['milestone_amount_' ~ i] %}

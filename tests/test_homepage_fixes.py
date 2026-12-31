@@ -151,7 +151,7 @@ class TestServiceCardTitles320px:
     def test_service_worker_cache_bumped(self, client):
         resp = client.get('/sw.js')
         assert resp.status_code == 200
-        assert 'p2m-v19' in resp.get_data(as_text=True)
+        assert 'p2m-v20' in resp.get_data(as_text=True)
 
 
 # ---------------------------------------------------------------------------
@@ -160,49 +160,54 @@ class TestServiceCardTitles320px:
 # ---------------------------------------------------------------------------
 
 DEAL_HOLD_NEW_EN = (
-    "Stripe holds the money on your card at checkout. "
-    "It only moves when both sides confirm. If anything goes wrong, "
-    "a dispute freezes the money and an admin arbitrates."
+    "Stripe authorizes the card at checkout through Stripe Connect — "
+    "the payment is not captured until both sides confirm. If anything "
+    "goes wrong, open a dispute before confirming: capture stays frozen "
+    "while an admin reviews. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again. Paid2Match is software, not an "
+    "escrow service."
 )
-# NOTE: Jinja autoescapes the apostrophe in "l'argent" as &#39;
-# in the rendered HTML — the .po msgstr has the plain apostrophe.
 DEAL_HOLD_NEW_FR = (
-    "Stripe bloque le montant sur votre carte au moment du paiement. "
-    "Il ne bouge que lorsque les deux parties confirment. En cas de "
-    "problème, un litige gèle l&#39;argent et un administrateur tranche."
+    "Stripe autorise la carte au moment du paiement via Stripe Connect "
+    "— le paiement n&#39;est capturé que lorsque les deux parties "
+    "confirment. En cas de problème, ouvrez un litige avant de "
+    "confirmer : la capture reste gelée pendant qu&#39;un "
+    "administrateur examine le dossier. Les autorisations de carte durent habituellement environ 7 jours et peuvent expirer plus tôt selon la carte. Si l&#39;une expire, les fonds sont libérés et le paiement doit être autorisé de nouveau. "
+    "Paid2Match est un logiciel, pas un service d&#39;entiercement."
 )
 DEAL_HOLD_NEW_ES = (
-    "Stripe retiene el dinero en tu tarjeta al pagar. Solo se mueve "
-    "cuando ambas partes confirman. Si algo sale mal, una disputa "
-    "congela el dinero y un administrador arbitra."
+    "Stripe autoriza la tarjeta al pagar mediante Stripe Connect: el "
+    "pago no se captura hasta que ambas partes confirman. Si algo sale "
+    "mal, abre una disputa antes de confirmar: la captura queda "
+    "congelada mientras un administrador la revisa. Las autorizaciones de tarjeta suelen durar unos 7 días y pueden vencer antes según la tarjeta. Si una vence, los fondos se liberan y el pago debe autorizarse de nuevo. "
+    "Paid2Match es software, no un servicio de depósito en garantía."
 )
 HELP_HOLDS_NEW_EN = (
-    "Stripe HOLDS the money on your card at checkout. "
-    "It only moves when both sides confirm."
+    "Stripe authorizes your card at checkout through Stripe Connect. "
+    "The payment is not captured until both sides confirm."
 )
 HELP_HOLDS_NEW_FR = (
-    "Stripe BLOQUE le montant sur votre carte au moment du paiement. "
-    "Il ne bouge que lorsque les deux parties confirment."
+    "Stripe autorise votre carte au moment du paiement via Stripe "
+    "Connect. Le paiement n&#39;est capturé que lorsque les deux "
+    "parties confirment."
 )
 HELP_HOLDS_NEW_ES = (
-    "Stripe RETIENE el dinero en su tarjeta al pagar. Solo se mueve "
-    "cuando ambas partes confirman."
+    "Stripe autoriza tu tarjeta al pagar mediante Stripe Connect. El "
+    "pago no se captura hasta que ambas partes confirman."
 )
-# NOTE: "buyer's" renders as "buyer&#39;s"; the FR "L'acheteur" /
-# "l'acheteur" render as "L&#39;acheteur" / "l&#39;acheteur".
 HELP_DEALS_NEW_EN = (
-    "Stripe holds the money on the buyer&#39;s card at checkout. "
-    "It only moves when both sides confirm, then the seller is paid"
+    "The buyer authorizes the price on their card at checkout through "
+    "Stripe Connect — the payment is not captured until both sides "
+    "confirm, then the seller is paid"
 )
 HELP_DEALS_NEW_FR = (
-    "Stripe bloque le montant sur la carte de l&#39;acheteur au "
-    "moment du paiement. Il ne bouge que lorsque les deux parties "
-    "confirment, puis le vendeur est payé"
+    "L&#39;acheteur autorise le prix sur sa carte au moment du "
+    "paiement via Stripe Connect — le paiement n&#39;est capturé que "
+    "lorsque les deux parties confirment, puis le vendeur est payé"
 )
 HELP_DEALS_NEW_ES = (
-    "Stripe retiene el dinero en la tarjeta del comprador al pagar. "
-    "Solo se mueve cuando ambas partes confirman y luego se paga "
-    "al vendedor"
+    "El comprador autoriza el precio en su tarjeta al pagar mediante "
+    "Stripe Connect: el pago no se captura hasta que ambas partes "
+    "confirman, luego se paga al vendedor"
 )
 
 

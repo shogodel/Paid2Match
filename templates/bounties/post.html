@@ -19,7 +19,7 @@
        front, before the poster fills in the form. #}
     <div class="alert alert-brand d-flex gap-2 align-items-start mb-4">
         {{ icon('lock', 18) }}
-        <span>{{ _('Your money is held by Stripe, not by us. The need goes live only once Stripe holds the reward. When both sides confirm the hire, Stripe Connect pays the referrer.') }}</span>
+        <span>{{ _('Your card is authorized through Stripe Connect, not captured by us. The need goes live only once the reward payment is authorized. When both sides confirm the hire, Stripe captures the payment and pays the referrer.') }}</span>
     </div>
 
     <form method="POST" action="{{ url_for('bounties.post') }}" novalidate>
@@ -307,7 +307,7 @@
                            % signs sit outside _() as plain template
                            text (Babel trips on % + space + letter
                            inside _() — gap 3). #}
-                        <p class="small mb-0">{{ _('Stripe holds the money — a paid need goes live only once the money is held.') }}
+                        <p class="small mb-0">{{ _('Stripe authorizes the card through Stripe Connect — a paid need goes live only once the payment is authorized, and it is not captured until both sides confirm. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again.') }}
                         {% if group_referrer_share is not none %}
                         {{ _('In this group, the referrer keeps') }} {{ group_referrer_share }}% {{ _('of what\'s left after payment fees. The group admin sets this rate; Paid2Match keeps') }} 5%.
                         {% else %}

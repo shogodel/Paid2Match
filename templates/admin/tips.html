@@ -11,7 +11,7 @@
         or was paid but the recipient has not finished Stripe Connect
         onboarding yet (it pays out automatically when they do); a
         'failed' tip means the transfer failed after capture and the
-        platform holds the money until it is resolved.
+        capture stays frozen until it is resolved.
     </p>
     <div class="btn-group admin-filter-group mb-3" role="group">
         <a href="{{ url_for('admin.tips') }}" class="btn btn-sm btn-outline-primary {% if not status %}active{% endif %}">All</a>

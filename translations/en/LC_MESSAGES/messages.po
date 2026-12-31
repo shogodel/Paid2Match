@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Paid2Match\n"
 "Report-Msgid-Bugs-To: support@paid2match.com\n"
-"POT-Creation-Date: 2026-12-31 18:19+0000\n"
+"POT-Creation-Date: 2026-12-31 18:31+0000\n"
 "PO-Revision-Date: 2024-04-24 12:00+0000\n"
 "Last-Translator: \n"
 "Language: en\n"
@@ -13,7 +13,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: app.py:276 templates/payments/payouts.html:69
 #: templates/payments/payouts.html:248 templates/profile/public.html:177
@@ -85,19 +85,19 @@ msgstr "Big job? Pay step by step, only when each step is done."
 
 #: app.py:683
 msgid ""
-"That unsubscribe link has expired — links last 30 days. Use the link in a "
-"recent weekly digest email instead."
+"That unsubscribe link has expired — links last 30 days. Use the link in a"
+" recent weekly digest email instead."
 msgstr ""
-"That unsubscribe link has expired — links last 30 days. Use the link in a "
-"recent weekly digest email instead."
+"That unsubscribe link has expired — links last 30 days. Use the link in a"
+" recent weekly digest email instead."
 
 #: app.py:689
 msgid ""
-"You are unsubscribed from the weekly digest. You can still use Paid2Match — "
-"only the weekly email stops."
+"You are unsubscribed from the weekly digest. You can still use Paid2Match"
+" — only the weekly email stops."
 msgstr ""
-"You are unsubscribed from the weekly digest. You can still use Paid2Match — "
-"only the weekly email stops."
+"You are unsubscribed from the weekly digest. You can still use Paid2Match"
+" — only the weekly email stops."
 
 #: blueprints/intro_bounties.py:37
 msgid "Who do you want to be introduced to?"
@@ -193,8 +193,12 @@ msgstr "Organization name"
 #: templates/pledge/new.html:7 templates/pledge/register.html:10
 #: templates/pledge/register.html:21 templates/profile/public.html:36
 #: templates/profile/public.html:150 templates/profile/view.html:28
-msgid "We pledge that no AI screens our applicants: a human reads every application."
-msgstr "We pledge that no AI screens our applicants: a human reads every application."
+msgid ""
+"We pledge that no AI screens our applicants: a human reads every "
+"application."
+msgstr ""
+"We pledge that no AI screens our applicants: a human reads every "
+"application."
 
 #: blueprints/pledge.py:33
 msgid "Submit my pledge"
@@ -206,11 +210,11 @@ msgstr "You already have an active pledge."
 
 #: blueprints/pledge.py:92
 msgid ""
-"Your pledge was submitted for review. An admin will approve it once it is "
-"checked."
+"Your pledge was submitted for review. An admin will approve it once it is"
+" checked."
 msgstr ""
-"Your pledge was submitted for review. An admin will approve it once it is "
-"checked."
+"Your pledge was submitted for review. An admin will approve it once it is"
+" checked."
 
 #: blueprints/wins.py:40
 msgid "Your role"
@@ -260,7 +264,8 @@ msgid "What are you doing?"
 msgstr "What are you doing?"
 
 #: blueprints/bounties/forms.py:45 models/bounty.py:60
-#: templates/bounties/post.html:298 templates/bounties/recruitment_board.html:32
+#: templates/bounties/post.html:298
+#: templates/bounties/recruitment_board.html:32
 #: templates/bounties/recruitment_board.html:34
 #: templates/bounties/services_board.html:32
 #: templates/bounties/services_board.html:34
@@ -268,7 +273,8 @@ msgid "Seeking Opportunity"
 msgstr "Seeking Opportunity"
 
 #: blueprints/bounties/forms.py:46 models/bounty.py:61
-#: templates/bounties/post.html:299 templates/bounties/recruitment_board.html:33
+#: templates/bounties/post.html:299
+#: templates/bounties/recruitment_board.html:33
 #: templates/bounties/services_board.html:33
 msgid "Offering Opportunity"
 msgstr "Offering Opportunity"
@@ -520,11 +526,11 @@ msgstr "Each step needs an amount."
 #: blueprints/deals/forms.py:265 utils/deals.py:1852
 #, python-format
 msgid ""
-"A milestone job needs at least %(count)s steps — a one-step job is a gig, "
-"post it as one."
+"A milestone job needs at least %(count)s steps — a one-step job is a gig,"
+" post it as one."
 msgstr ""
-"A milestone job needs at least %(count)s steps — a one-step job is a gig, "
-"post it as one."
+"A milestone job needs at least %(count)s steps — a one-step job is a gig,"
+" post it as one."
 
 #: blueprints/deals/forms.py:272
 #, python-format
@@ -539,11 +545,11 @@ msgstr "The steps must add up to the total price ($%(total)s of $%(price)s)."
 #: blueprints/deals/forms.py:289 blueprints/deals/forms.py:298
 #, python-format
 msgid ""
-"This deal mentions something prohibited (%(item)s) — prohibited items and "
-"services cannot be posted."
+"This deal mentions something prohibited (%(item)s) — prohibited items and"
+" services cannot be posted."
 msgstr ""
-"This deal mentions something prohibited (%(item)s) — prohibited items and "
-"services cannot be posted."
+"This deal mentions something prohibited (%(item)s) — prohibited items and"
+" services cannot be posted."
 
 #: blueprints/deals/forms.py:306
 msgid "The service date cannot be in the past."
@@ -561,11 +567,11 @@ msgstr "A listing can have at most %(max)s photos."
 
 #: blueprints/deals/forms.py:327
 msgid ""
-"A sale listing needs at least one photo — buyers need to see what they are "
-"buying."
+"A sale listing needs at least one photo — buyers need to see what they "
+"are buying."
 msgstr ""
-"A sale listing needs at least one photo — buyers need to see what they are "
-"buying."
+"A sale listing needs at least one photo — buyers need to see what they "
+"are buying."
 
 #: blueprints/deals/forms.py:338 blueprints/deals/forms.py:343
 #: blueprints/deals/routes.py:829
@@ -597,41 +603,42 @@ msgstr "A collection needs a target amount of at least $%(floor)s."
 #: blueprints/deals/forms.py:400
 #, python-format
 msgid ""
-"A paid gig needs a price of at least $%(floor)s — or post it as a free deal "
-"($0)."
+"A paid gig needs a price of at least $%(floor)s — or post it as a free "
+"deal ($0)."
 msgstr ""
-"A paid gig needs a price of at least $%(floor)s — or post it as a free deal "
-"($0)."
+"A paid gig needs a price of at least $%(floor)s — or post it as a free "
+"deal ($0)."
 
 #: blueprints/deals/forms.py:410
 #, python-format
 msgid ""
-"A paid deposit needs a price of at least $%(floor)s — or post it as a free "
-"deal ($0)."
+"A paid deposit needs a price of at least $%(floor)s — or post it as a "
+"free deal ($0)."
 msgstr ""
-"A paid deposit needs a price of at least $%(floor)s — or post it as a free "
-"deal ($0)."
+"A paid deposit needs a price of at least $%(floor)s — or post it as a "
+"free deal ($0)."
 
 #: blueprints/deals/forms.py:416
 #, python-format
 msgid ""
-"A paid referral deal needs a price of at least $%(floor)s — or post it as a "
-"free deal ($0)."
+"A paid referral deal needs a price of at least $%(floor)s — or post it as"
+" a free deal ($0)."
 msgstr ""
-"A paid referral deal needs a price of at least $%(floor)s — or post it as a "
-"free deal ($0)."
+"A paid referral deal needs a price of at least $%(floor)s — or post it as"
+" a free deal ($0)."
 
 #: blueprints/deals/forms.py:430
 msgid "A referral reward can only be attached to a referral or gig deal."
 msgstr "A referral reward can only be attached to a referral or gig deal."
 
-#: blueprints/deals/forms.py:438 blueprints/deals/routes.py:841 utils/deals.py:399
+#: blueprints/deals/forms.py:438 blueprints/deals/routes.py:841
+#: utils/deals.py:399
 msgid ""
-"A referral reward needs a paid deal — a free deal cannot carry a referral "
-"reward."
+"A referral reward needs a paid deal — a free deal cannot carry a referral"
+" reward."
 msgstr ""
-"A referral reward needs a paid deal — a free deal cannot carry a referral "
-"reward."
+"A referral reward needs a paid deal — a free deal cannot carry a referral"
+" reward."
 
 #: blueprints/deals/forms.py:445
 #, python-format
@@ -716,11 +723,11 @@ msgstr "Booking date"
 
 #: blueprints/deals/routes.py:792
 msgid ""
-"Milestone jobs are paused while we rebuild how their payments move — please "
-"check back soon."
+"Milestone jobs are paused while we rebuild how their payments move — "
+"please check back soon."
 msgstr ""
-"Milestone jobs are paused while we rebuild how their payments move — please "
-"check back soon."
+"Milestone jobs are paused while we rebuild how their payments move — "
+"please check back soon."
 
 #: blueprints/deals/routes.py:803
 msgid ""
@@ -775,8 +782,12 @@ msgid "Deal created! Secure the payment to publish it."
 msgstr "Deal created! Secure the payment to publish it."
 
 #: blueprints/deals/routes.py:1067 utils/deals.py:390
-msgid "Milestone jobs fund one step at a time — fund the current step from its page."
-msgstr "Milestone jobs fund one step at a time — fund the current step from its page."
+msgid ""
+"Milestone jobs fund one step at a time — fund the current step from its "
+"page."
+msgstr ""
+"Milestone jobs fund one step at a time — fund the current step from its "
+"page."
 
 #: blueprints/deals/routes.py:1077
 msgid "Group buys are funded by the participants — use the Join button."
@@ -813,8 +824,12 @@ msgid "This deal is free — no payment needed"
 msgstr "This deal is free — no payment needed"
 
 #: blueprints/deals/routes.py:1106
-msgid "Payments are currently unavailable — this deal cannot be secured right now."
-msgstr "Payments are currently unavailable — this deal cannot be secured right now."
+msgid ""
+"Payments are currently unavailable — this deal cannot be secured right "
+"now."
+msgstr ""
+"Payments are currently unavailable — this deal cannot be secured right "
+"now."
 
 #: blueprints/deals/routes.py:1121 blueprints/deals/routes.py:1164
 #: blueprints/deals/routes.py:1324
@@ -826,8 +841,12 @@ msgid "This step cannot be funded right now."
 msgstr "This step cannot be funded right now."
 
 #: blueprints/deals/routes.py:1148
-msgid "Payments are currently unavailable — this step cannot be secured right now."
-msgstr "Payments are currently unavailable — this step cannot be secured right now."
+msgid ""
+"Payments are currently unavailable — this step cannot be secured right "
+"now."
+msgstr ""
+"Payments are currently unavailable — this step cannot be secured right "
+"now."
 
 #: blueprints/deals/routes.py:1204
 msgid "Enter a contribution of at least $5."
@@ -879,12 +898,20 @@ msgid "This event has already happened — payments are closed."
 msgstr "This event has already happened — payments are closed."
 
 #: blueprints/deals/routes.py:1299
-msgid "Payments are currently unavailable — this share cannot be secured right now."
-msgstr "Payments are currently unavailable — this share cannot be secured right now."
+msgid ""
+"Payments are currently unavailable — this share cannot be secured right "
+"now."
+msgstr ""
+"Payments are currently unavailable — this share cannot be secured right "
+"now."
 
 #: blueprints/deals/routes.py:1302
-msgid "Payments are currently unavailable — this ticket cannot be secured right now."
-msgstr "Payments are currently unavailable — this ticket cannot be secured right now."
+msgid ""
+"Payments are currently unavailable — this ticket cannot be secured right "
+"now."
+msgstr ""
+"Payments are currently unavailable — this ticket cannot be secured right "
+"now."
 
 #: blueprints/deals/routes.py:1305
 msgid ""
@@ -1243,10 +1270,11 @@ msgstr "Bounty ($)"
 msgid "Poll options (one per line)"
 msgstr "Poll options (one per line)"
 
-#: blueprints/social/forms.py:44 templates/base.html:221 templates/base.html:599
-#: templates/base.html:600 templates/social/_composer.html:97
-#: templates/social/_post_card.html:183 templates/social/analytics.html:84
-#: templates/social/analytics.html:113 templates/social/post_detail.html:2
+#: blueprints/social/forms.py:44 templates/base.html:221
+#: templates/base.html:599 templates/base.html:600
+#: templates/social/_composer.html:97 templates/social/_post_card.html:183
+#: templates/social/analytics.html:84 templates/social/analytics.html:113
+#: templates/social/post_detail.html:2
 msgid "Post"
 msgstr "Post"
 
@@ -1365,11 +1393,11 @@ msgstr "Your subscription is already set to cancel at the end of the period."
 
 #: blueprints/social/routes.py:594
 msgid ""
-"Your subscription will cancel at the end of the current period — you keep "
-"access until then."
+"Your subscription will cancel at the end of the current period — you keep"
+" access until then."
 msgstr ""
-"Your subscription will cancel at the end of the current period — you keep "
-"access until then."
+"Your subscription will cancel at the end of the current period — you keep"
+" access until then."
 
 #: blueprints/social/routes.py:596
 #, python-format
@@ -1383,11 +1411,11 @@ msgstr "You joined %(name)s."
 
 #: blueprints/social/routes.py:645
 msgid ""
-"This is a paid space — cancel your subscription to leave. You keep access "
-"until the end of the paid period."
+"This is a paid space — cancel your subscription to leave. You keep access"
+" until the end of the paid period."
 msgstr ""
-"This is a paid space — cancel your subscription to leave. You keep access "
-"until the end of the paid period."
+"This is a paid space — cancel your subscription to leave. You keep access"
+" until the end of the paid period."
 
 #: blueprints/social/routes.py:649
 #, python-format
@@ -1406,19 +1434,23 @@ msgstr "This is a paid space — join it to post here."
 msgid "This post is in a paid space — join the space to read it."
 msgstr "This post is in a paid space — join the space to read it."
 
-#: blueprints/staked_vouches/routes.py:111 blueprints/staked_vouches/routes.py:160
+#: blueprints/staked_vouches/routes.py:111
+#: blueprints/staked_vouches/routes.py:160
 msgid "Pick the person you want to stake on."
 msgstr "Pick the person you want to stake on."
 
-#: blueprints/staked_vouches/routes.py:114 blueprints/staked_vouches/routes.py:163
+#: blueprints/staked_vouches/routes.py:114
+#: blueprints/staked_vouches/routes.py:163
 msgid "You cannot stake on yourself."
 msgstr "You cannot stake on yourself."
 
-#: blueprints/staked_vouches/routes.py:124 blueprints/staked_vouches/routes.py:171
+#: blueprints/staked_vouches/routes.py:124
+#: blueprints/staked_vouches/routes.py:171
 msgid "That need no longer exists."
 msgstr "That need no longer exists."
 
-#: blueprints/staked_vouches/routes.py:178 blueprints/staked_vouches/routes.py:181
+#: blueprints/staked_vouches/routes.py:178
+#: blueprints/staked_vouches/routes.py:181
 msgid "Enter an amount greater than zero."
 msgstr "Enter an amount greater than zero."
 
@@ -1488,7 +1520,8 @@ msgstr "Your message must be %(max)s characters or fewer."
 msgid "You cannot tip yourself."
 msgstr "You cannot tip yourself."
 
-#: blueprints/video_vouches/routes.py:128 blueprints/video_vouches/routes.py:189
+#: blueprints/video_vouches/routes.py:128
+#: blueprints/video_vouches/routes.py:189
 msgid "That video is too large. Videos must be under 50 MB."
 msgstr "That video is too large. Videos must be under 50 MB."
 
@@ -1791,7 +1824,7 @@ msgid "Poster"
 msgstr "Poster"
 
 #: models/win_story.py:44 templates/groups/settings.html:24
-#: templates/groups/settings.html:33 templates/index.html:125
+#: templates/groups/settings.html:33 templates/index.html:128
 msgid "Referrer"
 msgstr "Referrer"
 
@@ -1807,13 +1840,13 @@ msgstr "About"
 
 #: templates/about.html:5 templates/about.html:14
 msgid ""
-"Paid2Match is a social network where people post what they need — a hire, a "
-"gig, something for sale, a booking, a group buy, an event, a collection, a "
-"milestone job — and the network helps them get it done."
+"Paid2Match is a social network where people post what they need — a hire,"
+" a gig, something for sale, a booking, a group buy, an event, a "
+"collection, a milestone job — and the network helps them get it done."
 msgstr ""
-"Paid2Match is a social network where people post what they need — a hire, a "
-"gig, something for sale, a booking, a group buy, an event, a collection, a "
-"milestone job — and the network helps them get it done."
+"Paid2Match is a social network where people post what they need — a hire,"
+" a gig, something for sale, a booking, a group buy, an event, a "
+"collection, a milestone job — and the network helps them get it done."
 
 #: templates/about.html:13
 msgid "A new way to socialize and pay or get paid."
@@ -1821,24 +1854,27 @@ msgstr "A new way to socialize and pay or get paid."
 
 #: templates/about.html:15
 msgid ""
-"Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments "
-"are powered by Stripe Connect!"
+"Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments"
+" are powered by Stripe Connect!"
 msgstr ""
-"Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments "
-"are powered by Stripe Connect!"
+"Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments"
+" are powered by Stripe Connect!"
 
 #: templates/about.html:16
+#, fuzzy
 msgid ""
-"Your money is held by Stripe until both sides are happy. The person who "
-"connected you gets paid. Your group admin settles it if something goes "
-"wrong. Paid2Match never holds your money and never sees your bank details."
+"Your card is authorized through Stripe Connect and the payment is not "
+"captured until both sides are happy. The person who connected you gets "
+"paid. Your group admin settles it if something goes wrong. Paid2Match is "
+"software, not an escrow service, and never sees your bank details."
 msgstr ""
 "Your money is held by Stripe until both sides are happy. The person who "
 "connected you gets paid. Your group admin settles it if something goes "
-"wrong. Paid2Match never holds your money and never sees your bank details."
+"wrong. Paid2Match never holds your money and never sees your bank "
+"details."
 
 #: templates/about.html:18 templates/bounties/post.html:287
-#: templates/index.html:70
+#: templates/index.html:73
 msgid "How it works"
 msgstr "How it works"
 
@@ -1846,7 +1882,7 @@ msgstr "How it works"
 msgid "How you get paid"
 msgstr "How you get paid"
 
-#: templates/about.html:25 templates/index.html:108
+#: templates/about.html:25 templates/index.html:111
 msgid "See all deals"
 msgstr "See all deals"
 
@@ -1855,20 +1891,26 @@ msgid "Read the full help"
 msgstr "Read the full help"
 
 #: templates/base.html:8 templates/base.html:32 templates/base.html:43
-msgid "Get social, refer and get paid. Only on paid2match.work!"
-msgstr "Get social, refer and get paid. Only on paid2match.work!"
+#: templates/social/feed.html:35
+#, fuzzy
+msgid "Peer-to-peer payments for social media. Don't pay blindly."
+msgstr "Paid2Match — Peer-to-Peer Payments for Social Media"
 
 #: templates/base.html:33 templates/base.html:44 templates/base.html:569
+#, fuzzy
 msgid "Found it on Facebook? Pay safe here. Offering it? Get paid here."
-msgstr "Found it on Facebook? Pay safe here. Offering it? Get paid here."
+msgstr ""
+"Found it on Facebook? Pay safe here. Offering it? Get paid here. Payments"
+" are powered by Stripe Connect!"
 
 #: templates/base.html:120 templates/base.html:287
 msgid "Toggle dark mode"
-msgstr "Toggle dark mode"
+msgstr ""
 
 #: templates/base.html:130 templates/base.html:293 templates/base.html:470
+#, fuzzy
 msgid "Language"
-msgstr "Language"
+msgstr "Lead/Manager"
 
 #: templates/base.html:156 templates/base.html:378 templates/base.html:594
 #: templates/base.html:619 templates/social/feed.html:3
@@ -1876,9 +1918,10 @@ msgstr "Language"
 msgid "Feed"
 msgstr "Feed"
 
-#: templates/base.html:161 templates/base.html:381 templates/social/people.html:2
-#: templates/social/people.html:8 templates/social/search.html:32
-#: tests/test_phase2.py:167 tests/test_phase2.py:171
+#: templates/base.html:161 templates/base.html:381
+#: templates/social/people.html:2 templates/social/people.html:8
+#: templates/social/search.html:32 tests/test_phase2.py:167
+#: tests/test_phase2.py:171
 msgid "People"
 msgstr "People"
 
@@ -1888,41 +1931,48 @@ msgid "Spaces"
 msgstr "Spaces"
 
 #: templates/base.html:172 templates/base.html:387 templates/base.html:625
+#, fuzzy
 msgid "Needs"
-msgstr "Needs"
+msgstr "Need"
 
-#: templates/base.html:178 templates/base.html:420 templates/social/search.html:82
+#: templates/base.html:178 templates/base.html:420
+#: templates/social/search.html:82
 msgid "Opportunities"
 msgstr "Opportunities"
 
-#: templates/base.html:181 templates/base.html:424 templates/bounties/board.html:4
-#: templates/bounties/board.html:13
+#: templates/base.html:181 templates/base.html:424
+#: templates/bounties/board.html:4 templates/bounties/board.html:13
 msgid "All Opportunities"
 msgstr "All Opportunities"
 
-#: templates/base.html:189 templates/base.html:394 templates/groups/space.html:21
+#: templates/base.html:189 templates/base.html:394
+#: templates/groups/space.html:21
 msgid "Deals"
 msgstr "Deals"
 
 #: templates/base.html:190 templates/base.html:398 templates/base.html:427
+#, fuzzy
 msgid "All deals"
-msgstr "All deals"
+msgstr "See all deals"
 
-#: templates/base.html:195 templates/base.html:431 templates/social/pledges.html:2
-#: templates/social/pledges.html:8
+#: templates/base.html:195 templates/base.html:431
+#: templates/social/pledges.html:2 templates/social/pledges.html:8
 msgid "Human-reviewed hiring pledge"
 msgstr "Human-reviewed hiring pledge"
 
 #: templates/base.html:196 templates/base.html:432
+#, fuzzy
 msgid "Employer pledge register"
-msgstr "Employer pledge register"
+msgstr "Human-Reviewed Employer Pledge Register"
 
 #: templates/base.html:214
-msgid "Search people, posts, opportunities…"
-msgstr "Search people, posts, opportunities…"
+#, fuzzy
+msgid "Search people and posts…"
+msgstr "Search people, posts, and opportunities…"
 
 #: templates/base.html:214 templates/base.html:404
-#: templates/bounties/board.html:46 templates/bounties/recruitment_board.html:21
+#: templates/bounties/board.html:46
+#: templates/bounties/recruitment_board.html:21
 #: templates/bounties/services_board.html:21 templates/deals/board.html:49
 #: templates/messages/inbox.html:20 templates/social/people.html:20
 #: templates/social/search.html:3 templates/social/search.html:9
@@ -1948,12 +1998,14 @@ msgid "Earlier"
 msgstr "Earlier"
 
 #: templates/base.html:267
+#, fuzzy
 msgid "No notifications yet."
-msgstr "No notifications yet."
+msgstr "No notifications here"
 
 #: templates/base.html:270
+#, fuzzy
 msgid "View all notifications"
-msgstr "View all notifications"
+msgstr "Filter notifications"
 
 #: templates/base.html:274 templates/base.html:412 templates/base.html:607
 #: templates/messages/inbox.html:3 templates/messages/index.html:3
@@ -1967,21 +2019,24 @@ msgid "Login"
 msgstr "Login"
 
 #: templates/base.html:305
+#, fuzzy
 msgid "Account menu"
-msgstr "Account menu"
+msgstr "Account Settings"
 
 #: templates/base.html:314 templates/base.html:366 templates/base.html:611
 #: templates/profile/public.html:3 templates/profile/view.html:106
 msgid "Profile"
 msgstr "Profile"
 
-#: templates/base.html:315 templates/base.html:448 templates/social/saved.html:3
+#: templates/base.html:315 templates/base.html:448
+#: templates/social/saved.html:3
 msgid "Saved"
 msgstr "Saved"
 
 #: templates/base.html:316 templates/base.html:439
+#, fuzzy
 msgid "My Referrals"
-msgstr "My Referrals"
+msgstr "My referrals"
 
 #: templates/base.html:317 templates/base.html:442
 #: templates/stakes/my_stakes.html:3 templates/stakes/my_stakes.html:6
@@ -1994,8 +2049,9 @@ msgid "Payouts"
 msgstr "Payouts"
 
 #: templates/base.html:319 templates/base.html:451
+#, fuzzy
 msgid "Analytics"
-msgstr "Analytics"
+msgstr "My analytics"
 
 #: templates/base.html:320 templates/base.html:454
 #: templates/social/analytics.html:105 templates/social/analytics.html:243
@@ -2003,51 +2059,58 @@ msgid "Pro"
 msgstr "Pro"
 
 #: templates/base.html:322 templates/base.html:458
+#, fuzzy
 msgid "Admin"
-msgstr "Admin"
+msgstr "Group admin"
 
 #: templates/base.html:325
+#, fuzzy
 msgid "Appearance"
-msgstr "Appearance"
+msgstr "Search appearances"
 
 #: templates/base.html:326 templates/base.html:482
+#, fuzzy
 msgid "Light"
-msgstr "Light"
+msgstr "Highlight"
 
 #: templates/base.html:327 templates/base.html:483
 msgid "Dark"
-msgstr "Dark"
+msgstr ""
 
 #: templates/base.html:328 templates/base.html:484
 msgid "System"
-msgstr "System"
+msgstr ""
 
 #: templates/base.html:330 templates/base.html:489
 msgid "Logout"
-msgstr "Logout"
+msgstr ""
 
 #: templates/base.html:546
-msgid "Connecting talent with opportunity across the globe."
-msgstr "Connecting talent with opportunity across the globe."
+msgid "Peer-to-peer payments for people who found each other online."
+msgstr ""
 
 #: templates/base.html:547
+#, fuzzy
 msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
-msgstr "Payments secured by Stripe — payouts sent by Stripe Connect"
+msgstr "All payments secured with Stripe Connect"
 
 #: templates/base.html:548
+#, fuzzy
 msgid "Paid2Match on social media"
-msgstr "Paid2Match on social media"
+msgstr "Paid2Match — Peer-to-Peer Payments for Social Media"
 
 #: templates/base.html:557
+#, fuzzy
 msgid "Our Opportunities"
-msgstr "Our Opportunities"
+msgstr "Opportunities"
 
 #: templates/base.html:573
+#, fuzzy
 msgid "Legal"
-msgstr "Legal"
+msgstr "Deal"
 
-#: templates/auth/settings.html:40 templates/base.html:575 templates/help.html:3
-#: templates/help.html:12
+#: templates/auth/settings.html:40 templates/base.html:575
+#: templates/help.html:3 templates/help.html:12
 msgid "Help"
 msgstr "Help"
 
@@ -2068,19 +2131,20 @@ msgstr "Cookie Policy"
 
 #: templates/base.html:584
 msgid "All rights reserved."
-msgstr "All rights reserved."
+msgstr ""
 
 #: templates/base.html:592 templates/base.html:617
 msgid "Primary"
-msgstr "Primary"
+msgstr ""
 
 #: templates/base.html:597
 msgid "Discover"
-msgstr "Discover"
+msgstr ""
 
 #: templates/base.html:603
+#, fuzzy
 msgid "Alerts"
-msgstr "Alerts"
+msgstr "Sales"
 
 #: templates/help.html:4
 msgid ""
@@ -2108,11 +2172,11 @@ msgstr "Try your other sign-in method."
 
 #: templates/help.html:19
 msgid ""
-"If two of your accounts use the same email address, signing in with either "
-"one opens the same Paid2Match account."
+"If two of your accounts use the same email address, signing in with "
+"either one opens the same Paid2Match account."
 msgstr ""
-"If two of your accounts use the same email address, signing in with either "
-"one opens the same Paid2Match account."
+"If two of your accounts use the same email address, signing in with "
+"either one opens the same Paid2Match account."
 
 #: templates/help.html:20
 msgid "Lost access to both?"
@@ -2130,11 +2194,11 @@ msgstr ""
 
 #: templates/help.html:22
 msgid ""
-"Tip: while you still have access, sign in with the other method using the "
-"same email — that adds it as a backup way in."
+"Tip: while you still have access, sign in with the other method using the"
+" same email — that adds it as a backup way in."
 msgstr ""
-"Tip: while you still have access, sign in with the other method using the "
-"same email — that adds it as a backup way in."
+"Tip: while you still have access, sign in with the other method using the"
+" same email — that adds it as a backup way in."
 
 #: templates/help.html:28
 msgid "How Paid2Match works"
@@ -2142,19 +2206,19 @@ msgstr "How Paid2Match works"
 
 #: templates/help.html:29
 msgid ""
-"A new way to socialize and pay or get paid. Payments are powered by Stripe "
-"Connect!"
+"A new way to socialize and pay or get paid. Payments are powered by "
+"Stripe Connect!"
 msgstr ""
-"A new way to socialize and pay or get paid. Payments are powered by Stripe "
-"Connect!"
+"A new way to socialize and pay or get paid. Payments are powered by "
+"Stripe Connect!"
 
 #: templates/help.html:31
 msgid ""
-"Referrals, gigs, goods for sale, booking deposits, group buys, paid events, "
-"collections and milestone jobs — one safe checkout for all of it."
+"Referrals, gigs, goods for sale, booking deposits, group buys, paid "
+"events, collections and milestone jobs — one safe checkout for all of it."
 msgstr ""
-"Referrals, gigs, goods for sale, booking deposits, group buys, paid events, "
-"collections and milestone jobs — one safe checkout for all of it."
+"Referrals, gigs, goods for sale, booking deposits, group buys, paid "
+"events, collections and milestone jobs — one safe checkout for all of it."
 
 #: templates/help.html:44
 msgid "HOW YOUR MONEY WORKS ON PAID2MATCH"
@@ -2165,8 +2229,9 @@ msgid "All money is secured by Stripe — we never hold your money ourselves."
 msgstr "All money is secured by Stripe — we never hold your money ourselves."
 
 #: templates/help.html:46
-msgid "Your money is held by Stripe, not by us."
-msgstr "Your money is held by Stripe, not by us."
+#, fuzzy
+msgid "Your card is authorized through Stripe Connect, not captured by us."
+msgstr ": your card is authorized, not captured, until both sides confirm."
 
 #: templates/help.html:46
 msgid "Stripe is the payment processor used by millions of businesses."
@@ -2189,17 +2254,19 @@ msgid "fee through Stripe Checkout."
 msgstr "fee through Stripe Checkout."
 
 #: templates/help.html:48
+#, fuzzy
 msgid ""
-"Stripe HOLDS the money on your card at checkout. It only moves when both "
-"sides confirm."
+"Stripe authorizes your card at checkout through Stripe Connect. The "
+"payment is not captured until both sides confirm."
 msgstr ""
-"Stripe HOLDS the money on your card at checkout. It only moves when both "
-"sides confirm."
+"The amount is reserved on the buyer card through Stripe Connect. It is "
+"not captured yet."
 
 #: templates/help.html:48
+#, fuzzy
 msgid ""
-"Your need goes live only once the money is held, so every reward you see "
-"here is real and funded."
+"Your need goes live only once the payment is authorized, so every reward "
+"you see here is backed by a real card authorization."
 msgstr ""
 "Your need goes live only once the money is held, so every reward you see "
 "here is real and funded."
@@ -2213,12 +2280,13 @@ msgid "You connect your bank once, through Stripe."
 msgstr "You connect your bank once, through Stripe."
 
 #: templates/help.html:50
+#, fuzzy
 msgid ""
-"When the hire is confirmed by both sides, Stripe captures the held payment "
-"and sends 80"
+"When the hire is confirmed by both sides, Stripe captures the authorized "
+"payment and sends 80"
 msgstr ""
-"When the hire is confirmed by both sides, Stripe captures the held payment "
-"and sends 80"
+"When the hire is confirmed by both sides, Stripe captures the held "
+"payment and sends 80"
 
 #: templates/help.html:50
 msgid "of the reward straight to your connected account."
@@ -2234,11 +2302,11 @@ msgstr "THE NUMBERS — ON A $100 REWARD"
 
 #: templates/help.html:52
 msgid ""
-"Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps"
-" $20."
+"Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match "
+"keeps $20."
 msgstr ""
-"Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match keeps"
-" $20."
+"Poster pays $103 ($100 reward + $3 fee). Referrer gets $80. Paid2Match "
+"keeps $20."
 
 #: templates/help.html:53
 msgid "IF THE HIRE COMES THROUGH A FACEBOOK GROUP"
@@ -2246,13 +2314,13 @@ msgstr "IF THE HIRE COMES THROUGH A FACEBOOK GROUP"
 
 #: templates/help.html:59
 msgid ""
-"Some needs come from a group — a Facebook community with its own group here."
-" In that case the referrer's share is set by the group admin, not by "
-"Paid2Match. After Stripe takes its fee, Paid2Match keeps"
+"Some needs come from a group — a Facebook community with its own group "
+"here. In that case the referrer's share is set by the group admin, not by"
+" Paid2Match. After Stripe takes its fee, Paid2Match keeps"
 msgstr ""
-"Some needs come from a group — a Facebook community with its own group here."
-" In that case the referrer's share is set by the group admin, not by "
-"Paid2Match. After Stripe takes its fee, Paid2Match keeps"
+"Some needs come from a group — a Facebook community with its own group "
+"here. In that case the referrer's share is set by the group admin, not by"
+" Paid2Match. After Stripe takes its fee, Paid2Match keeps"
 
 #: templates/groups/settings.html:15 templates/help.html:59
 msgid "of what's left. The other"
@@ -2260,11 +2328,11 @@ msgstr "of what's left. The other"
 
 #: templates/help.html:59
 msgid ""
-"is split between the referrer and the group admin, as the admin set it. The "
-"usual split is"
+"is split between the referrer and the group admin, as the admin set it. "
+"The usual split is"
 msgstr ""
-"is split between the referrer and the group admin, as the admin set it. The "
-"usual split is"
+"is split between the referrer and the group admin, as the admin set it. "
+"The usual split is"
 
 #: templates/groups/settings.html:15 templates/help.html:59
 msgid "to the referrer and"
@@ -2272,11 +2340,11 @@ msgstr "to the referrer and"
 
 #: templates/help.html:59
 msgid ""
-"to the admin. The rate is locked when the need is posted, so it can't change"
-" while the hire is in progress."
+"to the admin. The rate is locked when the need is posted, so it can't "
+"change while the hire is in progress."
 msgstr ""
-"to the admin. The rate is locked when the need is posted, so it can't change"
-" while the hire is in progress."
+"to the admin. The rate is locked when the need is posted, so it can't "
+"change while the hire is in progress."
 
 #: templates/help.html:60
 msgid "On a $100 reward with the usual split:"
@@ -2296,18 +2364,19 @@ msgstr "to Paid2Match."
 
 #: templates/help.html:60
 msgid ""
-"If the group admin set a different split, those numbers change — the need "
-"page always shows the rate for that need before anyone refers."
+"If the group admin set a different split, those numbers change — the need"
+" page always shows the rate for that need before anyone refers."
 msgstr ""
-"If the group admin set a different split, those numbers change — the need "
-"page always shows the rate for that need before anyone refers."
+"If the group admin set a different split, those numbers change — the need"
+" page always shows the rate for that need before anyone refers."
 
 #: templates/help.html:61
 msgid "IF THERE'S NO HIRE"
 msgstr "IF THERE'S NO HIRE"
 
 #: templates/help.html:62
-msgid "The hold is released and nothing is ever charged."
+#, fuzzy
+msgid "The authorization is released and nothing is ever charged."
 msgstr "The hold is released and nothing is ever charged."
 
 #: templates/help.html:63
@@ -2316,41 +2385,47 @@ msgstr "Minimum reward is $50. All rewards are in Canadian dollars (CAD)."
 
 #: templates/help.html:65
 msgid ""
-"PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS, "
-"MILESTONES"
+"PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS,"
+" MILESTONES"
 msgstr ""
-"PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS, "
-"MILESTONES"
+"PROTECTED DEALS — GIGS, GOODS, DEPOSITS, GROUP BUYS, EVENTS, COLLECTIONS,"
+" MILESTONES"
 
 #: templates/help.html:66
 msgid ""
 "Protected Deals work the same way as referral needs, for gigs, goods for "
-"sale, booking deposits, group buys, paid events, collections and milestone "
-"jobs."
+"sale, booking deposits, group buys, paid events, collections and "
+"milestone jobs."
 msgstr ""
 "Protected Deals work the same way as referral needs, for gigs, goods for "
-"sale, booking deposits, group buys, paid events, collections and milestone "
-"jobs."
+"sale, booking deposits, group buys, paid events, collections and "
+"milestone jobs."
+
+#: templates/help.html:67
+#, fuzzy
+msgid ""
+"The buyer authorizes the price on their card at checkout through Stripe "
+"Connect — the payment is not captured until both sides confirm, then the "
+"seller is paid and Paid2Match keeps 5 percent of what is left after "
+"Stripe takes its fee. On group buys, paid events and collections, the "
+"buyer also pays a 3 percent transaction fee. On milestone jobs, each step"
+" is authorized with an extra 3 percent that is released once the step is "
+"confirmed. Paid2Match is software, not an escrow service."
+msgstr ""
+"The buyer pays the price. Stripe holds the money on the buyer's card at "
+"checkout. It only moves when both sides confirm, then the seller is paid "
+"and Paid2Match keeps 5 percent of what is left after Stripe takes its "
+"fee. On group buys, paid events and collections, the buyer also pays a 3 "
+"percent transaction fee. On milestone jobs, each step is held with an "
+"extra 3 percent that comes straight back once the step is confirmed."
 
 #: templates/help.html:67
 msgid ""
-"The buyer pays the price. Stripe holds the money on the buyer's card at "
-"checkout. It only moves when both sides confirm, then the seller is paid and"
-" Paid2Match keeps 5 percent of what is left after Stripe takes its fee. On "
-"group buys, paid events and collections, the buyer also pays a 3 percent "
-"transaction fee. On milestone jobs, each step is held with an extra 3 "
-"percent that comes straight back once the step is confirmed."
+"If anything goes wrong, open a dispute before confirming: capture stays "
+"frozen while an admin reviews. Card authorizations typically last about 7"
+" days and can expire sooner depending on the card. If one expires, the "
+"funds are released and the payment must be authorized again."
 msgstr ""
-"The buyer pays the price. Stripe holds the money on the buyer's card at "
-"checkout. It only moves when both sides confirm, then the seller is paid and"
-" Paid2Match keeps 5 percent of what is left after Stripe takes its fee. On "
-"group buys, paid events and collections, the buyer also pays a 3 percent "
-"transaction fee. On milestone jobs, each step is held with an extra 3 "
-"percent that comes straight back once the step is confirmed."
-
-#: templates/help.html:67
-msgid "If anything goes wrong, a dispute freezes the money and an admin arbitrates."
-msgstr "If anything goes wrong, a dispute freezes the money and an admin arbitrates."
 
 #: templates/help.html:68
 msgid ""
@@ -2376,21 +2451,23 @@ msgstr "IF YOU RUN A GROUP"
 
 #: templates/help.html:71
 msgid ""
-"Your group, your rules. You set how the money splits between the referrer "
-"and you — the usual split is 80% to the referrer and 15% to you, and "
-"Paid2Match keeps 5% after Stripe fees. The rate locks when a need is posted,"
-" so changing it never affects a deal that is already posted. And you settle "
-"disputes: if something goes wrong with a deal in your group, you decide the "
-"outcome. One exception: a founding referrer gets Paid2Match's 5 points on "
-"top of their share, so Paid2Match keeps nothing on that hire."
+"Your group, your rules. You set how the money splits between the referrer"
+" and you — the usual split is 80% to the referrer and 15% to you, and "
+"Paid2Match keeps 5% after Stripe fees. The rate locks when a need is "
+"posted, so changing it never affects a deal that is already posted. And "
+"you settle disputes: if something goes wrong with a deal in your group, "
+"you decide the outcome. One exception: a founding referrer gets "
+"Paid2Match's 5 points on top of their share, so Paid2Match keeps nothing "
+"on that hire."
 msgstr ""
-"Your group, your rules. You set how the money splits between the referrer "
-"and you — the usual split is 80% to the referrer and 15% to you, and "
-"Paid2Match keeps 5% after Stripe fees. The rate locks when a need is posted,"
-" so changing it never affects a deal that is already posted. And you settle "
-"disputes: if something goes wrong with a deal in your group, you decide the "
-"outcome. One exception: a founding referrer gets Paid2Match's 5 points on "
-"top of their share, so Paid2Match keeps nothing on that hire."
+"Your group, your rules. You set how the money splits between the referrer"
+" and you — the usual split is 80% to the referrer and 15% to you, and "
+"Paid2Match keeps 5% after Stripe fees. The rate locks when a need is "
+"posted, so changing it never affects a deal that is already posted. And "
+"you settle disputes: if something goes wrong with a deal in your group, "
+"you decide the outcome. One exception: a founding referrer gets "
+"Paid2Match's 5 points on top of their share, so Paid2Match keeps nothing "
+"on that hire."
 
 #: templates/help.html:72
 msgid "WHAT YOU CANNOT POST"
@@ -2398,15 +2475,15 @@ msgstr "WHAT YOU CANNOT POST"
 
 #: templates/help.html:73
 msgid ""
-"Weapons, firearms, ammunition and explosives. Stolen goods and counterfeit "
-"goods. Illegal drugs and prescription drugs. Adult services, escort services"
-" and illegal services. Forged documents and money laundering. A deal that "
-"mentions any of these is refused."
+"Weapons, firearms, ammunition and explosives. Stolen goods and "
+"counterfeit goods. Illegal drugs and prescription drugs. Adult services, "
+"escort services and illegal services. Forged documents and money "
+"laundering. A deal that mentions any of these is refused."
 msgstr ""
-"Weapons, firearms, ammunition and explosives. Stolen goods and counterfeit "
-"goods. Illegal drugs and prescription drugs. Adult services, escort services"
-" and illegal services. Forged documents and money laundering. A deal that "
-"mentions any of these is refused."
+"Weapons, firearms, ammunition and explosives. Stolen goods and "
+"counterfeit goods. Illegal drugs and prescription drugs. Adult services, "
+"escort services and illegal services. Forged documents and money "
+"laundering. A deal that mentions any of these is refused."
 
 #: templates/help.html:74
 msgid ""
@@ -2424,175 +2501,179 @@ msgstr "Contact support"
 msgid "We reply within a few business days."
 msgstr "We reply within a few business days."
 
-#: templates/index.html:4
+#: templates/index.html:4 templates/index.html:6 templates/index.html:7
 msgid "Paid2Match — Peer-to-Peer Payments for Social Media"
 msgstr "Paid2Match — Peer-to-Peer Payments for Social Media"
 
 #: templates/index.html:5
 msgid ""
-"Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay them"
-" peer to peer through Stripe Connect. Your card is authorized, not captured,"
-" until both sides confirm."
+"Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay "
+"them peer to peer through Stripe Connect. Your card is authorized, not "
+"captured, until both sides confirm."
 msgstr ""
-"Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay them"
-" peer to peer through Stripe Connect. Your card is authorized, not captured,"
-" until both sides confirm."
+"Found someone on Facebook, Instagram, TikTok, Kijiji or Craigslist? Pay "
+"them peer to peer through Stripe Connect. Your card is authorized, not "
+"captured, until both sides confirm."
 
-#: templates/index.html:19
+#: templates/index.html:21
 msgid "PEER-TO-PEER SOCIAL PAYMENTS"
 msgstr "PEER-TO-PEER SOCIAL PAYMENTS"
 
-#: templates/index.html:20
+#: templates/index.html:22
 msgid "You found them online."
 msgstr "You found them online."
 
-#: templates/index.html:20 templates/index.html:288
+#: templates/index.html:22 templates/index.html:292
 msgid "Don't pay blindly."
 msgstr "Don't pay blindly."
 
-#: templates/index.html:21
+#: templates/index.html:23
 msgid ""
-"Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you — "
-"none of them protect your payment. Paid2Match is the peer-to-peer checkout "
-"software powered by"
+"Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you —"
+" none of them protect your payment. Paid2Match is the peer-to-peer "
+"checkout software powered by"
 msgstr ""
-"Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you — "
-"none of them protect your payment. Paid2Match is the peer-to-peer checkout "
-"software powered by"
+"Facebook, Instagram, TikTok, YouTube, Kijiji and Craigslist connect you —"
+" none of them protect your payment. Paid2Match is the peer-to-peer "
+"checkout software powered by"
 
-#: templates/index.html:21
+#: templates/index.html:23
 msgid ": your card is authorized, not captured, until both sides confirm."
 msgstr ": your card is authorized, not captured, until both sides confirm."
 
-#: templates/index.html:23 templates/index.html:291
+#: templates/index.html:25 templates/index.html:295
 msgid "Pay someone safe"
 msgstr "Pay someone safe"
 
-#: templates/index.html:24
+#: templates/index.html:26
 msgid "Get paid safe"
 msgstr "Get paid safe"
 
-#: templates/index.html:26 templates/index.html:84
+#: templates/index.html:28 templates/index.html:87
 msgid "All payments secured with Stripe Connect"
 msgstr "All payments secured with Stripe Connect"
 
-#: templates/index.html:26
+#: templates/index.html:28
 msgid ""
-"Paid2Match is accepted on Stripe Connect — the payment infrastructure behind"
-" platforms like Shopify and DoorDash."
+"Paid2Match is accepted on Stripe Connect — the payment infrastructure "
+"behind platforms like Shopify and DoorDash."
 msgstr ""
-"Paid2Match is accepted on Stripe Connect — the payment infrastructure behind"
-" platforms like Shopify and DoorDash."
+"Paid2Match is accepted on Stripe Connect — the payment infrastructure "
+"behind platforms like Shopify and DoorDash."
 
-#: templates/index.html:27
+#: templates/index.html:29
 msgid "Free to join"
 msgstr "Free to join"
 
-#: templates/index.html:27
+#: templates/index.html:29
 msgid "Nobody pays to earn"
 msgstr "Nobody pays to earn"
 
-#: templates/index.html:27
+#: templates/index.html:29
 msgid "Dispute freezes release"
 msgstr "Dispute freezes release"
 
-#: templates/index.html:38
+#: templates/index.html:40
 msgid "SAFE CHECKOUT · EXAMPLE"
 msgstr "SAFE CHECKOUT · EXAMPLE"
 
-#: templates/index.html:39
+#: templates/index.html:41
 msgid "Apartment deposit"
 msgstr "Apartment deposit"
 
-#: templates/index.html:40
+#: templates/index.html:42
 msgid "Found on Facebook Marketplace · Saint-Laurent"
 msgstr "Found on Facebook Marketplace · Saint-Laurent"
 
-#: templates/index.html:41
+#: templates/index.html:43
 msgid "Authorized on your card by Stripe"
 msgstr "Authorized on your card by Stripe"
 
-#: templates/index.html:41
+#: templates/index.html:43
 msgid "NOT CAPTURED YET"
 msgstr "NOT CAPTURED YET"
 
-#: templates/index.html:43
+#: templates/index.html:45
 msgid "Buyer pays at checkout"
 msgstr "Buyer pays at checkout"
 
-#: templates/index.html:43
+#: templates/index.html:45
 msgid "Stripe authorizes the card. The money has not moved to the seller."
 msgstr "Stripe authorizes the card. The money has not moved to the seller."
 
-#: templates/index.html:44
+#: templates/index.html:46
 msgid "Keys received"
 msgstr "Keys received"
 
-#: templates/index.html:44
+#: templates/index.html:46
 msgid "Both sides confirm it really happened."
 msgstr "Both sides confirm it really happened."
 
-#: templates/index.html:45
+#: templates/index.html:47
 msgid "Payment captured and paid out"
 msgstr "Payment captured and paid out"
 
-#: templates/index.html:45
-msgid "Stripe captures the payment and sends the seller their share to their bank."
-msgstr "Stripe captures the payment and sends the seller their share to their bank."
-
 #: templates/index.html:47
 msgid ""
-"Something wrong? Open a dispute before confirming — capture stays frozen "
-"while it is reviewed."
+"Stripe captures the payment and sends the seller their share to their "
+"bank."
 msgstr ""
-"Something wrong? Open a dispute before confirming — capture stays frozen "
-"while it is reviewed."
+"Stripe captures the payment and sends the seller their share to their "
+"bank."
 
-#: templates/index.html:52
+#: templates/index.html:49
+msgid ""
+"Something wrong? Open a dispute before confirming — capture stays frozen "
+"while it is reviewed. Card authorizations typically last about 7 days and"
+" can expire sooner depending on the card. If one expires, the funds are "
+"released and the payment must be authorized again."
+msgstr ""
+
+#: templates/index.html:54
 msgid "The problem"
 msgstr "The problem"
 
-#: templates/index.html:53
+#: templates/index.html:55
 msgid "Sent is gone. Authorized is not."
 msgstr "Sent is gone. Authorized is not."
 
-#: templates/index.html:54
-msgid ""
-"Every day people e-transfer a stranger they found in a group, a listing or a"
-" DM — and the money is gone before they know if the person is real."
-msgstr ""
-"Every day people e-transfer a stranger they found in a group, a listing or a"
-" DM — and the money is gone before they know if the person is real."
-
 #: templates/index.html:56
+msgid ""
+"Every day people e-transfer a stranger they found in a group, a listing "
+"or a DM — and the money is gone before they know if the person is real."
+msgstr ""
+"Every day people e-transfer a stranger they found in a group, a listing "
+"or a DM — and the money is gone before they know if the person is real."
+
+#: templates/index.html:58
 msgid "E-transfer / Cash App / cash"
 msgstr "E-transfer / Cash App / cash"
 
-#: templates/index.html:57
+#: templates/index.html:59
 msgid "Irreversible."
 msgstr "Irreversible."
 
-#: templates/index.html:57
+#: templates/index.html:59
 msgid "Once sent, there is no hold and no undo."
 msgstr "Once sent, there is no hold and no undo."
 
-#: templates/index.html:58
+#: templates/index.html:60
 msgid "No confirmation step — the seller is paid before you get anything."
 msgstr "No confirmation step — the seller is paid before you get anything."
 
-#: templates/index.html:59
+#: templates/index.html:61
 msgid "No dispute. If they vanish, you chase them yourself."
 msgstr "No dispute. If they vanish, you chase them yourself."
 
-#: templates/index.html:61
+#: templates/index.html:63
 msgid "Paid2Match + Stripe Connect"
 msgstr "Paid2Match + Stripe Connect"
 
-#: templates/index.html:62
+#: templates/index.html:64
 msgid "Authorized, not captured."
 msgstr "Authorized, not captured."
 
-#: templates/index.html:62
+#: templates/index.html:64
 msgid ""
 "Your card is reserved at checkout; capture happens only after both sides "
 "confirm."
@@ -2600,59 +2681,74 @@ msgstr ""
 "Your card is reserved at checkout; capture happens only after both sides "
 "confirm."
 
-#: templates/index.html:63
+#: templates/index.html:65
 msgid "Both sides confirm before the payment is captured and paid out."
 msgstr "Both sides confirm before the payment is captured and paid out."
 
-#: templates/index.html:64
+#: templates/index.html:66
 msgid "Dispute freezes capture while an admin reviews."
 msgstr "Dispute freezes capture while an admin reviews."
 
-#: templates/index.html:71
+#: templates/index.html:67 templates/index.html:142
+msgid ""
+"Card authorizations typically last about 7 days and can expire sooner "
+"depending on the card. If one expires, the funds are released and the "
+"payment must be authorized again."
+msgstr ""
+
+#: templates/index.html:74
 msgid "Four steps. No blind payments."
 msgstr "Four steps. No blind payments."
 
-#: templates/index.html:72
+#: templates/index.html:75
 msgid ""
-"Whatever you found online — a deposit, a service, an item, a ticket — bring "
-"the deal here and pay peer to peer."
+"Whatever you found online — a deposit, a service, an item, a ticket — "
+"bring the deal here and pay peer to peer."
 msgstr ""
-"Whatever you found online — a deposit, a service, an item, a ticket — bring "
-"the deal here and pay peer to peer."
+"Whatever you found online — a deposit, a service, an item, a ticket — "
+"bring the deal here and pay peer to peer."
 
-#: templates/index.html:74
+#: templates/index.html:77
 msgid "Find them anywhere"
 msgstr "Find them anywhere"
 
-#: templates/index.html:74
-msgid "Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you met."
-msgstr "Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you met."
+#: templates/index.html:77
+msgid ""
+"Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you "
+"met."
+msgstr ""
+"Facebook, Instagram, TikTok, YouTube, Kijiji, Craigslist — wherever you "
+"met."
 
-#: templates/index.html:75
+#: templates/index.html:78
 msgid "Start a safe payment"
 msgstr "Start a safe payment"
 
-#: templates/index.html:75
-msgid "Post the deal here and invite the other person. Free to join for both sides."
-msgstr "Post the deal here and invite the other person. Free to join for both sides."
+#: templates/index.html:78
+msgid ""
+"Post the deal here and invite the other person. Free to join for both "
+"sides."
+msgstr ""
+"Post the deal here and invite the other person. Free to join for both "
+"sides."
 
-#: templates/index.html:76
+#: templates/index.html:79
 msgid "Stripe authorizes the card"
 msgstr "Stripe authorizes the card"
 
-#: templates/index.html:76
+#: templates/index.html:79
 msgid ""
-"The amount is reserved on the buyer card through Stripe Connect. It is not "
-"captured yet."
+"The amount is reserved on the buyer card through Stripe Connect. It is "
+"not captured yet."
 msgstr ""
-"The amount is reserved on the buyer card through Stripe Connect. It is not "
-"captured yet."
+"The amount is reserved on the buyer card through Stripe Connect. It is "
+"not captured yet."
 
-#: templates/index.html:77
+#: templates/index.html:80
 msgid "Both confirm, money moves"
 msgstr "Both confirm, money moves"
 
-#: templates/index.html:77
+#: templates/index.html:80
 msgid ""
 "Delivered and confirmed? Stripe captures the payment and pays out to the "
 "seller bank account."
@@ -2660,25 +2756,25 @@ msgstr ""
 "Delivered and confirmed? Stripe captures the payment and pays out to the "
 "seller bank account."
 
-#: templates/index.html:85
+#: templates/index.html:88
 msgid "Mega-reputation payments. Built into Paid2Match."
 msgstr "Mega-reputation payments. Built into Paid2Match."
 
-#: templates/index.html:86
+#: templates/index.html:89
 msgid ""
 "Stripe says the world’s most successful platforms and marketplaces — "
 "including Shopify and DoorDash — use Stripe Connect to embed payments. "
-"Paid2Match is accepted on Stripe Connect and builds peer-to-peer software on"
-" top of it, so a person you found on social media can be paid the same "
-"professional way."
+"Paid2Match is accepted on Stripe Connect and builds peer-to-peer software"
+" on top of it, so a person you found on social media can be paid the same"
+" professional way."
 msgstr ""
 "Stripe says the world’s most successful platforms and marketplaces — "
 "including Shopify and DoorDash — use Stripe Connect to embed payments. "
-"Paid2Match is accepted on Stripe Connect and builds peer-to-peer software on"
-" top of it, so a person you found on social media can be paid the same "
-"professional way."
+"Paid2Match is accepted on Stripe Connect and builds peer-to-peer software"
+" on top of it, so a person you found on social media can be paid the same"
+" professional way."
 
-#: templates/index.html:87
+#: templates/index.html:90
 msgid ""
 "Not every platform gets to move money this way. We do it through Stripe "
 "Connect — Stripe handles authorization, capture, identity checks and "
@@ -2687,32 +2783,32 @@ msgstr ""
 "Not every platform gets to move money this way. We do it through Stripe "
 "Connect — Stripe handles authorization, capture, identity checks and "
 "payouts."
-
-#: templates/index.html:88
-msgid ""
-"Stripe verifies identity and bank details for payouts. We never see your "
-"card number or your bank information."
-msgstr ""
-"Stripe verifies identity and bank details for payouts. We never see your "
-"card number or your bank information."
 
 #: templates/index.html:91
+msgid ""
+"Stripe verifies identity and bank details for payouts. We never see your "
+"card number or your bank information."
+msgstr ""
+"Stripe verifies identity and bank details for payouts. We never see your "
+"card number or your bank information."
+
+#: templates/index.html:94
 msgid "What we are — plainly"
 msgstr "What we are — plainly"
 
-#: templates/index.html:92
+#: templates/index.html:95
 msgid "Software, not escrow."
 msgstr "Software, not escrow."
 
-#: templates/index.html:92
+#: templates/index.html:95
 msgid "Paid2Match does not hold your money and is not an escrow service."
 msgstr "Paid2Match does not hold your money and is not an escrow service."
 
-#: templates/index.html:93
+#: templates/index.html:96
 msgid "processes the payment, the authorization, the capture and the payout."
 msgstr "processes the payment, the authorization, the capture and the payout."
 
-#: templates/index.html:94
+#: templates/index.html:97
 msgid ""
 "Card authorization is not a guarantee — check the person, see the item, "
 "verify before you confirm."
@@ -2720,66 +2816,66 @@ msgstr ""
 "Card authorization is not a guarantee — check the person, see the item, "
 "verify before you confirm."
 
-#: templates/index.html:100
+#: templates/index.html:103
 msgid "Pay safe for all of it"
 msgstr "Pay safe for all of it"
 
-#: templates/index.html:101
+#: templates/index.html:104
 msgid "One checkout for everything you find online."
 msgstr "One checkout for everything you find online."
 
-#: templates/index.html:102
+#: templates/index.html:105
 msgid ""
-"Pick what you are paying for. Same protection every time: authorized first, "
-"captured only when both sides confirm."
+"Pick what you are paying for. Same protection every time: authorized "
+"first, captured only when both sides confirm."
 msgstr ""
-"Pick what you are paying for. Same protection every time: authorized first, "
-"captured only when both sides confirm."
+"Pick what you are paying for. Same protection every time: authorized "
+"first, captured only when both sides confirm."
 
-#: templates/index.html:113
+#: templates/index.html:116
 msgid "Also earn"
 msgstr "Also earn"
 
-#: templates/index.html:114
+#: templates/index.html:117
 msgid "Know the right person? Get paid for the introduction."
 msgstr "Know the right person? Get paid for the introduction."
 
-#: templates/index.html:115
+#: templates/index.html:118
 msgid ""
-"Referrals are built in. Post a paid need, or refer someone you know and keep"
-" 80 percent outside a group. In a group, the admin sets the referrer and "
-"admin split — the rate locks when the need is posted."
+"Referrals are built in. Post a paid need, or refer someone you know and "
+"keep 80 percent outside a group. In a group, the admin sets the referrer "
+"and admin split — the rate locks when the need is posted."
 msgstr ""
-"Referrals are built in. Post a paid need, or refer someone you know and keep"
-" 80 percent outside a group. In a group, the admin sets the referrer and "
-"admin split — the rate locks when the need is posted."
+"Referrals are built in. Post a paid need, or refer someone you know and "
+"keep 80 percent outside a group. In a group, the admin sets the referrer "
+"and admin split — the rate locks when the need is posted."
 
-#: templates/index.html:116
+#: templates/index.html:119
 msgid ""
-"Free to join. Nobody pays to earn. You only set up Stripe payouts when money"
-" is actually coming to you."
+"Free to join. Nobody pays to earn. You only set up Stripe payouts when "
+"money is actually coming to you."
 msgstr ""
-"Free to join. Nobody pays to earn. You only set up Stripe payouts when money"
-" is actually coming to you."
+"Free to join. Nobody pays to earn. You only set up Stripe payouts when "
+"money is actually coming to you."
 
-#: templates/index.html:117
+#: templates/index.html:120
 msgid "Post a paid need — free"
 msgstr "Post a paid need — free"
 
-#: templates/index.html:120
+#: templates/index.html:123
 msgid "Example reward (CAD)"
 msgstr "Example reward (CAD)"
 
-#: templates/index.html:122
+#: templates/index.html:125
 msgid "Referrer share"
 msgstr "Referrer share"
 
-#: templates/index.html:126 templates/payments/payouts.html:125
+#: templates/index.html:129 templates/payments/payouts.html:125
 #: templates/payments/payouts.html:194
 msgid "Group admin"
 msgstr "Group admin"
 
-#: templates/index.html:129
+#: templates/index.html:132
 msgid ""
 "Group example, illustration before Stripe fees. Percentages apply after "
 "Stripe fees; the exact rate locks when the need is posted."
@@ -2787,150 +2883,153 @@ msgstr ""
 "Group example, illustration before Stripe fees. Percentages apply after "
 "Stripe fees; the exact rate locks when the need is posted."
 
-#: templates/index.html:134
+#: templates/index.html:137
 msgid "The rules"
 msgstr "The rules"
 
-#: templates/index.html:135
+#: templates/index.html:138
 msgid "Plain rules. No fine-print tricks."
 msgstr "Plain rules. No fine-print tricks."
 
-#: templates/index.html:137
+#: templates/index.html:140
 msgid "Free to join. Nobody pays to earn."
 msgstr "Free to join. Nobody pays to earn."
 
-#: templates/index.html:138
-msgid ""
-"Your card is authorized through Stripe Connect at checkout and captured only"
-" when both sides confirm. A dispute freezes capture while an admin reviews."
-msgstr ""
-"Your card is authorized through Stripe Connect at checkout and captured only"
-" when both sides confirm. A dispute freezes capture while an admin reviews."
-
-#: templates/index.html:139
-msgid ""
-"Paid2Match keeps 5 percent on deals and group hires, 20 percent on other "
-"referrals. A 3 percent fee applies on paid needs, group buys, events and "
-"collections."
-msgstr ""
-"Paid2Match keeps 5 percent on deals and group hires, 20 percent on other "
-"referrals. A 3 percent fee applies on paid needs, group buys, events and "
-"collections."
-
-#: templates/index.html:140
-msgid ""
-"Group admins set their own referrer and admin split. The rate locks when the"
-" need is posted."
-msgstr ""
-"Group admins set their own referrer and admin split. The rate locks when the"
-" need is posted."
-
 #: templates/index.html:141
 msgid ""
+"Your card is authorized through Stripe Connect at checkout and captured "
+"only when both sides confirm. A dispute freezes capture while an admin "
+"reviews."
+msgstr ""
+"Your card is authorized through Stripe Connect at checkout and captured "
+"only when both sides confirm. A dispute freezes capture while an admin "
+"reviews."
+
+#: templates/index.html:143
+msgid ""
+"Paid2Match keeps 5 percent on deals and group hires, 20 percent on other "
+"referrals. A 3 percent fee applies on paid needs, group buys, events and "
+"collections."
+msgstr ""
+"Paid2Match keeps 5 percent on deals and group hires, 20 percent on other "
+"referrals. A 3 percent fee applies on paid needs, group buys, events and "
+"collections."
+
+#: templates/index.html:144
+msgid ""
+"Group admins set their own referrer and admin split. The rate locks when "
+"the need is posted."
+msgstr ""
+"Group admins set their own referrer and admin split. The rate locks when "
+"the need is posted."
+
+#: templates/index.html:145
+msgid ""
 "Paid2Match is software, not an escrow service. Stripe Connect processes "
 "payments and payouts; verify the person and the deal before you confirm."
 msgstr ""
 "Paid2Match is software, not an escrow service. Stripe Connect processes "
 "payments and payouts; verify the person and the deal before you confirm."
 
-#: templates/index.html:143
+#: templates/index.html:147
 msgid "Read how it works"
 msgstr "Read how it works"
 
-#: templates/index.html:159
+#: templates/index.html:163
 msgid "Paid out so far"
 msgstr "Paid out so far"
 
-#: templates/index.html:160
+#: templates/index.html:164
 msgid "Real money paid to real people for referrals."
 msgstr "Real money paid to real people for referrals."
 
-#: templates/index.html:167
+#: templates/index.html:171
 msgid "See the wins"
 msgstr "See the wins"
 
-#: templates/index.html:183
+#: templates/index.html:187
 msgid "Fresh from the network"
 msgstr "Fresh from the network"
 
-#: templates/index.html:184 templates/social/saved.html:22
+#: templates/index.html:188 templates/social/saved.html:22
 msgid "Open the Feed"
 msgstr "Open the Feed"
 
-#: templates/index.html:186
+#: templates/index.html:190
 msgid "What people are posting right now."
 msgstr "What people are posting right now."
 
-#: templates/index.html:199
+#: templates/index.html:203
 msgid "The network is just waking up"
 msgstr "The network is just waking up"
 
-#: templates/index.html:200
+#: templates/index.html:204
 msgid ""
-"No posts yet — be the first to say hello, share a win, or ask the network "
-"for help."
+"No posts yet — be the first to say hello, share a win, or ask the network"
+" for help."
 msgstr ""
-"No posts yet — be the first to say hello, share a win, or ask the network "
-"for help."
+"No posts yet — be the first to say hello, share a win, or ask the network"
+" for help."
 
-#: templates/index.html:201
+#: templates/index.html:205
 msgid "Be the first to post"
 msgstr "Be the first to post"
 
-#: templates/index.html:213 templates/social/feed.html:176
+#: templates/index.html:217 templates/social/feed.html:176
 msgid "Top Helpers"
 msgstr "Top Helpers"
 
-#: templates/index.html:214
+#: templates/index.html:218
 msgid "People who completed the most referrals — the heart of the network."
 msgstr "People who completed the most referrals — the heart of the network."
 
-#: templates/index.html:223 templates/social/feed.html:24
+#: templates/index.html:227 templates/social/feed.html:24
 #: templates/social/feed.html:181 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "karma"
 msgstr "karma"
 
-#: templates/index.html:223 templates/profile/public.html:72
+#: templates/index.html:227 templates/profile/public.html:72
 #: templates/profile/view.html:79 templates/social/analytics.html:32
 #: templates/social/feed.html:24 templates/social/people.html:52
 #: templates/social/search.html:58
 msgid "Helped"
 msgstr "Helped"
 
-#: templates/index.html:239
+#: templates/index.html:243
 msgid "Referrals — our signature"
 msgstr "Referrals — our signature"
 
-#: templates/index.html:240
+#: templates/index.html:244
 msgid ""
-"Know someone for the job? Get paid for the introduction. Open needs from the"
-" community — refer someone you know and earn the reward."
+"Know someone for the job? Get paid for the introduction. Open needs from "
+"the community — refer someone you know and earn the reward."
 msgstr ""
-"Know someone for the job? Get paid for the introduction. Open needs from the"
-" community — refer someone you know and earn the reward."
+"Know someone for the job? Get paid for the introduction. Open needs from "
+"the community — refer someone you know and earn the reward."
 
 #: templates/bounties/board.html:35 templates/bounties/board.html:128
 #: templates/bounties/detail.html:31 templates/bounties/detail.html:35
-#: templates/bounties/detail.html:231 templates/bounties/recruitment_board.html:69
+#: templates/bounties/detail.html:231
+#: templates/bounties/recruitment_board.html:69
 #: templates/bounties/recruitment_board.html:79
 #: templates/bounties/services_board.html:69
 #: templates/bounties/services_board.html:79 templates/deals/board.html:71
 #: templates/deals/detail.html:18 templates/groups/space.html:33
-#: templates/index.html:250 templates/index.html:263
+#: templates/index.html:254 templates/index.html:267
 #: templates/social/_composer.html:77 templates/social/_post_card.html:103
 msgid "Free"
 msgstr "Free"
 
-#: templates/index.html:272
+#: templates/index.html:276
 msgid "View"
 msgstr "View"
 
-#: templates/index.html:279
+#: templates/index.html:283
 msgid "View All"
 msgstr "View All"
 
-#: templates/index.html:281
+#: templates/index.html:285
 msgid ""
 "Every employer on our register pledges human-reviewed hiring — no AI "
 "screening, a human response within 5 business days."
@@ -2938,23 +3037,23 @@ msgstr ""
 "Every employer on our register pledges human-reviewed hiring — no AI "
 "screening, a human response within 5 business days."
 
-#: templates/index.html:281 templates/social/feed.html:190
+#: templates/index.html:285 templates/social/feed.html:190
 msgid "See who pledged"
 msgstr "See who pledged"
 
-#: templates/index.html:287
+#: templates/index.html:291
 msgid "Peer-to-peer social payments"
 msgstr "Peer-to-peer social payments"
 
-#: templates/index.html:288
+#: templates/index.html:292
 msgid "Found them online?"
 msgstr "Found them online?"
 
-#: templates/index.html:289
+#: templates/index.html:293
 msgid "Join free, start a safe payment, and let Stripe Connect handle the money."
 msgstr "Join free, start a safe payment, and let Stripe Connect handle the money."
 
-#: templates/index.html:292
+#: templates/index.html:296
 msgid "Join free"
 msgstr "Join free"
 
@@ -2964,11 +3063,11 @@ msgstr "You are offline"
 
 #: templates/offline.html:16
 msgid ""
-"Paid2Match needs an internet connection — your feed, messages, and profile "
-"live on the network, not on this device."
+"Paid2Match needs an internet connection — your feed, messages, and "
+"profile live on the network, not on this device."
 msgstr ""
-"Paid2Match needs an internet connection — your feed, messages, and profile "
-"live on the network, not on this device."
+"Paid2Match needs an internet connection — your feed, messages, and "
+"profile live on the network, not on this device."
 
 #: templates/offline.html:17
 msgid "Check your connection, then try again."
@@ -3095,7 +3194,8 @@ msgstr "Delete My Account"
 #: templates/auth/delete_account.html:42 templates/bounties/close.html:93
 #: templates/bounties/close.html:115 templates/bounties/dispute_form.html:31
 #: templates/bounties/edit.html:142 templates/bounties/post.html:280
-#: templates/bounties/rate.html:48 templates/bounties/secure_third_party.html:54
+#: templates/bounties/rate.html:48
+#: templates/bounties/secure_third_party.html:54
 #: templates/intro_bounties/new.html:47 templates/messages/compose.html:37
 #: templates/partials/tip_button.html:53 templates/referrals/refer_form.html:60
 #: templates/social/_composer.html:96 templates/social/convert.html:37
@@ -3176,11 +3276,11 @@ msgstr "Backup sign-in"
 
 #: templates/auth/settings.html:40
 msgid ""
-"Signed in with Google or GitHub? Sign in with the other using the same email"
-" to add it as a backup way in."
+"Signed in with Google or GitHub? Sign in with the other using the same "
+"email to add it as a backup way in."
 msgstr ""
-"Signed in with Google or GitHub? Sign in with the other using the same email"
-" to add it as a backup way in."
+"Signed in with Google or GitHub? Sign in with the other using the same "
+"email to add it as a backup way in."
 
 #: templates/auth/settings.html:46
 msgid "Danger Zone"
@@ -3188,11 +3288,11 @@ msgstr "Danger Zone"
 
 #: templates/auth/settings.html:50
 msgid ""
-"Once you delete your account, there is no going back. Your profile will be "
-"anonymized but your match history will be preserved."
+"Once you delete your account, there is no going back. Your profile will "
+"be anonymized but your match history will be preserved."
 msgstr ""
-"Once you delete your account, there is no going back. Your profile will be "
-"anonymized but your match history will be preserved."
+"Once you delete your account, there is no going back. Your profile will "
+"be anonymized but your match history will be preserved."
 
 #: templates/auth/settings.html:59 templates/bounties/my_invitations.html:41
 msgid "Back to Profile"
@@ -3201,12 +3301,12 @@ msgstr "Back to Profile"
 #: templates/bounties/board.html:5
 msgid ""
 "Browse open referral needs on Paid2Match — refer someone you know for a "
-"hire, a gig or a service, and get paid when it happens. Rewards are held by "
-"Stripe until both sides are happy."
+"hire, a gig or a service, and get paid when it happens. Rewards are held "
+"by Stripe until both sides are happy."
 msgstr ""
 "Browse open referral needs on Paid2Match — refer someone you know for a "
-"hire, a gig or a service, and get paid when it happens. Rewards are held by "
-"Stripe until both sides are happy."
+"hire, a gig or a service, and get paid when it happens. Rewards are held "
+"by Stripe until both sides are happy."
 
 #: templates/bounties/board.html:14
 msgid "Find Your Next Opportunity"
@@ -3220,7 +3320,8 @@ msgstr "Post a need"
 msgid "Filter opportunities"
 msgstr "Filter opportunities"
 
-#: templates/bounties/board.html:32 templates/bounties/recruitment_board.html:31
+#: templates/bounties/board.html:32
+#: templates/bounties/recruitment_board.html:31
 #: templates/bounties/services_board.html:31 templates/social/feed.html:80
 #: templates/social/notifications.html:24
 msgid "All"
@@ -3250,21 +3351,25 @@ msgstr "More filters"
 msgid "All categories"
 msgstr "All categories"
 
-#: templates/bounties/board.html:77 templates/bounties/recruitment_board.html:26
+#: templates/bounties/board.html:77
+#: templates/bounties/recruitment_board.html:26
 msgid "e.g. Python"
 msgstr "e.g. Python"
 
-#: templates/bounties/board.html:84 templates/bounties/recruitment_board.html:42
+#: templates/bounties/board.html:84
+#: templates/bounties/recruitment_board.html:42
 #: templates/bounties/services_board.html:42
 msgid "Min Reward"
 msgstr "Min Reward"
 
-#: templates/bounties/board.html:88 templates/bounties/recruitment_board.html:46
+#: templates/bounties/board.html:88
+#: templates/bounties/recruitment_board.html:46
 #: templates/bounties/services_board.html:46
 msgid "Max Reward"
 msgstr "Max Reward"
 
-#: templates/bounties/board.html:92 templates/bounties/recruitment_board.html:50
+#: templates/bounties/board.html:92
+#: templates/bounties/recruitment_board.html:50
 #: templates/bounties/services_board.html:50 templates/deals/board.html:52
 msgid "Filter"
 msgstr "Filter"
@@ -3295,19 +3400,22 @@ msgstr "Secured"
 msgid "Not Secured"
 msgstr "Not Secured"
 
-#: templates/bounties/board.html:140 templates/bounties/recruitment_board.html:88
+#: templates/bounties/board.html:140
+#: templates/bounties/recruitment_board.html:88
 #: templates/bounties/services_board.html:88
 msgid "View Details"
 msgstr "View Details"
 
-#: templates/bounties/board.html:152 templates/bounties/recruitment_board.html:99
+#: templates/bounties/board.html:152
+#: templates/bounties/recruitment_board.html:99
 #: templates/bounties/services_board.html:99 templates/social/feed.html:134
 #: templates/social/notifications.html:68 templates/social/saved.html:31
 #: templates/social/space_detail.html:86
 msgid "Previous"
 msgstr "Previous"
 
-#: templates/bounties/board.html:160 templates/bounties/recruitment_board.html:107
+#: templates/bounties/board.html:160
+#: templates/bounties/recruitment_board.html:107
 #: templates/bounties/services_board.html:107 templates/social/feed.html:138
 #: templates/social/notifications.html:72 templates/social/saved.html:35
 #: templates/social/space_detail.html:90
@@ -3402,11 +3510,11 @@ msgstr "Payments are processed in Canadian dollars (CAD) at the amount shown."
 
 #: templates/bounties/close.html:77
 msgid ""
-"The transaction fee and Stripe fees are non-refundable and will be deducted "
-"from your refund. You will receive approximately"
+"The transaction fee and Stripe fees are non-refundable and will be "
+"deducted from your refund. You will receive approximately"
 msgstr ""
-"The transaction fee and Stripe fees are non-refundable and will be deducted "
-"from your refund. You will receive approximately"
+"The transaction fee and Stripe fees are non-refundable and will be "
+"deducted from your refund. You will receive approximately"
 
 #: templates/bounties/close.html:77
 msgid "back."
@@ -3414,11 +3522,11 @@ msgstr "back."
 
 #: templates/bounties/close.html:84
 msgid ""
-"The need will close without a refund. Your payment was never captured, so "
-"nothing was charged — the card authorization will expire on its own."
+"The need will close without a refund. Your payment was never captured, so"
+" nothing was charged — the card authorization will expire on its own."
 msgstr ""
-"The need will close without a refund. Your payment was never captured, so "
-"nothing was charged — the card authorization will expire on its own."
+"The need will close without a refund. Your payment was never captured, so"
+" nothing was charged — the card authorization will expire on its own."
 
 #: templates/bounties/close.html:90 templates/bounties/close.html:112
 msgid "Close This Need"
@@ -3454,7 +3562,8 @@ msgstr "Platform Fee"
 msgid "Net Payout:"
 msgstr "Net Payout:"
 
-#: templates/bounties/confirmed_match.html:54 templates/social/analytics.html:217
+#: templates/bounties/confirmed_match.html:54
+#: templates/social/analytics.html:217
 msgid "Confirmed:"
 msgstr "Confirmed:"
 
@@ -3484,7 +3593,8 @@ msgid "You rated this match"
 msgstr "You rated this match"
 
 #: templates/bounties/confirmed_match.html:89
-#: templates/bounties/dispute_form.html:3 templates/bounties/dispute_form.html:11
+#: templates/bounties/dispute_form.html:3
+#: templates/bounties/dispute_form.html:11
 msgid "File a dispute"
 msgstr "File a dispute"
 
@@ -3492,7 +3602,8 @@ msgstr "File a dispute"
 msgid "Dispute open — under admin review"
 msgstr "Dispute open — under admin review"
 
-#: templates/bounties/confirmed_match.html:100 templates/profile/public.html:225
+#: templates/bounties/confirmed_match.html:100
+#: templates/profile/public.html:225
 msgid "Reviews"
 msgstr "Reviews"
 
@@ -3571,11 +3682,11 @@ msgstr "Know someone better?"
 
 #: templates/bounties/detail.html:157
 msgid ""
-"Refer a person you know — they confirm before the poster sees anything, and "
-"you earn the bounty or karma if they're the one who gets hired."
+"Refer a person you know — they confirm before the poster sees anything, "
+"and you earn the bounty or karma if they're the one who gets hired."
 msgstr ""
-"Refer a person you know — they confirm before the poster sees anything, and "
-"you earn the bounty or karma if they're the one who gets hired."
+"Refer a person you know — they confirm before the poster sees anything, "
+"and you earn the bounty or karma if they're the one who gets hired."
 
 #: templates/bounties/detail.html:165 templates/bounties/post.html:312
 #: templates/referrals/refer_form.html:26
@@ -3732,11 +3843,13 @@ msgstr "? Describe it below — an admin will review the dispute and decide."
 
 #: templates/bounties/dispute_form.html:20
 msgid ""
-"The other party will be notified that a dispute was opened. Losing a dispute"
-" costs 15 trust points, so only file when something genuinely went wrong."
+"The other party will be notified that a dispute was opened. Losing a "
+"dispute costs 15 trust points, so only file when something genuinely went"
+" wrong."
 msgstr ""
-"The other party will be notified that a dispute was opened. Losing a dispute"
-" costs 15 trust points, so only file when something genuinely went wrong."
+"The other party will be notified that a dispute was opened. Losing a "
+"dispute costs 15 trust points, so only file when something genuinely went"
+" wrong."
 
 #: templates/bounties/dispute_form.html:25
 msgid "What happened?"
@@ -3797,14 +3910,14 @@ msgstr "Staged rewards (optional)"
 #: templates/bounties/edit.html:113 templates/bounties/post.html:217
 msgid ""
 "Reward the steps, not just the hire: a small amount when a referral is "
-"submitted, more when a candidate is interviewed. These amounts are shown on "
-"the need; completed stages are recorded as pending until stage payouts are "
-"wired."
+"submitted, more when a candidate is interviewed. These amounts are shown "
+"on the need; completed stages are recorded as pending until stage payouts"
+" are wired."
 msgstr ""
 "Reward the steps, not just the hire: a small amount when a referral is "
-"submitted, more when a candidate is interviewed. These amounts are shown on "
-"the need; completed stages are recorded as pending until stage payouts are "
-"wired."
+"submitted, more when a candidate is interviewed. These amounts are shown "
+"on the need; completed stages are recorded as pending until stage payouts"
+" are wired."
 
 #: templates/bounties/edit.html:117 templates/bounties/edit.html:124
 #: templates/bounties/edit.html:131 templates/bounties/post.html:221
@@ -3826,11 +3939,11 @@ msgstr "Note"
 
 #: templates/bounties/edit.html:156
 msgid ""
-"You can edit bounty details anytime. If you change the reward amount, you "
-"may need to re-secure the bounty."
+"You can edit bounty details anytime. If you change the reward amount, you"
+" may need to re-secure the bounty."
 msgstr ""
-"You can edit bounty details anytime. If you change the reward amount, you "
-"may need to re-secure the bounty."
+"You can edit bounty details anytime. If you change the reward amount, you"
+" may need to re-secure the bounty."
 
 #: templates/bounties/expired.html:3
 msgid "Expired"
@@ -3966,7 +4079,8 @@ msgstr "Invited by:"
 msgid "View Invitation"
 msgstr "View Invitation"
 
-#: templates/bounties/payment_link.html:3 templates/bounties/payment_link.html:26
+#: templates/bounties/payment_link.html:3
+#: templates/bounties/payment_link.html:26
 msgid "Payment Link"
 msgstr "Payment Link"
 
@@ -4046,14 +4160,16 @@ msgid "Post a New Referral Need"
 msgstr "Post a New Referral Need"
 
 #: templates/bounties/post.html:22
+#, fuzzy
 msgid ""
-"Your money is held by Stripe, not by us. The need goes live only once Stripe"
-" holds the reward. When both sides confirm the hire, Stripe Connect pays the"
-" referrer."
+"Your card is authorized through Stripe Connect, not captured by us. The "
+"need goes live only once the reward payment is authorized. When both "
+"sides confirm the hire, Stripe captures the payment and pays the "
+"referrer."
 msgstr ""
-"Your money is held by Stripe, not by us. The need goes live only once Stripe"
-" holds the reward. When both sides confirm the hire, Stripe Connect pays the"
-" referrer."
+"Your money is held by Stripe, not by us. The need goes live only once "
+"Stripe holds the reward. When both sides confirm the hire, Stripe Connect"
+" pays the referrer."
 
 #: templates/bounties/post.html:82
 msgid "Type-Specific Details"
@@ -4278,8 +4394,13 @@ msgid "How the money works"
 msgstr "How the money works"
 
 #: templates/bounties/post.html:310 templates/referrals/refer_form.html:24
-msgid "Stripe holds the money — a paid need goes live only once the money is held."
-msgstr "Stripe holds the money — a paid need goes live only once the money is held."
+msgid ""
+"Stripe authorizes the card through Stripe Connect — a paid need goes live"
+" only once the payment is authorized, and it is not captured until both "
+"sides confirm. Card authorizations typically last about 7 days and can "
+"expire sooner depending on the card. If one expires, the funds are "
+"released and the payment must be authorized again."
+msgstr ""
 
 #: templates/bounties/post.html:314 templates/referrals/refer_form.html:28
 msgid "When the hire is confirmed by both sides, the referrer keeps"
@@ -4299,11 +4420,11 @@ msgstr "How was working with the other side on"
 
 #: templates/bounties/rate.html:20
 msgid ""
-"Reviews are double-blind: neither side sees the other's review until both "
-"have rated — or after 14 days."
+"Reviews are double-blind: neither side sees the other's review until both"
+" have rated — or after 14 days."
 msgstr ""
-"Reviews are double-blind: neither side sees the other's review until both "
-"have rated — or after 14 days."
+"Reviews are double-blind: neither side sees the other's review until both"
+" have rated — or after 14 days."
 
 #: templates/bounties/rate.html:27 templates/bounties/rate.html:36
 msgid "Choose…"
@@ -4334,8 +4455,12 @@ msgid "Recruitment Referrals"
 msgstr "Recruitment Referrals"
 
 #: templates/bounties/recruitment_board.html:10
-msgid "Find and post recruitment referral needs — hire talent or earn referral fees"
-msgstr "Find and post recruitment referral needs — hire talent or earn referral fees"
+msgid ""
+"Find and post recruitment referral needs — hire talent or earn referral "
+"fees"
+msgstr ""
+"Find and post recruitment referral needs — hire talent or earn referral "
+"fees"
 
 #: templates/bounties/recruitment_board.html:22
 #: templates/bounties/services_board.html:22
@@ -4388,11 +4513,11 @@ msgstr "Services Referrals"
 
 #: templates/bounties/services_board.html:10
 msgid ""
-"Find and post service referral needs — refer a plumber, a designer, a pro, "
-"and earn when they get hired"
+"Find and post service referral needs — refer a plumber, a designer, a "
+"pro, and earn when they get hired"
 msgstr ""
-"Find and post service referral needs — refer a plumber, a designer, a pro, "
-"and earn when they get hired"
+"Find and post service referral needs — refer a plumber, a designer, a "
+"pro, and earn when they get hired"
 
 #: templates/bounties/services_board.html:26
 msgid "e.g. Plumbing"
@@ -4505,11 +4630,11 @@ msgstr "Maximum visibility - appears on ALL boards and homepage"
 
 #: templates/bounties/upgrade.html:72
 msgid ""
-"Upgrades are priced per day. Upgrade until your need's deadline or choose "
-"custom duration."
+"Upgrades are priced per day. Upgrade until your need's deadline or choose"
+" custom duration."
 msgstr ""
-"Upgrades are priced per day. Upgrade until your need's deadline or choose "
-"custom duration."
+"Upgrades are priced per day. Upgrade until your need's deadline or choose"
+" custom duration."
 
 #: templates/bounties/upgrade.html:73
 msgid "You can extend upgrades anytime by purchasing additional days."
@@ -4528,22 +4653,24 @@ msgid "Protected Deals"
 msgstr "Protected Deals"
 
 #: templates/deals/board.html:4
+#, fuzzy
 msgid ""
 "Browse protected deals on Paid2Match — referrals, gigs, sales, deposits, "
-"group buys, milestone jobs, events and collections. Pay safe: money is held "
-"by Stripe until both sides are happy."
+"group buys, milestone jobs, events and collections. Pay safe: your card "
+"is authorized through Stripe Connect and not captured until both sides "
+"are happy."
 msgstr ""
 "Browse protected deals on Paid2Match — referrals, gigs, sales, deposits, "
-"group buys, milestone jobs, events and collections. Pay safe: money is held "
-"by Stripe until both sides are happy."
+"group buys, milestone jobs, events and collections. Pay safe: money is "
+"held by Stripe until both sides are happy."
 
 #: templates/deals/board.html:13
 msgid ""
-"Gigs, milestone jobs, sales, deposits, group buys, events, collections and "
-"referrals with the money held by Stripe until both sides confirm."
+"Gigs, milestone jobs, sales, deposits, group buys, events, collections "
+"and referrals with the money held by Stripe until both sides confirm."
 msgstr ""
-"Gigs, milestone jobs, sales, deposits, group buys, events, collections and "
-"referrals with the money held by Stripe until both sides confirm."
+"Gigs, milestone jobs, sales, deposits, group buys, events, collections "
+"and referrals with the money held by Stripe until both sides confirm."
 
 #: templates/deals/board.html:16
 msgid "Post a deal"
@@ -4622,14 +4749,16 @@ msgid "Meet in person, inspect the item, confirm only if it matches the listing.
 msgstr "Meet in person, inspect the item, confirm only if it matches the listing."
 
 #: templates/deals/detail.html:42
+#, fuzzy
 msgid ""
-"Each participant pays their share + 3% — Stripe holds it until the organizer"
-" marks the buy delivered and 48 hours pass with no dispute. If the buy is "
-"cancelled, every held share is refunded."
+"Each participant authorizes their share + 3% through Stripe Connect — it "
+"is not captured until the organizer marks the buy delivered and 48 hours "
+"pass with no dispute. If the buy is cancelled, every authorization is "
+"released."
 msgstr ""
-"Each participant pays their share + 3% — Stripe holds it until the organizer"
-" marks the buy delivered and 48 hours pass with no dispute. If the buy is "
-"cancelled, every held share is refunded."
+"Each participant pays their share + 3% — Stripe holds it until the "
+"organizer marks the buy delivered and 48 hours pass with no dispute. If "
+"the buy is cancelled, every held share is refunded."
 
 #: templates/deals/detail.html:57 templates/deals/post.html:41
 msgid "Booking deposits: no-show rules"
@@ -4638,13 +4767,13 @@ msgstr "Booking deposits: no-show rules"
 #: templates/deals/detail.html:57 templates/deals/post.html:38
 #: templates/deals/post.html:41
 msgid ""
-"If the provider doesn't show up, you get your deposit back (open a dispute "
-"and the admin refunds it). If you don't show up, the provider keeps the "
-"deposit — they held the slot for you."
+"If the provider doesn't show up, you get your deposit back (open a "
+"dispute and the admin refunds it). If you don't show up, the provider "
+"keeps the deposit — they held the slot for you."
 msgstr ""
-"If the provider doesn't show up, you get your deposit back (open a dispute "
-"and the admin refunds it). If you don't show up, the provider keeps the "
-"deposit — they held the slot for you."
+"If the provider doesn't show up, you get your deposit back (open a "
+"dispute and the admin refunds it). If you don't show up, the provider "
+"keeps the deposit — they held the slot for you."
 
 #: templates/deals/detail.html:57 templates/deals/post.html:38
 #: templates/deals/post.html:41
@@ -4654,58 +4783,68 @@ msgstr "The deposit is held by Stripe until both sides confirm or 48 hours pass.
 #: templates/deals/detail.html:62
 msgid ""
 "The provider says the buyer didn't show up. The deposit releases to the "
-"provider in 48 hours unless the buyer disputes it — use the deal thread to "
-"show what happened."
+"provider in 48 hours unless the buyer disputes it — use the deal thread "
+"to show what happened."
 msgstr ""
 "The provider says the buyer didn't show up. The deposit releases to the "
-"provider in 48 hours unless the buyer disputes it — use the deal thread to "
-"show what happened."
+"provider in 48 hours unless the buyer disputes it — use the deal thread "
+"to show what happened."
 
 #: templates/deals/detail.html:68
+#, fuzzy
 msgid ""
-"Each step gets its own hold: when a step starts, the poster funds just that "
-"step (step amount + 3%) — Stripe holds it until the poster confirms the step"
-" done (or it releases automatically after 3 days), and then the next step "
-"starts. Steps never started are never charged. If anything goes wrong, a "
-"dispute freezes the money and an admin arbitrates."
+"Each step gets its own card authorization: when a step starts, the poster"
+" authorizes just that step (step amount + 3%) through Stripe Connect — it"
+" is not captured until the poster confirms the step done (or it is "
+"captured automatically after 3 days), and then the next step starts. "
+"Steps never started are never charged. If anything goes wrong, open a "
+"dispute before confirming: capture stays frozen while an admin reviews. "
+"Card authorizations typically last about 7 days and can expire sooner "
+"depending on the card. If one expires, the funds are released and the "
+"payment must be authorized again."
 msgstr ""
-"Each step gets its own hold: when a step starts, the poster funds just that "
-"step (step amount + 3%) — Stripe holds it until the poster confirms the step"
-" done (or it releases automatically after 3 days), and then the next step "
-"starts. Steps never started are never charged. If anything goes wrong, a "
-"dispute freezes the money and an admin arbitrates."
+"Each step gets its own hold: when a step starts, the poster funds just "
+"that step (step amount + 3%) — Stripe holds it until the poster confirms "
+"the step done (or it releases automatically after 3 days), and then the "
+"next step starts. Steps never started are never charged. If anything goes"
+" wrong, a dispute freezes the money and an admin arbitrates."
 
 #: templates/deals/detail.html:77
+#, fuzzy
 msgid ""
-"Each attendee pays the ticket price + 3% — Stripe holds it until the "
-"organizer marks the event as happened and 48 hours pass with no dispute. If "
-"the event is cancelled, every held ticket is refunded."
+"Each attendee authorizes the ticket price + 3% through Stripe Connect — "
+"it is not captured until the organizer marks the event as happened and 48"
+" hours pass with no dispute. If the event is cancelled, every "
+"authorization is released."
 msgstr ""
 "Each attendee pays the ticket price + 3% — Stripe holds it until the "
-"organizer marks the event as happened and 48 hours pass with no dispute. If "
-"the event is cancelled, every held ticket is refunded."
+"organizer marks the event as happened and 48 hours pass with no dispute. "
+"If the event is cancelled, every held ticket is refunded."
 
 #: templates/deals/detail.html:86
+#, fuzzy
 msgid ""
-"Each contributor pays their chosen amount + 3% — Stripe holds it until the "
-"collection closes (or its deadline passes) and 48 hours pass with no "
-"dispute. The target does not need to be reached — the collection still pays "
-"out. If it is cancelled, every held contribution is refunded."
+"Each contributor authorizes their chosen amount + 3% through Stripe "
+"Connect — it is not captured until the collection closes (or its deadline"
+" passes) and 48 hours pass with no dispute. The target does not need to "
+"be reached — the collection still pays out. If it is cancelled, every "
+"authorization is released."
 msgstr ""
-"Each contributor pays their chosen amount + 3% — Stripe holds it until the "
-"collection closes (or its deadline passes) and 48 hours pass with no "
-"dispute. The target does not need to be reached — the collection still pays "
-"out. If it is cancelled, every held contribution is refunded."
+"Each contributor pays their chosen amount + 3% — Stripe holds it until "
+"the collection closes (or its deadline passes) and 48 hours pass with no "
+"dispute. The target does not need to be reached — the collection still "
+"pays out. If it is cancelled, every held contribution is refunded."
 
 #: templates/deals/detail.html:94 templates/deals/post.html:12
 msgid ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm. If anything goes wrong, a dispute freezes the money and an "
-"admin arbitrates."
+"Stripe authorizes the card at checkout through Stripe Connect — the "
+"payment is not captured until both sides confirm. If anything goes wrong,"
+" open a dispute before confirming: capture stays frozen while an admin "
+"reviews. Card authorizations typically last about 7 days and can expire "
+"sooner depending on the card. If one expires, the funds are released and "
+"the payment must be authorized again. Paid2Match is software, not an "
+"escrow service."
 msgstr ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm. If anything goes wrong, a dispute freezes the money and an "
-"admin arbitrates."
 
 #: templates/deals/detail.html:100 templates/deals/detail.html:107
 msgid "How the money splits"
@@ -4837,11 +4976,11 @@ msgstr "they earn %(amount)s when this gig is done."
 #: templates/deals/detail.html:190
 #, python-format
 msgid ""
-"Referral reward %(amount)s — paid to %(name)s if you take this gig through "
-"their link."
+"Referral reward %(amount)s — paid to %(name)s if you take this gig "
+"through their link."
 msgstr ""
-"Referral reward %(amount)s — paid to %(name)s if you take this gig through "
-"their link."
+"Referral reward %(amount)s — paid to %(name)s if you take this gig "
+"through their link."
 
 #: templates/deals/detail.html:192
 #, python-format
@@ -4898,8 +5037,12 @@ msgid "Event happened — tickets release in 48 hours unless someone disputes"
 msgstr "Event happened — tickets release in 48 hours unless someone disputes"
 
 #: templates/deals/detail.html:222
-msgid "Collection closed — contributions release in 48 hours unless someone disputes"
-msgstr "Collection closed — contributions release in 48 hours unless someone disputes"
+msgid ""
+"Collection closed — contributions release in 48 hours unless someone "
+"disputes"
+msgstr ""
+"Collection closed — contributions release in 48 hours unless someone "
+"disputes"
 
 #: templates/deals/detail.html:222
 msgid "Marked done — waiting for both sides to confirm"
@@ -5089,64 +5232,69 @@ msgid "Paid events"
 msgstr "Paid events"
 
 #: templates/deals/post.html:80 templates/deals/post.html:83
+#, fuzzy
 msgid ""
-"Each attendee pays the ticket price + 3% — Stripe holds it until you mark "
-"the event as happened and 48 hours pass with no dispute. If you cancel the "
-"event, every held ticket is refunded."
+"Each attendee authorizes the ticket price + 3% through Stripe Connect — "
+"it is not captured until you mark the event as happened and 48 hours pass"
+" with no dispute. If you cancel the event, every authorization is "
+"released."
 msgstr ""
-"Each attendee pays the ticket price + 3% — Stripe holds it until you mark "
-"the event as happened and 48 hours pass with no dispute. If you cancel the "
-"event, every held ticket is refunded."
+"Each attendee pays the ticket price + 3% — Stripe holds it until you mark"
+" the event as happened and 48 hours pass with no dispute. If you cancel "
+"the event, every held ticket is refunded."
 
 #: templates/deals/post.html:86 templates/deals/post.html:89
+#, fuzzy
 msgid ""
-"Each contributor chooses their own amount (at least $5) and pays it + 3% — "
-"Stripe holds it until you close the collection (or its deadline passes) and "
-"48 hours pass with no dispute. The target does not need to be reached — the "
-"collection still pays out. If you cancel it, every held contribution is "
-"refunded."
+"Each contributor chooses their own amount (at least $5) and authorizes it"
+" + 3% through Stripe Connect — it is not captured until you close the "
+"collection (or its deadline passes) and 48 hours pass with no dispute. "
+"The target does not need to be reached — the collection still pays out. "
+"If you cancel it, every authorization is released."
 msgstr ""
-"Each contributor chooses their own amount (at least $5) and pays it + 3% — "
-"Stripe holds it until you close the collection (or its deadline passes) and "
-"48 hours pass with no dispute. The target does not need to be reached — the "
-"collection still pays out. If you cancel it, every held contribution is "
-"refunded."
+"Each contributor chooses their own amount (at least $5) and pays it + 3% "
+"— Stripe holds it until you close the collection (or its deadline passes)"
+" and 48 hours pass with no dispute. The target does not need to be "
+"reached — the collection still pays out. If you cancel it, every held "
+"contribution is refunded."
 
 #: templates/deals/post.html:153
 msgid ""
-"Sales: at least $5. Group buys: at least $5 per person. Events: at least $5 "
-"per ticket. Collections: at least $20 target amount. Gigs: at least $20 (or "
-"$0 for a free gig). Deposits: at least $20 (or $0 for a free booking). "
-"Referrals: at least $50 (or $0 for free). Milestone jobs: at least $20 "
-"total, split into 2 to 5 steps."
+"Sales: at least $5. Group buys: at least $5 per person. Events: at least "
+"$5 per ticket. Collections: at least $20 target amount. Gigs: at least "
+"$20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free "
+"booking). Referrals: at least $50 (or $0 for free). Milestone jobs: at "
+"least $20 total, split into 2 to 5 steps."
 msgstr ""
-"Sales: at least $5. Group buys: at least $5 per person. Events: at least $5 "
-"per ticket. Collections: at least $20 target amount. Gigs: at least $20 (or "
-"$0 for a free gig). Deposits: at least $20 (or $0 for a free booking). "
-"Referrals: at least $50 (or $0 for free). Milestone jobs: at least $20 "
-"total, split into 2 to 5 steps."
+"Sales: at least $5. Group buys: at least $5 per person. Events: at least "
+"$5 per ticket. Collections: at least $20 target amount. Gigs: at least "
+"$20 (or $0 for a free gig). Deposits: at least $20 (or $0 for a free "
+"booking). Referrals: at least $50 (or $0 for free). Milestone jobs: at "
+"least $20 total, split into 2 to 5 steps."
 
 #: templates/deals/post.html:159
 msgid ""
-"For group buys: the most people who can join. For events: the capacity (most"
-" attendees). Leave blank for unlimited."
+"For group buys: the most people who can join. For events: the capacity "
+"(most attendees). Leave blank for unlimited."
 msgstr ""
-"For group buys: the most people who can join. For events: the capacity (most"
-" attendees). Leave blank for unlimited."
+"For group buys: the most people who can join. For events: the capacity "
+"(most attendees). Leave blank for unlimited."
 
 #: templates/deals/post.html:170
+#, fuzzy
 msgid ""
-"Split the job into 2 to 5 steps. Each step needs at least $5, and the steps "
-"must add up to the total price exactly. Each step gets its own hold: when a "
-"step starts, you fund just that step (step amount + 3%) — Stripe holds it "
-"until you confirm the step done, then the next step starts. Steps never "
-"started are never charged."
+"Split the job into 2 to 5 steps. Each step needs at least $5, and the "
+"steps must add up to the total price exactly. Each step gets its own card"
+" authorization: when a step starts, you authorize just that step (step "
+"amount + 3%) through Stripe Connect — it is not captured until you "
+"confirm the step done, then the next step starts. Steps never started are"
+" never charged."
 msgstr ""
-"Split the job into 2 to 5 steps. Each step needs at least $5, and the steps "
-"must add up to the total price exactly. Each step gets its own hold: when a "
-"step starts, you fund just that step (step amount + 3%) — Stripe holds it "
-"until you confirm the step done, then the next step starts. Steps never "
-"started are never charged."
+"Split the job into 2 to 5 steps. Each step needs at least $5, and the "
+"steps must add up to the total price exactly. Each step gets its own "
+"hold: when a step starts, you fund just that step (step amount + 3%) — "
+"Stripe holds it until you confirm the step done, then the next step "
+"starts. Steps never started are never charged."
 
 #: templates/deals/post.html:205
 msgid "For sales: at least one photo is required, up to 5. PNG, JPG, GIF or WEBP."
@@ -5154,19 +5302,19 @@ msgstr "For sales: at least one photo is required, up to 5. PNG, JPG, GIF or WEB
 
 #: templates/deals/post.html:211
 msgid ""
-"For gigs: paid to whoever refers the seller who takes the gig. For referral "
-"deals, this is not used — the price is the reward."
+"For gigs: paid to whoever refers the seller who takes the gig. For "
+"referral deals, this is not used — the price is the reward."
 msgstr ""
-"For gigs: paid to whoever refers the seller who takes the gig. For referral "
-"deals, this is not used — the price is the reward."
+"For gigs: paid to whoever refers the seller who takes the gig. For "
+"referral deals, this is not used — the price is the reward."
 
 #: templates/deals/post.html:221
 msgid ""
-"For gigs: the place where the work happens. For deposits: where the booking "
-"happens."
+"For gigs: the place where the work happens. For deposits: where the "
+"booking happens."
 msgstr ""
-"For gigs: the place where the work happens. For deposits: where the booking "
-"happens."
+"For gigs: the place where the work happens. For deposits: where the "
+"booking happens."
 
 #: templates/deals/post.html:226
 msgid "For sales and group buys: where the buyer picks the item up."
@@ -5184,21 +5332,21 @@ msgstr ""
 
 #: templates/deals/post.html:237
 msgid ""
-"For deposits: the time of the booking (optional). For events: the time it "
-"starts (optional)."
+"For deposits: the time of the booking (optional). For events: the time it"
+" starts (optional)."
 msgstr ""
-"For deposits: the time of the booking (optional). For events: the time it "
-"starts (optional)."
+"For deposits: the time of the booking (optional). For events: the time it"
+" starts (optional)."
 
 #: templates/deals/post.html:250
 msgid ""
 "Prohibited: weapons, firearms, ammunition, explosives, stolen goods, "
-"counterfeit goods, illegal drugs, prescription drugs, adult services, escort"
-" services, illegal services, forged documents, money laundering."
+"counterfeit goods, illegal drugs, prescription drugs, adult services, "
+"escort services, illegal services, forged documents, money laundering."
 msgstr ""
 "Prohibited: weapons, firearms, ammunition, explosives, stolen goods, "
-"counterfeit goods, illegal drugs, prescription drugs, adult services, escort"
-" services, illegal services, forged documents, money laundering."
+"counterfeit goods, illegal drugs, prescription drugs, adult services, "
+"escort services, illegal services, forged documents, money laundering."
 
 #: templates/errors/400.html:3 templates/errors/400.html:11
 msgid "Bad Request"
@@ -5248,15 +5396,19 @@ msgstr "How the split works"
 
 #: templates/groups/settings.html:15
 msgid ""
-"This rate divides the money left after payment fees. After Stripe takes its "
-"fee, Paid2Match keeps"
+"This rate divides the money left after payment fees. After Stripe takes "
+"its fee, Paid2Match keeps"
 msgstr ""
-"This rate divides the money left after payment fees. After Stripe takes its "
-"fee, Paid2Match keeps"
+"This rate divides the money left after payment fees. After Stripe takes "
+"its fee, Paid2Match keeps"
 
 #: templates/groups/settings.html:15
-msgid "is split between the referrer and you, as you set it here. The usual split is"
-msgstr "is split between the referrer and you, as you set it here. The usual split is"
+msgid ""
+"is split between the referrer and you, as you set it here. The usual "
+"split is"
+msgstr ""
+"is split between the referrer and you, as you set it here. The usual "
+"split is"
 
 #: templates/groups/settings.html:15
 msgid ""
@@ -5299,11 +5451,11 @@ msgstr "Back to my profile"
 
 #: templates/groups/settings.html:38
 msgid ""
-"You also settle disputes: if something goes wrong with a deal in this group,"
-" the dispute lands on the group page and you decide the outcome."
+"You also settle disputes: if something goes wrong with a deal in this "
+"group, the dispute lands on the group page and you decide the outcome."
 msgstr ""
-"You also settle disputes: if something goes wrong with a deal in this group,"
-" the dispute lands on the group page and you decide the outcome."
+"You also settle disputes: if something goes wrong with a deal in this "
+"group, the dispute lands on the group page and you decide the outcome."
 
 #: templates/groups/space.html:4
 msgid "Group Space"
@@ -5354,8 +5506,12 @@ msgid "Platform keeps 5%"
 msgstr "Platform keeps 5%"
 
 #: templates/groups/space.html:66
-msgid "After Stripe fees, Paid2Match keeps 5%. The rest is yours and the referrers."
-msgstr "After Stripe fees, Paid2Match keeps 5%. The rest is yours and the referrers."
+msgid ""
+"After Stripe fees, Paid2Match keeps 5%. The rest is yours and the "
+"referrers."
+msgstr ""
+"After Stripe fees, Paid2Match keeps 5%. The rest is yours and the "
+"referrers."
 
 #: templates/groups/space.html:72
 msgid "Earnings from completed deal payouts"
@@ -5405,8 +5561,8 @@ msgstr ""
 msgid "Claims"
 msgstr "Claims"
 
-#: templates/intro_bounties/detail.html:41 templates/intro_bounties/detail.html:84
-#: templates/profile/linked.html:21
+#: templates/intro_bounties/detail.html:41
+#: templates/intro_bounties/detail.html:84 templates/profile/linked.html:21
 msgid "Rejected"
 msgstr "Rejected"
 
@@ -5452,11 +5608,11 @@ msgstr "Intro bounties"
 
 #: templates/intro_bounties/list.html:3 templates/intro_bounties/list.html:9
 msgid ""
-"Get paid for a warm introduction — not just for a hire. Someone here will "
-"pay you to introduce them to the right person."
+"Get paid for a warm introduction — not just for a hire. Someone here will"
+" pay you to introduce them to the right person."
 msgstr ""
-"Get paid for a warm introduction — not just for a hire. Someone here will "
-"pay you to introduce them to the right person."
+"Get paid for a warm introduction — not just for a hire. Someone here will"
+" pay you to introduce them to the right person."
 
 #: templates/intro_bounties/list.html:29
 msgid ""
@@ -5477,11 +5633,13 @@ msgstr "Sign in to post an intro bounty"
 
 #: templates/intro_bounties/new.html:6
 msgid ""
-"Offer a reward to anyone who introduces you to the person you need to reach."
-" You confirm the intro happened — the reward is then recorded as owed."
+"Offer a reward to anyone who introduces you to the person you need to "
+"reach. You confirm the intro happened — the reward is then recorded as "
+"owed."
 msgstr ""
-"Offer a reward to anyone who introduces you to the person you need to reach."
-" You confirm the intro happened — the reward is then recorded as owed."
+"Offer a reward to anyone who introduces you to the person you need to "
+"reach. You confirm the intro happened — the reward is then recorded as "
+"owed."
 
 #: templates/legal/cookies.html:10 templates/legal/privacy.html:10
 #: templates/legal/terms.html:10
@@ -5695,8 +5853,12 @@ msgid "Stripe verifies you"
 msgstr "Stripe verifies you"
 
 #: templates/partials/get_paid.html:21
-msgid "Stripe checks your identity and you add your bank details. We never see them."
-msgstr "Stripe checks your identity and you add your bank details. We never see them."
+msgid ""
+"Stripe checks your identity and you add your bank details. We never see "
+"them."
+msgstr ""
+"Stripe checks your identity and you add your bank details. We never see "
+"them."
 
 #: templates/partials/get_paid.html:25
 msgid "Money lands in your bank"
@@ -5708,13 +5870,13 @@ msgstr "When a deal or referral completes, Stripe sends your share to your bank.
 
 #: templates/partials/get_paid.html:29
 msgid ""
-"Earned before setting up? Your payout waits and releases automatically once "
-"you are set up. Note: the Stripe account is Canadian, so Stripe asks for "
-"Canadian bank details."
+"Earned before setting up? Your payout waits and releases automatically "
+"once you are set up. Note: the Stripe account is Canadian, so Stripe asks"
+" for Canadian bank details."
 msgstr ""
-"Earned before setting up? Your payout waits and releases automatically once "
-"you are set up. Note: the Stripe account is Canadian, so Stripe asks for "
-"Canadian bank details."
+"Earned before setting up? Your payout waits and releases automatically "
+"once you are set up. Note: the Stripe account is Canadian, so Stripe asks"
+" for Canadian bank details."
 
 #: templates/partials/hiring_strip.html:10
 msgid "We're hiring"
@@ -5737,12 +5899,13 @@ msgid "Pay safe"
 msgstr "Pay safe"
 
 #: templates/partials/how_it_works.html:18
+#, fuzzy
 msgid ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm."
+"Stripe authorizes the card at checkout through Stripe Connect. The "
+"payment is not captured until both sides confirm."
 msgstr ""
-"Stripe holds the money on your card at checkout. It only moves when both "
-"sides confirm."
+"The amount is reserved on the buyer card through Stripe Connect. It is "
+"not captured yet."
 
 #: templates/partials/how_it_works.html:22
 msgid "Both sides happy"
@@ -5843,11 +6006,11 @@ msgstr "Stake on this person"
 
 #: templates/partials/staked_vouch_form.html:26
 msgid ""
-"A stake is a recorded commitment against your future referral earnings — no "
-"money moves now. If they flake, you lose the stake."
+"A stake is a recorded commitment against your future referral earnings — "
+"no money moves now. If they flake, you lose the stake."
 msgstr ""
-"A stake is a recorded commitment against your future referral earnings — no "
-"money moves now. If they flake, you lose the stake."
+"A stake is a recorded commitment against your future referral earnings — "
+"no money moves now. If they flake, you lose the stake."
 
 #: templates/partials/staked_vouch_list.html:28
 msgid "staked on"
@@ -5893,11 +6056,11 @@ msgstr "Tip"
 
 #: templates/partials/tip_button.html:28 templates/tips/new.html:7
 msgid ""
-"Tips are final — the recipient keeps 80%, the platform keeps 20% to keep the"
-" lights on. Charged in CAD."
+"Tips are final — the recipient keeps 80%, the platform keeps 20% to keep "
+"the lights on. Charged in CAD."
 msgstr ""
-"Tips are final — the recipient keeps 80%, the platform keeps 20% to keep the"
-" lights on. Charged in CAD."
+"Tips are final — the recipient keeps 80%, the platform keeps 20% to keep "
+"the lights on. Charged in CAD."
 
 #: templates/partials/tip_button.html:31 templates/tips/new.html:12
 msgid "Quick amounts"
@@ -5909,11 +6072,11 @@ msgstr "Custom amount in dollars"
 
 #: templates/partials/tip_button.html:45 templates/tips/new.html:26
 msgid ""
-"Minimum $2. The amount is charged in CAD — the currency is how the tip is "
-"shown, not converted."
+"Minimum $2. The amount is charged in CAD — the currency is how the tip is"
+" shown, not converted."
 msgstr ""
-"Minimum $2. The amount is charged in CAD — the currency is how the tip is "
-"shown, not converted."
+"Minimum $2. The amount is charged in CAD — the currency is how the tip is"
+" shown, not converted."
 
 #: templates/partials/tip_button.html:49 templates/tips/new.html:30
 msgid "Say thanks..."
@@ -5985,11 +6148,11 @@ msgstr ""
 
 #: templates/partials/vouches.html:11
 msgid ""
-"People who endorse this member — real humans, real skills. Endorsements from"
-" Trusted+ members weigh more."
+"People who endorse this member — real humans, real skills. Endorsements "
+"from Trusted+ members weigh more."
 msgstr ""
-"People who endorse this member — real humans, real skills. Endorsements from"
-" Trusted+ members weigh more."
+"People who endorse this member — real humans, real skills. Endorsements "
+"from Trusted+ members weigh more."
 
 #: templates/partials/vouches.html:35
 msgid "No vouches yet."
@@ -6014,11 +6177,11 @@ msgstr "Bump packs"
 
 #: templates/payments/bumps.html:6
 msgid ""
-"A bump returns a post to the top of the chronological Following feed for 24 "
-"hours, always labeled \"Bumped\"."
+"A bump returns a post to the top of the chronological Following feed for "
+"24 hours, always labeled \"Bumped\"."
 msgstr ""
-"A bump returns a post to the top of the chronological Following feed for 24 "
-"hours, always labeled \"Bumped\"."
+"A bump returns a post to the top of the chronological Following feed for "
+"24 hours, always labeled \"Bumped\"."
 
 #: templates/payments/bumps.html:6
 msgid "Free bumps:"
@@ -6067,13 +6230,13 @@ msgstr "Go to my feed"
 
 #: templates/payments/bumps.html:38
 msgid ""
-"Limits: 1 bump per post per 24 hours, 3 bumps per day, Member accounts and "
-"above, posts must be 24 hours old. A bumped post removed for a policy "
-"violation gets no refund."
+"Limits: 1 bump per post per 24 hours, 3 bumps per day, Member accounts "
+"and above, posts must be 24 hours old. A bumped post removed for a policy"
+" violation gets no refund."
 msgstr ""
-"Limits: 1 bump per post per 24 hours, 3 bumps per day, Member accounts and "
-"above, posts must be 24 hours old. A bumped post removed for a policy "
-"violation gets no refund."
+"Limits: 1 bump per post per 24 hours, 3 bumps per day, Member accounts "
+"and above, posts must be 24 hours old. A bumped post removed for a policy"
+" violation gets no refund."
 
 #: templates/payments/connect.html:3 templates/payments/connect.html:9
 #: templates/payments/payouts.html:29 templates/profile/view.html:155
@@ -6095,21 +6258,21 @@ msgstr "Set up how you get paid"
 #: templates/payments/connect.html:22
 msgid ""
 "Payouts go through Stripe Connect. You will be taken to Stripe to verify "
-"your identity and add your bank details — Paid2Match never sees your banking"
-" information."
+"your identity and add your bank details — Paid2Match never sees your "
+"banking information."
 msgstr ""
 "Payouts go through Stripe Connect. You will be taken to Stripe to verify "
-"your identity and add your bank details — Paid2Match never sees your banking"
-" information."
+"your identity and add your bank details — Paid2Match never sees your "
+"banking information."
 
 #: templates/payments/connect.html:26
 #, python-format
 msgid ""
-"You have %(count)s payout(s) waiting on payout setup — they will be released"
-" automatically once your Stripe account is ready."
+"You have %(count)s payout(s) waiting on payout setup — they will be "
+"released automatically once your Stripe account is ready."
 msgstr ""
-"You have %(count)s payout(s) waiting on payout setup — they will be released"
-" automatically once your Stripe account is ready."
+"You have %(count)s payout(s) waiting on payout setup — they will be "
+"released automatically once your Stripe account is ready."
 
 #: templates/payments/connect.html:32
 msgid "Set up payouts with Stripe"
@@ -6161,11 +6324,11 @@ msgstr "Payout setup in progress"
 
 #: templates/payments/connect.html:75
 msgid ""
-"Your Stripe account is not ready yet. Please finish the remaining steps in "
-"Stripe."
+"Your Stripe account is not ready yet. Please finish the remaining steps "
+"in Stripe."
 msgstr ""
-"Your Stripe account is not ready yet. Please finish the remaining steps in "
-"Stripe."
+"Your Stripe account is not ready yet. Please finish the remaining steps "
+"in Stripe."
 
 #: templates/payments/connect.html:78
 msgid "Stripe still needs:"
@@ -6210,11 +6373,11 @@ msgstr "Earned from shares"
 
 #: templates/payments/payouts.html:47
 msgid ""
-"Your cut when a share of yours led to a hire (30 percent of the referrer's "
-"share)."
+"Your cut when a share of yours led to a hire (30 percent of the "
+"referrer's share)."
 msgstr ""
-"Your cut when a share of yours led to a hire (30 percent of the referrer's "
-"share)."
+"Your cut when a share of yours led to a hire (30 percent of the "
+"referrer's share)."
 
 #: templates/payments/payouts.html:49 templates/payments/payouts.html:61
 #: templates/payments/payouts.html:88
@@ -6294,11 +6457,11 @@ msgstr "Seller"
 
 #: templates/payments/payouts.html:234
 msgid ""
-"No payouts yet. When a referral you made is confirmed by both sides, your "
-"payout will appear here."
+"No payouts yet. When a referral you made is confirmed by both sides, your"
+" payout will appear here."
 msgstr ""
-"No payouts yet. When a referral you made is confirmed by both sides, your "
-"payout will appear here."
+"No payouts yet. When a referral you made is confirmed by both sides, your"
+" payout will appear here."
 
 #: templates/payments/payouts.html:239
 msgid "Per-need stats"
@@ -6319,11 +6482,11 @@ msgstr "Paid2Match Pro — $9/month"
 
 #: templates/payments/pro.html:6
 msgid ""
-"Advanced analytics for people who live on their referrals. The basics stay "
-"free for everyone — Pro adds the depth."
+"Advanced analytics for people who live on their referrals. The basics "
+"stay free for everyone — Pro adds the depth."
 msgstr ""
-"Advanced analytics for people who live on their referrals. The basics stay "
-"free for everyone — Pro adds the depth."
+"Advanced analytics for people who live on their referrals. The basics "
+"stay free for everyone — Pro adds the depth."
 
 #: templates/payments/pro.html:10
 msgid "Members reached"
@@ -6549,11 +6712,11 @@ msgstr "Preferences"
 
 #: templates/profile/edit.html:133
 msgid ""
-"Off by default — when on, Pro members whose profile you view see your name. "
-"Viewer names stay private otherwise."
+"Off by default — when on, Pro members whose profile you view see your "
+"name. Viewer names stay private otherwise."
 msgstr ""
-"Off by default — when on, Pro members whose profile you view see your name. "
-"Viewer names stay private otherwise."
+"Off by default — when on, Pro members whose profile you view see your "
+"name. Viewer names stay private otherwise."
 
 #: templates/profile/linked.html:2 templates/profile/linked.html:5
 msgid "Linked accounts"
@@ -6561,15 +6724,15 @@ msgstr "Linked accounts"
 
 #: templates/profile/linked.html:6
 msgid ""
-"Verify your accounts elsewhere — they prove you're a real person and add to "
-"your trust score. Two verified links earn +5 trust points and a \"Verified "
-"elsewhere\" marker on your profile. Verification expires after 90 days; come"
-" back to re-verify. Follower counts are never used."
+"Verify your accounts elsewhere — they prove you're a real person and add "
+"to your trust score. Two verified links earn +5 trust points and a "
+"\"Verified elsewhere\" marker on your profile. Verification expires after"
+" 90 days; come back to re-verify. Follower counts are never used."
 msgstr ""
-"Verify your accounts elsewhere — they prove you're a real person and add to "
-"your trust score. Two verified links earn +5 trust points and a \"Verified "
-"elsewhere\" marker on your profile. Verification expires after 90 days; come"
-" back to re-verify. Follower counts are never used."
+"Verify your accounts elsewhere — they prove you're a real person and add "
+"to your trust score. Two verified links earn +5 trust points and a "
+"\"Verified elsewhere\" marker on your profile. Verification expires after"
+" 90 days; come back to re-verify. Follower counts are never used."
 
 #: templates/profile/linked.html:15 templates/profile/public.html:376
 #: utils/verification_tiers.py:29
@@ -6600,11 +6763,11 @@ msgstr "Method:"
 #: templates/profile/linked.html:32
 #, python-format
 msgid ""
-"Add a link to your Paid2Match profile (%(url)s) on your %(platform)s page, "
-"then check it."
+"Add a link to your Paid2Match profile (%(url)s) on your %(platform)s "
+"page, then check it."
 msgstr ""
-"Add a link to your Paid2Match profile (%(url)s) on your %(platform)s page, "
-"then check it."
+"Add a link to your Paid2Match profile (%(url)s) on your %(platform)s "
+"page, then check it."
 
 #: templates/profile/linked.html:33
 #, python-format
@@ -6667,13 +6830,13 @@ msgstr "Add & verify"
 
 #: templates/profile/linked.html:91
 msgid ""
-"Bio link: add a link back to your Paid2Match profile on the other platform. "
-"Unique code: post the code we give you. Either way, we check it publicly — "
-"no login needed on their side."
+"Bio link: add a link back to your Paid2Match profile on the other "
+"platform. Unique code: post the code we give you. Either way, we check it"
+" publicly — no login needed on their side."
 msgstr ""
-"Bio link: add a link back to your Paid2Match profile on the other platform. "
-"Unique code: post the code we give you. Either way, we check it publicly — "
-"no login needed on their side."
+"Bio link: add a link back to your Paid2Match profile on the other "
+"platform. Unique code: post the code we give you. Either way, we check it"
+" publicly — no login needed on their side."
 
 #: templates/profile/public.html:3 templates/profile/public.html:23
 #: templates/profile/public.html:28 templates/profile/view.html:15
@@ -7056,11 +7219,11 @@ msgstr "Payout setup: ready"
 
 #: templates/profile/view.html:180
 msgid ""
-"Say hello to the network — share a win, ask a question, or post a referral "
-"need."
+"Say hello to the network — share a win, ask a question, or post a "
+"referral need."
 msgstr ""
-"Say hello to the network — share a win, ask a question, or post a referral "
-"need."
+"Say hello to the network — share a win, ask a question, or post a "
+"referral need."
 
 #: templates/profile/view.html:181
 msgid "Write your first post"
@@ -7105,11 +7268,11 @@ msgstr "My video pitches"
 
 #: templates/profile/view.html:255
 msgid ""
-"Pitch yourself in 30 seconds — pick a need, record a video, and the poster "
-"sees you, not a CV."
+"Pitch yourself in 30 seconds — pick a need, record a video, and the "
+"poster sees you, not a CV."
 msgstr ""
-"Pitch yourself in 30 seconds — pick a need, record a video, and the poster "
-"sees you, not a CV."
+"Pitch yourself in 30 seconds — pick a need, record a video, and the "
+"poster sees you, not a CV."
 
 #: templates/profile/view.html:278
 msgid "People who vouched for you on camera."
@@ -7125,11 +7288,11 @@ msgstr "Active stakes you placed — trust backed by money, not just clicks."
 
 #: templates/profile/view.html:306
 msgid ""
-"No active stakes. Stake on someone from their profile — if they flake, you "
-"lose the stake."
+"No active stakes. Stake on someone from their profile — if they flake, "
+"you lose the stake."
 msgstr ""
-"No active stakes. Stake on someone from their profile — if they flake, you "
-"lose the stake."
+"No active stakes. Stake on someone from their profile — if they flake, "
+"you lose the stake."
 
 #: templates/profile/view.html:308
 msgid "See all my stakes"
@@ -7171,13 +7334,13 @@ msgstr "Your verification request is pending admin review."
 
 #: templates/profile/view.html:410
 msgid ""
-"Get the verified badge (+5 trust, unlocks the Trusted level). Tell us how an"
-" admin can check who you are — a LinkedIn profile, a business registration, "
-"a phone call."
+"Get the verified badge (+5 trust, unlocks the Trusted level). Tell us how"
+" an admin can check who you are — a LinkedIn profile, a business "
+"registration, a phone call."
 msgstr ""
-"Get the verified badge (+5 trust, unlocks the Trusted level). Tell us how an"
-" admin can check who you are — a LinkedIn profile, a business registration, "
-"a phone call."
+"Get the verified badge (+5 trust, unlocks the Trusted level). Tell us how"
+" an admin can check who you are — a LinkedIn profile, a business "
+"registration, a phone call."
 
 #: templates/profile/view.html:413
 msgid "How can we verify you? (optional)"
@@ -7240,13 +7403,13 @@ msgstr "This referral is %(status)s."
 #: templates/referrals/consent.html:27
 #, python-format
 msgid ""
-"Sign in with Google or GitHub to confirm or decline. Your email (%(email)s) "
-"is the one this invite was sent to — signing in creates your account if you "
-"don't have one yet."
+"Sign in with Google or GitHub to confirm or decline. Your email "
+"(%(email)s) is the one this invite was sent to — signing in creates your "
+"account if you don't have one yet."
 msgstr ""
-"Sign in with Google or GitHub to confirm or decline. Your email (%(email)s) "
-"is the one this invite was sent to — signing in creates your account if you "
-"don't have one yet."
+"Sign in with Google or GitHub to confirm or decline. Your email "
+"(%(email)s) is the one this invite was sent to — signing in creates your "
+"account if you don't have one yet."
 
 #: templates/referrals/consent.html:28
 msgid "Sign in to answer"
@@ -7255,11 +7418,11 @@ msgstr "Sign in to answer"
 #: templates/referrals/consent.html:30
 #, python-format
 msgid ""
-"This invite was sent to %(invited)s — you're logged in as %(current)s. Only "
-"the invited person can answer it."
+"This invite was sent to %(invited)s — you're logged in as %(current)s. "
+"Only the invited person can answer it."
 msgstr ""
-"This invite was sent to %(invited)s — you're logged in as %(current)s. Only "
-"the invited person can answer it."
+"This invite was sent to %(invited)s — you're logged in as %(current)s. "
+"Only the invited person can answer it."
 
 #: templates/referrals/consent.html:32
 msgid "Nobody is referred without knowing — it's your call."
@@ -7365,8 +7528,12 @@ msgstr ""
 "anything — nobody is referred without knowing."
 
 #: templates/referrals/refer_form.html:57
-msgid "50–1000 characters. This is what the poster reads once the person confirms."
-msgstr "50–1000 characters. This is what the poster reads once the person confirms."
+msgid ""
+"50–1000 characters. This is what the poster reads once the person "
+"confirms."
+msgstr ""
+"50–1000 characters. This is what the poster reads once the person "
+"confirms."
 
 #: templates/referrals/refer_form.html:61
 msgid ""
@@ -7500,11 +7667,11 @@ msgstr "Mute author"
 
 #: templates/social/_post_card.html:80
 msgid ""
-"Promoted — the author paid to push this post back to the top of the feed for"
-" 24 hours (a bump)"
+"Promoted — the author paid to push this post back to the top of the feed "
+"for 24 hours (a bump)"
 msgstr ""
-"Promoted — the author paid to push this post back to the top of the feed for"
-" 24 hours (a bump)"
+"Promoted — the author paid to push this post back to the top of the feed "
+"for 24 hours (a bump)"
 
 #: templates/social/_post_card.html:80 templates/social/_post_card.html:83
 msgid "Promoted"
@@ -7569,11 +7736,11 @@ msgstr "My analytics"
 
 #: templates/social/analytics.html:6
 msgid ""
-"The basics, free for everyone — what happened with your posts, your profile,"
-" and your referrals."
+"The basics, free for everyone — what happened with your posts, your "
+"profile, and your referrals."
 msgstr ""
-"The basics, free for everyone — what happened with your posts, your profile,"
-" and your referrals."
+"The basics, free for everyone — what happened with your posts, your "
+"profile, and your referrals."
 
 #: templates/social/analytics.html:14
 #, python-format
@@ -7705,11 +7872,11 @@ msgstr "Your posts — reach & engagement"
 
 #: templates/social/analytics.html:110
 msgid ""
-"Members reached = unique viewers (anonymous session views are an estimate). "
-"Benchmarks: typical 1%, strong 3%, exceptional 5%."
+"Members reached = unique viewers (anonymous session views are an "
+"estimate). Benchmarks: typical 1%, strong 3%, exceptional 5%."
 msgstr ""
-"Members reached = unique viewers (anonymous session views are an estimate). "
-"Benchmarks: typical 1%, strong 3%, exceptional 5%."
+"Members reached = unique viewers (anonymous session views are an "
+"estimate). Benchmarks: typical 1%, strong 3%, exceptional 5%."
 
 #: templates/social/analytics.html:113
 msgid "Reached"
@@ -7795,13 +7962,13 @@ msgstr "Paid:"
 
 #: templates/social/analytics.html:244
 msgid ""
-"Members reached, engagement rate with benchmarks, 90-day profile views with "
-"viewer names, search appearances, audience demographics, referral funnel, "
-"bump performance, and CSV export."
+"Members reached, engagement rate with benchmarks, 90-day profile views "
+"with viewer names, search appearances, audience demographics, referral "
+"funnel, bump performance, and CSV export."
 msgstr ""
-"Members reached, engagement rate with benchmarks, 90-day profile views with "
-"viewer names, search appearances, audience demographics, referral funnel, "
-"bump performance, and CSV export."
+"Members reached, engagement rate with benchmarks, 90-day profile views "
+"with viewer names, search appearances, audience demographics, referral "
+"funnel, bump performance, and CSV export."
 
 #: templates/social/analytics.html:245
 msgid "Get Pro — $9/month"
@@ -7835,12 +8002,12 @@ msgstr "Bump — 24h at the top"
 #: templates/social/bump.html:27
 msgid ""
 "A bump refreshes your post so it returns to the top of the chronological "
-"Following feed for 24 hours. The post is always labeled \"Bumped\" — never "
-"disguised as organic. Your free bumps:"
+"Following feed for 24 hours. The post is always labeled \"Bumped\" — "
+"never disguised as organic. Your free bumps:"
 msgstr ""
 "A bump refreshes your post so it returns to the top of the chronological "
-"Following feed for 24 hours. The post is always labeled \"Bumped\" — never "
-"disguised as organic. Your free bumps:"
+"Following feed for 24 hours. The post is always labeled \"Bumped\" — "
+"never disguised as organic. Your free bumps:"
 
 #: templates/social/bump.html:27
 msgid ". Pack bumps left:"
@@ -7894,11 +8061,11 @@ msgstr "Cancel (runs to end of month)"
 
 #: templates/social/bump.html:67
 msgid ""
-"Auto-bump this post every 3 days, CA$5/month. Cancel anytime — it runs to "
-"the end of the paid month."
+"Auto-bump this post every 3 days, CA$5/month. Cancel anytime — it runs to"
+" the end of the paid month."
 msgstr ""
-"Auto-bump this post every 3 days, CA$5/month. Cancel anytime — it runs to "
-"the end of the paid month."
+"Auto-bump this post every 3 days, CA$5/month. Cancel anytime — it runs to"
+" the end of the paid month."
 
 #: templates/social/bump.html:71
 msgid "Set up recurring bump"
@@ -7948,20 +8115,16 @@ msgstr "Turn this post into a referral need"
 #: templates/social/convert.html:13
 msgid ""
 "Your post's text becomes the need's description. A paid need asks you to "
-"secure the bounty with Stripe after this step; a free need is a community "
-"referral with no bounty."
+"secure the bounty with Stripe after this step; a free need is a community"
+" referral with no bounty."
 msgstr ""
 "Your post's text becomes the need's description. A paid need asks you to "
-"secure the bounty with Stripe after this step; a free need is a community "
-"referral with no bounty."
+"secure the bounty with Stripe after this step; a free need is a community"
+" referral with no bounty."
 
 #: templates/social/feed.html:29 utils/onboarding.py:43
 msgid "Complete your profile"
 msgstr "Complete your profile"
-
-#: templates/social/feed.html:35
-msgid "Get social, refer and get paid."
-msgstr "Get social, refer and get paid."
 
 #: templates/social/feed.html:36
 msgid "Sign in to post, refer and get paid."
@@ -8013,11 +8176,11 @@ msgstr "Nothing posted yet — be the first to post."
 
 #: templates/social/feed.html:122
 msgid ""
-"Nothing trending yet — posts with the most likes, comments and shares in the"
-" last 7 days will show up here."
+"Nothing trending yet — posts with the most likes, comments and shares in "
+"the last 7 days will show up here."
 msgstr ""
-"Nothing trending yet — posts with the most likes, comments and shares in the"
-" last 7 days will show up here."
+"Nothing trending yet — posts with the most likes, comments and shares in "
+"the last 7 days will show up here."
 
 #: templates/social/feed.html:124
 msgid "Nothing to discover yet — check back once people start posting."
@@ -8034,11 +8197,11 @@ msgstr "People to follow"
 
 #: templates/social/feed.html:169 templates/social/people.html:84
 msgid ""
-"No suggestions right now — as the network grows, people in your spaces and "
-"area will show up here."
+"No suggestions right now — as the network grows, people in your spaces "
+"and area will show up here."
 msgstr ""
-"No suggestions right now — as the network grows, people in your spaces and "
-"area will show up here."
+"No suggestions right now — as the network grows, people in your spaces "
+"and area will show up here."
 
 #: templates/social/feed.html:171
 msgid "Browse all people"
@@ -8050,11 +8213,11 @@ msgstr "Human-reviewed hiring"
 
 #: templates/social/feed.html:189
 msgid ""
-"Employers on the register promise: no AI screening, and a human response to "
-"every referral within 5 business days."
+"Employers on the register promise: no AI screening, and a human response "
+"to every referral within 5 business days."
 msgstr ""
-"Employers on the register promise: no AI screening, and a human response to "
-"every referral within 5 business days."
+"Employers on the register promise: no AI screening, and a human response "
+"to every referral within 5 business days."
 
 #: templates/social/follow_list.html:17
 msgid "Nobody here yet."
@@ -8090,9 +8253,10 @@ msgid "Nothing in this group yet."
 msgstr "Nothing in this group yet."
 
 #: templates/social/people.html:3
+#, fuzzy
 msgid ""
-"Meet the people on Paid2Match — referrers, posters and group admins. Get "
-"social, refer and get paid."
+"Meet the people on Paid2Match — referrers, posters and group admins. "
+"Peer-to-peer payments for social media."
 msgstr ""
 "Meet the people on Paid2Match — referrers, posters and group admins. Get "
 "social, refer and get paid."
@@ -8143,13 +8307,13 @@ msgstr ""
 
 #: templates/social/pledges.html:3
 msgid ""
-"The Human-reviewed hiring pledge — every employer on this register promises "
-"no AI screening of candidates and a human response to every referral within "
-"5 business days."
+"The Human-reviewed hiring pledge — every employer on this register "
+"promises no AI screening of candidates and a human response to every "
+"referral within 5 business days."
 msgstr ""
-"The Human-reviewed hiring pledge — every employer on this register promises "
-"no AI screening of candidates and a human response to every referral within "
-"5 business days."
+"The Human-reviewed hiring pledge — every employer on this register "
+"promises no AI screening of candidates and a human response to every "
+"referral within 5 business days."
 
 #: templates/social/pledges.html:10
 msgid "Every employer on this register promises two things:"
@@ -8157,11 +8321,11 @@ msgstr "Every employer on this register promises two things:"
 
 #: templates/social/pledges.html:10
 msgid ""
-". If a pledger stops answering, their pledge shows as suspended — and the "
-"platform publishes its own compliance rate, so the promise is checkable."
+". If a pledger stops answering, their pledge shows as suspended — and the"
+" platform publishes its own compliance rate, so the promise is checkable."
 msgstr ""
-". If a pledger stops answering, their pledge shows as suspended — and the "
-"platform publishes its own compliance rate, so the promise is checkable."
+". If a pledger stops answering, their pledge shows as suspended — and the"
+" platform publishes its own compliance rate, so the promise is checkable."
 
 #: templates/social/pledges.html:14
 msgid "Platform-wide no-ghosting compliance (last 30 days)"
@@ -8250,11 +8414,11 @@ msgstr ""
 
 #: templates/social/post_form.html:57
 msgid ""
-"Optional — 2 to 6 options, one per line. Results stay hidden until someone "
-"votes."
+"Optional — 2 to 6 options, one per line. Results stay hidden until "
+"someone votes."
 msgstr ""
-"Optional — 2 to 6 options, one per line. Results stay hidden until someone "
-"votes."
+"Optional — 2 to 6 options, one per line. Results stay hidden until "
+"someone votes."
 
 #: templates/social/report_form.html:7
 #, python-format
@@ -8263,11 +8427,11 @@ msgstr "Report this %(type)s"
 
 #: templates/social/report_form.html:8
 msgid ""
-"Reports go to the review queue. False reports hurt the community — report "
-"only content that breaks the rules."
+"Reports go to the review queue. False reports hurt the community — report"
+" only content that breaks the rules."
 msgstr ""
-"Reports go to the review queue. False reports hurt the community — report "
-"only content that breaks the rules."
+"Reports go to the review queue. False reports hurt the community — report"
+" only content that breaks the rules."
 
 #: templates/social/saved.html:8
 msgid "Saved posts"
@@ -8304,11 +8468,11 @@ msgstr "Nothing found for \"%(q)s\""
 
 #: templates/social/search.html:25
 msgid ""
-"Try a different spelling, a shorter word, or browse the people directory and"
-" the bounty board."
+"Try a different spelling, a shorter word, or browse the people directory "
+"and the bounty board."
 msgstr ""
-"Try a different spelling, a shorter word, or browse the people directory and"
-" the bounty board."
+"Try a different spelling, a shorter word, or browse the people directory "
+"and the bounty board."
 
 #: templates/social/search.html:26
 msgid "Browse people"
@@ -8391,13 +8555,13 @@ msgstr "Membership pricing isn't set yet — check back soon."
 
 #: templates/social/spaces.html:4 templates/social/spaces.html:10
 msgid ""
-"Places inside the network — by trade, city, or interest. Posts in a space "
-"still appear in the main feed; the space is an extra home for them, not a "
-"silo."
+"Places inside the network — by trade, city, or interest. Posts in a space"
+" still appear in the main feed; the space is an extra home for them, not "
+"a silo."
 msgstr ""
-"Places inside the network — by trade, city, or interest. Posts in a space "
-"still appear in the main feed; the space is an extra home for them, not a "
-"silo."
+"Places inside the network — by trade, city, or interest. Posts in a space"
+" still appear in the main feed; the space is an extra home for them, not "
+"a silo."
 
 #: templates/social/spaces.html:31
 msgid "Open space"
@@ -8421,13 +8585,13 @@ msgstr "Spaces are coming — check back soon."
 
 #: templates/social/verification.html:10
 msgid ""
-"One badge, three tiers. Verification is free, and every tier is built from "
-"things you already do on Paid2Match — there is no phone check and no paid "
-"upgrade."
+"One badge, three tiers. Verification is free, and every tier is built "
+"from things you already do on Paid2Match — there is no phone check and no"
+" paid upgrade."
 msgstr ""
-"One badge, three tiers. Verification is free, and every tier is built from "
-"things you already do on Paid2Match — there is no phone check and no paid "
-"upgrade."
+"One badge, three tiers. Verification is free, and every tier is built "
+"from things you already do on Paid2Match — there is no phone check and no"
+" paid upgrade."
 
 #: templates/social/verification.html:15
 msgid "Your verification"
@@ -8456,19 +8620,19 @@ msgstr "Tier 1 — Email verified"
 
 #: templates/social/verification.html:38
 msgid ""
-"You confirmed the email address on your account. This is the first step for "
-"every member."
+"You confirmed the email address on your account. This is the first step "
+"for every member."
 msgstr ""
-"You confirmed the email address on your account. This is the first step for "
-"every member."
+"You confirmed the email address on your account. This is the first step "
+"for every member."
 
 #: templates/social/verification.html:39
 msgid ""
-"How to get it: click the confirmation link we sent when you signed up. Lost "
-"it? Ask for a new one from your account settings."
+"How to get it: click the confirmation link we sent when you signed up. "
+"Lost it? Ask for a new one from your account settings."
 msgstr ""
-"How to get it: click the confirmation link we sent when you signed up. Lost "
-"it? Ask for a new one from your account settings."
+"How to get it: click the confirmation link we sent when you signed up. "
+"Lost it? Ask for a new one from your account settings."
 
 #: templates/social/verification.html:44
 msgid "Tier 2 — Verified"
@@ -8476,13 +8640,13 @@ msgstr "Tier 2 — Verified"
 
 #: templates/social/verification.html:45
 msgid ""
-"On top of email, at least one of these is true: you linked a social account "
-"(LinkedIn or GitHub) and we verified it, an admin verified your profile, or "
-"you passed the Stripe identity check."
+"On top of email, at least one of these is true: you linked a social "
+"account (LinkedIn or GitHub) and we verified it, an admin verified your "
+"profile, or you passed the Stripe identity check."
 msgstr ""
-"On top of email, at least one of these is true: you linked a social account "
-"(LinkedIn or GitHub) and we verified it, an admin verified your profile, or "
-"you passed the Stripe identity check."
+"On top of email, at least one of these is true: you linked a social "
+"account (LinkedIn or GitHub) and we verified it, an admin verified your "
+"profile, or you passed the Stripe identity check."
 
 #: templates/social/verification.html:46
 msgid ""
@@ -8498,11 +8662,11 @@ msgstr "Tier 3 — Fully verified"
 
 #: templates/social/verification.html:52
 msgid ""
-"Everything in Tier 2, plus the Stripe identity check (KYC) — the same check "
-"that lets you receive payouts."
+"Everything in Tier 2, plus the Stripe identity check (KYC) — the same "
+"check that lets you receive payouts."
 msgstr ""
-"Everything in Tier 2, plus the Stripe identity check (KYC) — the same check "
-"that lets you receive payouts."
+"Everything in Tier 2, plus the Stripe identity check (KYC) — the same "
+"check that lets you receive payouts."
 
 #: templates/social/verification.html:53
 msgid ""
@@ -8514,23 +8678,23 @@ msgstr ""
 
 #: templates/social/verification.html:58
 msgid ""
-"Verification says who you are, not how good you are. Trust — the score next "
-"to your name — is earned separately, by referring people well and answering "
-"referrals on time."
+"Verification says who you are, not how good you are. Trust — the score "
+"next to your name — is earned separately, by referring people well and "
+"answering referrals on time."
 msgstr ""
-"Verification says who you are, not how good you are. Trust — the score next "
-"to your name — is earned separately, by referring people well and answering "
-"referrals on time."
+"Verification says who you are, not how good you are. Trust — the score "
+"next to your name — is earned separately, by referring people well and "
+"answering referrals on time."
 
 #: templates/stakes/my_stakes.html:7
 msgid ""
-"Stakes are recorded commitments against future referral earnings — no money "
-"moves. The need's poster (or an admin) resolves each stake once the outcome "
-"is known."
+"Stakes are recorded commitments against future referral earnings — no "
+"money moves. The need's poster (or an admin) resolves each stake once the"
+" outcome is known."
 msgstr ""
-"Stakes are recorded commitments against future referral earnings — no money "
-"moves. The need's poster (or an admin) resolves each stake once the outcome "
-"is known."
+"Stakes are recorded commitments against future referral earnings — no "
+"money moves. The need's poster (or an admin) resolves each stake once the"
+" outcome is known."
 
 #: templates/stakes/my_stakes.html:10
 msgid "Stakes I placed"
@@ -8558,11 +8722,13 @@ msgstr "Stake on"
 
 #: templates/stakes/new.html:9
 msgid ""
-"Put your own money on the line behind this person. If they flake, you lose "
-"the stake — that is what makes a staked vouch worth more than a click."
+"Put your own money on the line behind this person. If they flake, you "
+"lose the stake — that is what makes a staked vouch worth more than a "
+"click."
 msgstr ""
-"Put your own money on the line behind this person. If they flake, you lose "
-"the stake — that is what makes a staked vouch worth more than a click."
+"Put your own money on the line behind this person. If they flake, you "
+"lose the stake — that is what makes a staked vouch worth more than a "
+"click."
 
 #: templates/stakes/new.html:18
 #, python-format
@@ -8580,12 +8746,14 @@ msgstr "See my stakes"
 #: templates/stakes/new.html:31
 msgid ""
 "A stake is recorded only — no money moves and no payment is taken. The "
-"need's poster (or an admin) resolves the stake once the outcome is known: "
-"completed means released, flaked means forfeited, cancelled means returned."
+"need's poster (or an admin) resolves the stake once the outcome is known:"
+" completed means released, flaked means forfeited, cancelled means "
+"returned."
 msgstr ""
 "A stake is recorded only — no money moves and no payment is taken. The "
-"need's poster (or an admin) resolves the stake once the outcome is known: "
-"completed means released, flaked means forfeited, cancelled means returned."
+"need's poster (or an admin) resolves the stake once the outcome is known:"
+" completed means released, flaked means forfeited, cancelled means "
+"returned."
 
 #: templates/wins/new.html:2 templates/wins/new.html:5
 msgid "Share your win"
@@ -8597,19 +8765,21 @@ msgstr "Tell the network what happened — in your own words."
 
 #: templates/wins/new.html:8
 msgid ""
-"Only the people involved in a completed hire can share a story: the poster, "
-"the referrer, and the hired candidate. Each side gets one story per need."
+"Only the people involved in a completed hire can share a story: the "
+"poster, the referrer, and the hired candidate. Each side gets one story "
+"per need."
 msgstr ""
-"Only the people involved in a completed hire can share a story: the poster, "
-"the referrer, and the hired candidate. Each side gets one story per need."
+"Only the people involved in a completed hire can share a story: the "
+"poster, the referrer, and the hired candidate. Each side gets one story "
+"per need."
 
 #: templates/wins/new.html:9
 msgid ""
-"The hired candidate usually isn’t a Paid2Match user, so the poster or the "
-"referrer shares their side on their behalf."
+"The hired candidate usually isn’t a Paid2Match user, so the poster or the"
+" referrer shares their side on their behalf."
 msgstr ""
-"The hired candidate usually isn’t a Paid2Match user, so the poster or the "
-"referrer shares their side on their behalf."
+"The hired candidate usually isn’t a Paid2Match user, so the poster or the"
+" referrer shares their side on their behalf."
 
 #: templates/wins/new.html:24
 msgid "What happened, in your own words (up to 1000 characters)."
@@ -8668,8 +8838,12 @@ msgid "You have used your 3 bumps for today."
 msgstr "You have used your 3 bumps for today."
 
 #: utils/bumps.py:131
-msgid "Only Member accounts and above can boost posts — complete a referral first."
-msgstr "Only Member accounts and above can boost posts — complete a referral first."
+msgid ""
+"Only Member accounts and above can boost posts — complete a referral "
+"first."
+msgstr ""
+"Only Member accounts and above can boost posts — complete a referral "
+"first."
 
 #: utils/bumps.py:150
 msgid "You have no free bumps left."
@@ -8977,11 +9151,11 @@ msgstr "Group buy closed to new payments: \"%(title)s\""
 
 #: utils/deals.py:1148
 msgid ""
-"The organizer marked the group buy delivered before your share was paid, so "
-"your unpaid share was cancelled — you were not charged."
+"The organizer marked the group buy delivered before your share was paid, "
+"so your unpaid share was cancelled — you were not charged."
 msgstr ""
-"The organizer marked the group buy delivered before your share was paid, so "
-"your unpaid share was cancelled — you were not charged."
+"The organizer marked the group buy delivered before your share was paid, "
+"so your unpaid share was cancelled — you were not charged."
 
 #: utils/deals.py:1160
 #, python-format
@@ -9019,11 +9193,11 @@ msgstr "This event has no date — it cannot be marked as happened."
 
 #: utils/deals.py:1196
 msgid ""
-"The event hasn't happened yet — you can mark it as happened after the event "
-"date and time."
+"The event hasn't happened yet — you can mark it as happened after the "
+"event date and time."
 msgstr ""
-"The event hasn't happened yet — you can mark it as happened after the event "
-"date and time."
+"The event hasn't happened yet — you can mark it as happened after the "
+"event date and time."
 
 #: utils/deals.py:1201
 msgid "Nobody has bought a ticket yet — there is nothing to mark as happened."
@@ -9036,11 +9210,11 @@ msgstr "Event closed to new tickets: \"%(title)s\""
 
 #: utils/deals.py:1210
 msgid ""
-"The organizer marked the event as happened before your ticket was paid, so "
-"your unpaid ticket was cancelled — you were not charged."
+"The organizer marked the event as happened before your ticket was paid, "
+"so your unpaid ticket was cancelled — you were not charged."
 msgstr ""
-"The organizer marked the event as happened before your ticket was paid, so "
-"your unpaid ticket was cancelled — you were not charged."
+"The organizer marked the event as happened before your ticket was paid, "
+"so your unpaid ticket was cancelled — you were not charged."
 
 #: utils/deals.py:1222
 #, python-format
@@ -9057,8 +9231,12 @@ msgstr ""
 "unless someone disputes."
 
 #: utils/deals.py:1228
-msgid "Marked as happened — the tickets release in 48 hours unless someone disputes."
-msgstr "Marked as happened — the tickets release in 48 hours unless someone disputes."
+msgid ""
+"Marked as happened — the tickets release in 48 hours unless someone "
+"disputes."
+msgstr ""
+"Marked as happened — the tickets release in 48 hours unless someone "
+"disputes."
 
 #: utils/deals.py:1247
 #, python-format
@@ -9084,11 +9262,11 @@ msgstr "The collection closed with no contributions — nothing was collected."
 
 #: utils/deals.py:1276
 msgid ""
-"The collection closed — the contributions release in 48 hours unless someone"
-" disputes."
+"The collection closed — the contributions release in 48 hours unless "
+"someone disputes."
 msgstr ""
-"The collection closed — the contributions release in 48 hours unless someone"
-" disputes."
+"The collection closed — the contributions release in 48 hours unless "
+"someone disputes."
 
 #: utils/deals.py:1292
 msgid "Only a collection can be closed."
@@ -9142,8 +9320,8 @@ msgstr "No tickets could be paid — the deal was refunded."
 msgid "No contributions could be paid — the deal was refunded."
 msgstr "No contributions could be paid — the deal was refunded."
 
-#: utils/deals.py:1420 utils/deals.py:1509 utils/deals.py:1617 utils/deals.py:2623
-#: utils/deals.py:3398
+#: utils/deals.py:1420 utils/deals.py:1509 utils/deals.py:1617
+#: utils/deals.py:2623 utils/deals.py:3398
 msgid "Payout completed."
 msgstr "Payout completed."
 
@@ -9186,11 +9364,11 @@ msgstr "Your group buy payout is waiting on payout setup"
 
 #: utils/deals.py:1480 utils/deals.py:1492
 msgid ""
-"Your group buy was delivered, but your payout is on hold until you finish "
-"setting up Stripe payouts."
+"Your group buy was delivered, but your payout is on hold until you finish"
+" setting up Stripe payouts."
 msgstr ""
-"Your group buy was delivered, but your payout is on hold until you finish "
-"setting up Stripe payouts."
+"Your group buy was delivered, but your payout is on hold until you finish"
+" setting up Stripe payouts."
 
 #: utils/deals.py:1483
 msgid "Your event payout is waiting on payout setup"
@@ -9198,11 +9376,11 @@ msgstr "Your event payout is waiting on payout setup"
 
 #: utils/deals.py:1484
 msgid ""
-"Your event happened, but your payout is on hold until you finish setting up "
-"Stripe payouts."
+"Your event happened, but your payout is on hold until you finish setting "
+"up Stripe payouts."
 msgstr ""
-"Your event happened, but your payout is on hold until you finish setting up "
-"Stripe payouts."
+"Your event happened, but your payout is on hold until you finish setting "
+"up Stripe payouts."
 
 #: utils/deals.py:1487
 msgid "Your collection payout is waiting on payout setup"
@@ -9210,11 +9388,11 @@ msgstr "Your collection payout is waiting on payout setup"
 
 #: utils/deals.py:1488
 msgid ""
-"Your collection closed, but your payout is on hold until you finish setting "
-"up Stripe payouts."
+"Your collection closed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
 msgstr ""
-"Your collection closed, but your payout is on hold until you finish setting "
-"up Stripe payouts."
+"Your collection closed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
 
 #: utils/deals.py:1499
 msgid "The organizer has not completed payout setup yet."
@@ -9226,19 +9404,19 @@ msgstr "Payout already in progress."
 
 #: utils/deals.py:1547 utils/deals.py:1560
 msgid ""
-"The payment hold expired before the delivery was released, so your share was"
-" cancelled and you were not charged."
+"The payment hold expired before the delivery was released, so your share "
+"was cancelled and you were not charged."
 msgstr ""
-"The payment hold expired before the delivery was released, so your share was"
-" cancelled and you were not charged."
+"The payment hold expired before the delivery was released, so your share "
+"was cancelled and you were not charged."
 
 #: utils/deals.py:1551
 msgid ""
-"The payment hold expired before the event was released, so your ticket was "
-"cancelled and you were not charged."
+"The payment hold expired before the event was released, so your ticket "
+"was cancelled and you were not charged."
 msgstr ""
-"The payment hold expired before the event was released, so your ticket was "
-"cancelled and you were not charged."
+"The payment hold expired before the event was released, so your ticket "
+"was cancelled and you were not charged."
 
 #: utils/deals.py:1555
 msgid ""
@@ -9302,11 +9480,11 @@ msgstr "Payout in progress."
 
 #: utils/deals.py:1666
 msgid ""
-"Could not verify whether a payout is in progress — nothing was refunded. Try"
-" again."
+"Could not verify whether a payout is in progress — nothing was refunded. "
+"Try again."
 msgstr ""
-"Could not verify whether a payout is in progress — nothing was refunded. Try"
-" again."
+"Could not verify whether a payout is in progress — nothing was refunded. "
+"Try again."
 
 #: utils/deals.py:1686 utils/deals.py:1689 utils/deals.py:1774
 msgid "This share is not held."
@@ -9330,11 +9508,11 @@ msgstr ""
 
 #: utils/deals.py:1713 utils/deals.py:1721
 msgid ""
-"A payout for this share is already in progress — it cannot be refunded right"
-" now."
+"A payout for this share is already in progress — it cannot be refunded "
+"right now."
 msgstr ""
-"A payout for this share is already in progress — it cannot be refunded right"
-" now."
+"A payout for this share is already in progress — it cannot be refunded "
+"right now."
 
 #: utils/deals.py:1715
 msgid ""
@@ -9352,12 +9530,14 @@ msgstr ""
 "A payout for this contribution is already in progress — it cannot be "
 "refunded right now."
 
-#: utils/deals.py:1732 utils/deals.py:1971 utils/deals.py:3681 utils/deals.py:3825
+#: utils/deals.py:1732 utils/deals.py:1971 utils/deals.py:3681
+#: utils/deals.py:3825
 #, python-format
 msgid "Refund failed: %(error)s"
 msgstr "Refund failed: %(error)s"
 
-#: utils/deals.py:1736 utils/deals.py:1979 utils/deals.py:3686 utils/deals.py:3829
+#: utils/deals.py:1736 utils/deals.py:1979 utils/deals.py:3686
+#: utils/deals.py:3829
 #, python-format
 msgid "Could not release the hold: %(error)s"
 msgstr "Could not release the hold: %(error)s"
@@ -9444,11 +9624,11 @@ msgstr "Each milestone step needs a title."
 
 #: utils/deals.py:1964
 msgid ""
-"A payout for this step is already in progress — it cannot be refunded right "
-"now."
+"A payout for this step is already in progress — it cannot be refunded "
+"right now."
 msgstr ""
-"A payout for this step is already in progress — it cannot be refunded right "
-"now."
+"A payout for this step is already in progress — it cannot be refunded "
+"right now."
 
 #: utils/deals.py:2002
 #, python-format
@@ -9459,12 +9639,12 @@ msgstr "Fund step %(number)s: \"%(title)s\""
 #, python-format
 msgid ""
 "Step %(number)s (\"%(step)s\", %(amount)s) is ready — fund it to let the "
-"provider start work. Only this step is charged now; later steps are funded "
-"when their turn comes."
+"provider start work. Only this step is charged now; later steps are "
+"funded when their turn comes."
 msgstr ""
 "Step %(number)s (\"%(step)s\", %(amount)s) is ready — fund it to let the "
-"provider start work. Only this step is charged now; later steps are funded "
-"when their turn comes."
+"provider start work. Only this step is charged now; later steps are "
+"funded when their turn comes."
 
 #: utils/deals.py:2028
 #, python-format
@@ -9474,13 +9654,13 @@ msgstr "Fund step %(number)s again: \"%(title)s\""
 #: utils/deals.py:2030
 #, python-format
 msgid ""
-"The hold for step %(number)s (\"%(step)s\") could no longer be used, so it "
-"was released — fund the step again to let the provider continue. You were "
-"not charged for the expired hold."
+"The hold for step %(number)s (\"%(step)s\") could no longer be used, so "
+"it was released — fund the step again to let the provider continue. You "
+"were not charged for the expired hold."
 msgstr ""
-"The hold for step %(number)s (\"%(step)s\") could no longer be used, so it "
-"was released — fund the step again to let the provider continue. You were "
-"not charged for the expired hold."
+"The hold for step %(number)s (\"%(step)s\") could no longer be used, so "
+"it was released — fund the step again to let the provider continue. You "
+"were not charged for the expired hold."
 
 #: utils/deals.py:2040
 #, python-format
@@ -9491,12 +9671,12 @@ msgstr "Step %(number)s needs funding again: \"%(title)s\""
 #, python-format
 msgid ""
 "The hold for step %(number)s (\"%(step)s\") expired before it could be "
-"released — the poster has been asked to fund it again, and you can continue "
-"once it is funded."
+"released — the poster has been asked to fund it again, and you can "
+"continue once it is funded."
 msgstr ""
 "The hold for step %(number)s (\"%(step)s\") expired before it could be "
-"released — the poster has been asked to fund it again, and you can continue "
-"once it is funded."
+"released — the poster has been asked to fund it again, and you can "
+"continue once it is funded."
 
 #: utils/deals.py:2117
 msgid "Only a milestone step can be funded this way."
@@ -9506,11 +9686,13 @@ msgstr "Only a milestone step can be funded this way."
 msgid "This deal is not in progress."
 msgstr "This deal is not in progress."
 
-#: utils/deals.py:2122 utils/deals.py:2295 utils/deals.py:2348 utils/deals.py:2420
+#: utils/deals.py:2122 utils/deals.py:2295 utils/deals.py:2348
+#: utils/deals.py:2420
 msgid "This step was not found."
 msgstr "This step was not found."
 
-#: utils/deals.py:2126 utils/deals.py:2299 utils/deals.py:2363 utils/deals.py:2432
+#: utils/deals.py:2126 utils/deals.py:2299 utils/deals.py:2363
+#: utils/deals.py:2432
 msgid "Finish the current step first — steps pay out in order."
 msgstr "Finish the current step first — steps pay out in order."
 
@@ -9525,8 +9707,12 @@ msgstr "Step funded: \"%(title)s\" — %(step)s"
 
 #: utils/deals.py:2262
 #, python-format
-msgid "The poster funded step \"%(step)s\" (%(amount)s) — you can start work on it."
-msgstr "The poster funded step \"%(step)s\" (%(amount)s) — you can start work on it."
+msgid ""
+"The poster funded step \"%(step)s\" (%(amount)s) — you can start work on "
+"it."
+msgstr ""
+"The poster funded step \"%(step)s\" (%(amount)s) — you can start work on "
+"it."
 
 #: utils/deals.py:2289
 msgid "Only a milestone job has steps to mark done."
@@ -9545,8 +9731,12 @@ msgid "This step is already marked done."
 msgstr "This step is already marked done."
 
 #: utils/deals.py:2324 utils/deals.py:2560 utils/deals.py:2576
-msgid "The hold for this step expired — the poster has been asked to fund it again."
-msgstr "The hold for this step expired — the poster has been asked to fund it again."
+msgid ""
+"The hold for this step expired — the poster has been asked to fund it "
+"again."
+msgstr ""
+"The hold for this step expired — the poster has been asked to fund it "
+"again."
 
 #: utils/deals.py:2330
 #, python-format
@@ -9555,8 +9745,12 @@ msgstr "Step done: \"%(title)s\" — %(step)s"
 
 #: utils/deals.py:2332
 #, python-format
-msgid "%(name)s marked the step \"%(step)s\" done — please confirm it within 3 days."
-msgstr "%(name)s marked the step \"%(step)s\" done — please confirm it within 3 days."
+msgid ""
+"%(name)s marked the step \"%(step)s\" done — please confirm it within 3 "
+"days."
+msgstr ""
+"%(name)s marked the step \"%(step)s\" done — please confirm it within 3 "
+"days."
 
 #: utils/deals.py:2337
 msgid "Step marked done — waiting for the poster to confirm it."
@@ -9585,11 +9779,11 @@ msgstr "The poster confirmed the step — its share is being released."
 
 #: utils/deals.py:2383
 msgid ""
-"The poster confirmed the step — the payout is waiting on payout setup and "
-"will go out once that is done."
+"The poster confirmed the step — the payout is waiting on payout setup and"
+" will go out once that is done."
 msgstr ""
-"The poster confirmed the step — the payout is waiting on payout setup and "
-"will go out once that is done."
+"The poster confirmed the step — the payout is waiting on payout setup and"
+" will go out once that is done."
 
 #: utils/deals.py:2416
 msgid "Only a milestone job releases step by step."
@@ -9597,11 +9791,11 @@ msgstr "Only a milestone job releases step by step."
 
 #: utils/deals.py:2457 utils/deals.py:3260 utils/deals.py:3272
 msgid ""
-"This deal has an open dispute — the payout is on hold until the dispute is "
-"resolved."
+"This deal has an open dispute — the payout is on hold until the dispute "
+"is resolved."
 msgstr ""
-"This deal has an open dispute — the payout is on hold until the dispute is "
-"resolved."
+"This deal has an open dispute — the payout is on hold until the dispute "
+"is resolved."
 
 #: utils/deals.py:2462
 msgid "This step has nothing to pay out."
@@ -9617,11 +9811,11 @@ msgstr "Your milestone payout is waiting on payout setup"
 
 #: utils/deals.py:2494
 msgid ""
-"A step was confirmed, but your payout is on hold until you finish setting up"
-" Stripe payouts."
+"A step was confirmed, but your payout is on hold until you finish setting"
+" up Stripe payouts."
 msgstr ""
-"A step was confirmed, but your payout is on hold until you finish setting up"
-" Stripe payouts."
+"A step was confirmed, but your payout is on hold until you finish setting"
+" up Stripe payouts."
 
 #: utils/deals.py:2498
 msgid "The provider has not completed payout setup yet."
@@ -9681,11 +9875,11 @@ msgstr "To join this event, use the Join button — paying secures your ticket."
 
 #: utils/deals.py:2707
 msgid ""
-"To contribute to this collection, use the Contribute button — paying secures"
-" your contribution."
+"To contribute to this collection, use the Contribute button — paying "
+"secures your contribution."
 msgstr ""
-"To contribute to this collection, use the Contribute button — paying secures"
-" your contribution."
+"To contribute to this collection, use the Contribute button — paying "
+"secures your contribution."
 
 #: utils/deals.py:2709
 msgid "This deal is not open to take."
@@ -9735,11 +9929,11 @@ msgstr "Close a collection from its page instead."
 
 #: utils/deals.py:2804
 msgid ""
-"Mark a milestone step done from its page instead — milestone jobs release "
-"one step at a time."
+"Mark a milestone step done from its page instead — milestone jobs release"
+" one step at a time."
 msgstr ""
-"Mark a milestone step done from its page instead — milestone jobs release "
-"one step at a time."
+"Mark a milestone step done from its page instead — milestone jobs release"
+" one step at a time."
 
 #: utils/deals.py:2807
 msgid "Only the seller can mark a sale handed over."
@@ -9769,11 +9963,11 @@ msgstr "Buyer no-show: \"%(title)s\""
 #: utils/deals.py:2835
 #, python-format
 msgid ""
-"%(name)s marked the buyer as a no-show — the deposit releases in 48 hours "
-"unless the buyer disputes it."
+"%(name)s marked the buyer as a no-show — the deposit releases in 48 hours"
+" unless the buyer disputes it."
 msgstr ""
-"%(name)s marked the buyer as a no-show — the deposit releases in 48 hours "
-"unless the buyer disputes it."
+"%(name)s marked the buyer as a no-show — the deposit releases in 48 hours"
+" unless the buyer disputes it."
 
 #: utils/deals.py:2840
 msgid ""
@@ -9802,32 +9996,36 @@ msgid "Marked done — waiting for both sides to confirm."
 msgstr "Marked done — waiting for both sides to confirm."
 
 #: utils/deals.py:2864
-msgid "Milestone jobs confirm one step at a time — confirm the step from its page."
-msgstr "Milestone jobs confirm one step at a time — confirm the step from its page."
+msgid ""
+"Milestone jobs confirm one step at a time — confirm the step from its "
+"page."
+msgstr ""
+"Milestone jobs confirm one step at a time — confirm the step from its "
+"page."
 
 #: utils/deals.py:2868
 msgid ""
-"Group buys release automatically 48 hours after delivery — there is nothing "
-"to confirm."
+"Group buys release automatically 48 hours after delivery — there is "
+"nothing to confirm."
 msgstr ""
-"Group buys release automatically 48 hours after delivery — there is nothing "
-"to confirm."
+"Group buys release automatically 48 hours after delivery — there is "
+"nothing to confirm."
 
 #: utils/deals.py:2872
 msgid ""
-"Events release automatically 48 hours after the event — there is nothing to "
-"confirm."
+"Events release automatically 48 hours after the event — there is nothing "
+"to confirm."
 msgstr ""
-"Events release automatically 48 hours after the event — there is nothing to "
-"confirm."
+"Events release automatically 48 hours after the event — there is nothing "
+"to confirm."
 
 #: utils/deals.py:2876
 msgid ""
-"Collections release automatically 48 hours after closing — there is nothing "
-"to confirm."
+"Collections release automatically 48 hours after closing — there is "
+"nothing to confirm."
 msgstr ""
-"Collections release automatically 48 hours after closing — there is nothing "
-"to confirm."
+"Collections release automatically 48 hours after closing — there is "
+"nothing to confirm."
 
 #: utils/deals.py:2879
 msgid "This deal is not waiting for confirmation."
@@ -9848,11 +10046,11 @@ msgstr "Both sides confirmed — the payment is being released."
 
 #: utils/deals.py:2903
 msgid ""
-"Both sides confirmed — the payout is waiting on payout setup and will go out"
-" once that is done."
+"Both sides confirmed — the payout is waiting on payout setup and will go "
+"out once that is done."
 msgstr ""
-"Both sides confirmed — the payout is waiting on payout setup and will go out"
-" once that is done."
+"Both sides confirmed — the payout is waiting on payout setup and will go "
+"out once that is done."
 
 #: utils/deals.py:2910
 #, python-format
@@ -9905,8 +10103,12 @@ msgid "The held contributions were released to the organizer."
 msgstr "The held contributions were released to the organizer."
 
 #: utils/deals.py:3233
-msgid "Milestone jobs release one step at a time — confirm the step from its page."
-msgstr "Milestone jobs release one step at a time — confirm the step from its page."
+msgid ""
+"Milestone jobs release one step at a time — confirm the step from its "
+"page."
+msgstr ""
+"Milestone jobs release one step at a time — confirm the step from its "
+"page."
 
 #: utils/deals.py:3236
 msgid "Deal is not confirmed by both sides yet."
@@ -9922,11 +10124,11 @@ msgstr "Your deal payout is waiting on payout setup"
 
 #: utils/deals.py:3309
 msgid ""
-"Your deal was confirmed, but your payout is on hold until you finish setting"
-" up Stripe payouts."
+"Your deal was confirmed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
 msgstr ""
-"Your deal was confirmed, but your payout is on hold until you finish setting"
-" up Stripe payouts."
+"Your deal was confirmed, but your payout is on hold until you finish "
+"setting up Stripe payouts."
 
 #: utils/deals.py:3318
 msgid "Recipients have not completed payout setup yet."
@@ -9983,27 +10185,27 @@ msgstr "Only the poster can cancel this deal."
 
 #: utils/deals.py:3557
 msgid ""
-"This group buy can no longer be cancelled — some shares have already been "
-"paid out."
+"This group buy can no longer be cancelled — some shares have already been"
+" paid out."
 msgstr ""
-"This group buy can no longer be cancelled — some shares have already been "
-"paid out."
+"This group buy can no longer be cancelled — some shares have already been"
+" paid out."
 
 #: utils/deals.py:3559
 msgid ""
-"This event can no longer be cancelled — some tickets have already been paid "
-"out."
+"This event can no longer be cancelled — some tickets have already been "
+"paid out."
 msgstr ""
-"This event can no longer be cancelled — some tickets have already been paid "
-"out."
+"This event can no longer be cancelled — some tickets have already been "
+"paid out."
 
 #: utils/deals.py:3561
 msgid ""
-"This collection can no longer be cancelled — some contributions have already"
-" been paid out."
+"This collection can no longer be cancelled — some contributions have "
+"already been paid out."
 msgstr ""
-"This collection can no longer be cancelled — some contributions have already"
-" been paid out."
+"This collection can no longer be cancelled — some contributions have "
+"already been paid out."
 
 #: utils/deals.py:3589
 #, python-format
@@ -10046,11 +10248,11 @@ msgstr "Collection cancelled — every held contribution was refunded."
 
 #: utils/deals.py:3633
 msgid ""
-"The milestone job was cancelled — the current step's hold was released back "
-"to the poster."
+"The milestone job was cancelled — the current step's hold was released "
+"back to the poster."
 msgstr ""
-"The milestone job was cancelled — the current step's hold was released back "
-"to the poster."
+"The milestone job was cancelled — the current step's hold was released "
+"back to the poster."
 
 #: utils/deals.py:3636
 msgid ""
@@ -10061,24 +10263,29 @@ msgstr ""
 "charged."
 
 #: utils/deals.py:3640
-msgid "The milestone job was cancelled — no money was held, so nothing was charged."
-msgstr "The milestone job was cancelled — no money was held, so nothing was charged."
+msgid ""
+"The milestone job was cancelled — no money was held, so nothing was "
+"charged."
+msgstr ""
+"The milestone job was cancelled — no money was held, so nothing was "
+"charged."
 
 #: utils/deals.py:3643
 msgid "Milestone job cancelled — no money was held, nothing was charged."
 msgstr "Milestone job cancelled — no money was held, nothing was charged."
 
-#: utils/deals.py:3646 utils/deals.py:3647 utils/deals.py:3748 utils/deals.py:3749
+#: utils/deals.py:3646 utils/deals.py:3647 utils/deals.py:3748
+#: utils/deals.py:3749
 msgid "Steps already paid stay paid."
 msgstr "Steps already paid stay paid."
 
 #: utils/deals.py:3672 utils/deals.py:3816
 msgid ""
-"A payout for this deal is already in progress — it cannot be refunded right "
-"now."
+"A payout for this deal is already in progress — it cannot be refunded "
+"right now."
 msgstr ""
-"A payout for this deal is already in progress — it cannot be refunded right "
-"now."
+"A payout for this deal is already in progress — it cannot be refunded "
+"right now."
 
 #: utils/deals.py:3691
 msgid "The deal was cancelled."
@@ -10094,27 +10301,27 @@ msgstr "This deal can no longer be refunded."
 
 #: utils/deals.py:3733
 msgid ""
-"The dispute was upheld — the milestone job was refunded. The current step's "
-"hold was released back to the poster."
+"The dispute was upheld — the milestone job was refunded. The current "
+"step's hold was released back to the poster."
 msgstr ""
-"The dispute was upheld — the milestone job was refunded. The current step's "
-"hold was released back to the poster."
+"The dispute was upheld — the milestone job was refunded. The current "
+"step's hold was released back to the poster."
 
 #: utils/deals.py:3737
 msgid ""
-"Milestone job refunded — the step's hold was released and the poster was not"
-" charged."
+"Milestone job refunded — the step's hold was released and the poster was "
+"not charged."
 msgstr ""
-"Milestone job refunded — the step's hold was released and the poster was not"
-" charged."
+"Milestone job refunded — the step's hold was released and the poster was "
+"not charged."
 
 #: utils/deals.py:3741
 msgid ""
-"The dispute was upheld — the milestone job was refunded. No money was held, "
-"so nothing was charged."
+"The dispute was upheld — the milestone job was refunded. No money was "
+"held, so nothing was charged."
 msgstr ""
-"The dispute was upheld — the milestone job was refunded. No money was held, "
-"so nothing was charged."
+"The dispute was upheld — the milestone job was refunded. No money was "
+"held, so nothing was charged."
 
 #: utils/deals.py:3745
 msgid "Milestone job refunded — no money was held, nothing was charged."
@@ -10181,20 +10388,20 @@ msgstr "Dispute opened: \"%(title)s\""
 #: utils/deals.py:3953
 #, python-format
 msgid ""
-"%(name)s opened a dispute on their share — that share is frozen until it is "
-"resolved."
+"%(name)s opened a dispute on their share — that share is frozen until it "
+"is resolved."
 msgstr ""
-"%(name)s opened a dispute on their share — that share is frozen until it is "
-"resolved."
+"%(name)s opened a dispute on their share — that share is frozen until it "
+"is resolved."
 
 #: utils/deals.py:3956
 #, python-format
 msgid ""
-"%(name)s opened a dispute on their ticket — that ticket is frozen until it "
-"is resolved."
+"%(name)s opened a dispute on their ticket — that ticket is frozen until "
+"it is resolved."
 msgstr ""
-"%(name)s opened a dispute on their ticket — that ticket is frozen until it "
-"is resolved."
+"%(name)s opened a dispute on their ticket — that ticket is frozen until "
+"it is resolved."
 
 #: utils/deals.py:3959
 #, python-format
@@ -10272,29 +10479,31 @@ msgstr "The poster did not confirm the step in 3 days, so its share was released
 
 #: utils/feed.py:36
 msgid ""
-"Discover ranks posts by engagement (likes, comments and shares), how recent "
-"they are, and the author's trust score. Referral needs are capped at about 1"
-" in 3 posts, so the feed stays social — not a job board. Your own posts "
-"don't appear in Discover. A bumped post counts as freshly posted for "
-"recency; a boosted post gets extra visibility and is always labeled Boosted."
+"Discover ranks posts by engagement (likes, comments and shares), how "
+"recent they are, and the author's trust score. Referral needs are capped "
+"at about 1 in 3 posts, so the feed stays social — not a job board. Your "
+"own posts don't appear in Discover. A bumped post counts as freshly "
+"posted for recency; a boosted post gets extra visibility and is always "
+"labeled Boosted."
 msgstr ""
-"Discover ranks posts by engagement (likes, comments and shares), how recent "
-"they are, and the author's trust score. Referral needs are capped at about 1"
-" in 3 posts, so the feed stays social — not a job board. Your own posts "
-"don't appear in Discover. A bumped post counts as freshly posted for "
-"recency; a boosted post gets extra visibility and is always labeled Boosted."
+"Discover ranks posts by engagement (likes, comments and shares), how "
+"recent they are, and the author's trust score. Referral needs are capped "
+"at about 1 in 3 posts, so the feed stays social — not a job board. Your "
+"own posts don't appear in Discover. A bumped post counts as freshly "
+"posted for recency; a boosted post gets extra visibility and is always "
+"labeled Boosted."
 
 #: utils/feed.py:47
 msgid ""
-"Trending shows what the network is engaging with most right now: posts from "
-"the last 7 days, ordered by likes, comments and shares only — no trust "
-"score, no boost lift, no cap on referral needs, and your own posts can trend"
-" too."
+"Trending shows what the network is engaging with most right now: posts "
+"from the last 7 days, ordered by likes, comments and shares only — no "
+"trust score, no boost lift, no cap on referral needs, and your own posts "
+"can trend too."
 msgstr ""
-"Trending shows what the network is engaging with most right now: posts from "
-"the last 7 days, ordered by likes, comments and shares only — no trust "
-"score, no boost lift, no cap on referral needs, and your own posts can trend"
-" too."
+"Trending shows what the network is engaging with most right now: posts "
+"from the last 7 days, ordered by likes, comments and shares only — no "
+"trust score, no boost lift, no cap on referral needs, and your own posts "
+"can trend too."
 
 #: utils/money_trail.py:51
 msgid "Posted the need"
@@ -10376,8 +10585,12 @@ msgid "A membership ended — they no longer have access to your paid space."
 msgstr "A membership ended — they no longer have access to your paid space."
 
 #: utils/paid_spaces.py:241
-msgid "Awaiting space owner payout setup (Stripe Connect onboarding not complete)."
-msgstr "Awaiting space owner payout setup (Stripe Connect onboarding not complete)."
+msgid ""
+"Awaiting space owner payout setup (Stripe Connect onboarding not "
+"complete)."
+msgstr ""
+"Awaiting space owner payout setup (Stripe Connect onboarding not "
+"complete)."
 
 #: utils/paid_spaces.py:249
 msgid "Stripe is not configured."
@@ -10385,11 +10598,11 @@ msgstr "Stripe is not configured."
 
 #: utils/paid_spaces.py:404
 msgid ""
-"No charge on the invoice to transfer from — the share is recorded and will "
-"be retried."
+"No charge on the invoice to transfer from — the share is recorded and "
+"will be retried."
 msgstr ""
-"No charge on the invoice to transfer from — the share is recorded and will "
-"be retried."
+"No charge on the invoice to transfer from — the share is recorded and "
+"will be retried."
 
 #: utils/paid_spaces.py:409
 msgid "Your space payout is waiting"
@@ -10398,11 +10611,11 @@ msgstr "Your space payout is waiting"
 #: utils/paid_spaces.py:411
 #, python-format
 msgid ""
-"A member paid for %(name)s, but the payment could not be transferred yet. "
-"Your share of %(amount)s is recorded."
+"A member paid for %(name)s, but the payment could not be transferred yet."
+" Your share of %(amount)s is recorded."
 msgstr ""
-"A member paid for %(name)s, but the payment could not be transferred yet. "
-"Your share of %(amount)s is recorded."
+"A member paid for %(name)s, but the payment could not be transferred yet."
+" Your share of %(amount)s is recorded."
 
 #: utils/paid_spaces.py:423
 msgid "Your space payout is waiting on payout setup"
@@ -10411,11 +10624,11 @@ msgstr "Your space payout is waiting on payout setup"
 #: utils/paid_spaces.py:425
 #, python-format
 msgid ""
-"A member paid for %(name)s, but your share of %(amount)s is on hold until "
-"you finish setting up Stripe payouts."
+"A member paid for %(name)s, but your share of %(amount)s is on hold until"
+" you finish setting up Stripe payouts."
 msgstr ""
-"A member paid for %(name)s, but your share of %(amount)s is on hold until "
-"you finish setting up Stripe payouts."
+"A member paid for %(name)s, but your share of %(amount)s is on hold until"
+" you finish setting up Stripe payouts."
 
 #: utils/paid_spaces.py:454
 msgid "Your space payout was sent"
@@ -10423,8 +10636,12 @@ msgstr "Your space payout was sent"
 
 #: utils/paid_spaces.py:456
 #, python-format
-msgid "Your share of %(amount)s for %(name)s is on its way to your Stripe account."
-msgstr "Your share of %(amount)s for %(name)s is on its way to your Stripe account."
+msgid ""
+"Your share of %(amount)s for %(name)s is on its way to your Stripe "
+"account."
+msgstr ""
+"Your share of %(amount)s for %(name)s is on its way to your Stripe "
+"account."
 
 #: utils/paid_spaces.py:467
 #, python-format
@@ -10438,11 +10655,11 @@ msgstr "Your space payout failed"
 #: utils/paid_spaces.py:474
 #, python-format
 msgid ""
-"Stripe could not send your share of %(amount)s for %(name)s. Please check "
-"your payout details."
+"Stripe could not send your share of %(amount)s for %(name)s. Please check"
+" your payout details."
 msgstr ""
-"Stripe could not send your share of %(amount)s for %(name)s. Please check "
-"your payout details."
+"Stripe could not send your share of %(amount)s for %(name)s. Please check"
+" your payout details."
 
 #: utils/payments.py:1474 utils/payments.py:1590
 msgid "Your payout was sent"
@@ -10459,11 +10676,11 @@ msgstr "Your payout failed"
 
 #: utils/payments.py:1492
 msgid ""
-"Stripe could not send your payout. Please check your payout details, then "
-"retry it from your payouts page."
+"Stripe could not send your payout. Please check your payout details, then"
+" retry it from your payouts page."
 msgstr ""
-"Stripe could not send your payout. Please check your payout details, then "
-"retry it from your payouts page."
+"Stripe could not send your payout. Please check your payout details, then"
+" retry it from your payouts page."
 
 #: utils/staged_rewards.py:24
 msgid "Referral submitted"
@@ -10507,8 +10724,12 @@ msgid "Your tip payout failed"
 msgstr "Your tip payout failed"
 
 #: utils/tips.py:395
-msgid "Stripe could not send a tip payout to you. Please check your payout details."
-msgstr "Stripe could not send a tip payout to you. Please check your payout details."
+msgid ""
+"Stripe could not send a tip payout to you. Please check your payout "
+"details."
+msgstr ""
+"Stripe could not send a tip payout to you. Please check your payout "
+"details."
 
 #: utils/trust.py:70
 msgid "Newcomer"
@@ -10574,11 +10795,11 @@ msgstr "Verify your email address — check your inbox for the confirmation link
 
 #: utils/verification_tiers.py:36
 msgid ""
-"Link a social account (LinkedIn or GitHub) or ask an admin to verify your "
-"profile."
+"Link a social account (LinkedIn or GitHub) or ask an admin to verify your"
+" profile."
 msgstr ""
-"Link a social account (LinkedIn or GitHub) or ask an admin to verify your "
-"profile."
+"Link a social account (LinkedIn or GitHub) or ask an admin to verify your"
+" profile."
 
 #: utils/verification_tiers.py:37
 msgid "Complete the Stripe identity check (KYC) from your payout settings."
@@ -11389,8 +11610,8 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Enter the email you signed up with"
-#~ " and we will send you a link "
-#~ "to reset your password."
+#~ " and we will send you a link"
+#~ " to reset your password."
 #~ msgstr ""
 
 #~ msgid "Back to login"
@@ -11423,7 +11644,9 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgid "Repeat your new password"
 #~ msgstr ""
 
-#~ msgid "Sign in with Google, GitHub, Facebook, or LinkedIn — no password needed."
+#~ msgid ""
+#~ "Sign in with Google, GitHub, Facebook,"
+#~ " or LinkedIn — no password needed."
 #~ msgstr ""
 
 #~ msgid "Sign in with Google, GitHub, or Facebook — no password needed."
@@ -11446,15 +11669,15 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Paid2Match signs you in with Google, "
-#~ "GitHub, or Facebook — there is no "
-#~ "password to reset."
+#~ "GitHub, or Facebook — there is no"
+#~ " password to reset."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Signed in with Google or GitHub? Sign"
-#~ " in with the other one using the"
-#~ " same email to add it as a "
-#~ "backup way in."
+#~ "Signed in with Google or GitHub? "
+#~ "Sign in with the other one using"
+#~ " the same email to add it as"
+#~ " a backup way in."
 #~ msgstr ""
 
 #~ msgid "Post Another Referral Need"
@@ -11470,11 +11693,12 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Sign in with Google or GitHub to "
-#~ "confirm or decline. Your email (%(email)s)"
-#~ " is the one this invite was sent"
-#~ " to — signing in creates your "
-#~ "account if you don't have one yet."
+#~ "Sign in with Google or GitHub to"
+#~ " confirm or decline. Your email "
+#~ "(%(email)s) is the one this invite "
+#~ "was sent to — signing in creates"
+#~ " your account if you don't have "
+#~ "one yet."
 #~ msgstr ""
 
 #~ msgid "Buy a bump — $%(price)s"
@@ -11484,9 +11708,9 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Auto-bump this post every 3 days, "
-#~ "$5/month. Cancel anytime — it runs to"
-#~ " the end of the paid month."
+#~ "Auto-bump this post every 3 days,"
+#~ " $5/month. Cancel anytime — it runs"
+#~ " to the end of the paid month."
 #~ msgstr ""
 
 #~ msgid "≈ %(hours)dh"
@@ -11512,14 +11736,16 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Paid2Match signs you in with Google, "
-#~ "GitHub, Facebook, or LinkedIn — there "
-#~ "is no password to reset."
+#~ "GitHub, Facebook, or LinkedIn — there"
+#~ " is no password to reset."
 #~ msgstr ""
 
 #~ msgid "Hiring is human. Keep it that way."
 #~ msgstr ""
 
-#~ msgid "Real people vouching for real people — no algorithms deciding your future."
+#~ msgid ""
+#~ "Real people vouching for real people "
+#~ "— no algorithms deciding your future."
 #~ msgstr ""
 
 #~ msgid "Explore the Feed"
@@ -11530,17 +11756,17 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Nobody has completed a referral so "
-#~ "far — complete the first one and "
-#~ "take the top spot."
+#~ "far — complete the first one and"
+#~ " take the top spot."
 #~ msgstr ""
 
 #~ msgid "Featured Referral Needs"
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Open needs from the community — refer"
-#~ " someone you know and earn the "
-#~ "reward."
+#~ "Open needs from the community — "
+#~ "refer someone you know and earn "
+#~ "the reward."
 #~ msgstr ""
 
 #~ msgid "No referral needs yet"
@@ -11548,8 +11774,9 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Nobody is looking for a referral "
-#~ "right now — post the first need "
-#~ "and let the network find your person."
+#~ "right now — post the first need"
+#~ " and let the network find your "
+#~ "person."
 #~ msgstr ""
 
 #~ msgid "Post the first need"
@@ -11562,9 +11789,9 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ "Every employer on this register promises"
 #~ " two things: no AI screening of "
 #~ "candidates, and a human response to "
-#~ "every referral within 5 business days. "
-#~ "If a pledger stops answering, their "
-#~ "pledge shows as suspended."
+#~ "every referral within 5 business days."
+#~ " If a pledger stops answering, their"
+#~ " pledge shows as suspended."
 #~ msgstr ""
 
 #~ msgid "How It Works"
@@ -11577,10 +11804,10 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Signed in with Google, GitHub, Facebook "
-#~ "or LinkedIn? Sign in with another one"
-#~ " using the same email to add it"
-#~ " as a backup way in."
+#~ "Signed in with Google, GitHub, Facebook"
+#~ " or LinkedIn? Sign in with another"
+#~ " one using the same email to "
+#~ "add it as a backup way in."
 #~ msgstr ""
 
 #~ msgid ""
@@ -11590,12 +11817,12 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Sign in with Google, GitHub, Facebook "
-#~ "or LinkedIn to confirm or decline. "
-#~ "Your email (%(email)s) is the one "
-#~ "this invite was sent to — signing "
-#~ "in creates your account if you don't"
-#~ " have one yet."
+#~ "Sign in with Google, GitHub, Facebook"
+#~ " or LinkedIn to confirm or decline."
+#~ " Your email (%(email)s) is the one"
+#~ " this invite was sent to — "
+#~ "signing in creates your account if "
+#~ "you don't have one yet."
 #~ msgstr ""
 
 #~ msgid "Post type"
@@ -11606,33 +11833,34 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Your post's text becomes the need's "
-#~ "description. A paid need asks you to"
-#~ " escrow the bounty after this step; "
-#~ "a free need is a community referral"
-#~ " with no bounty."
+#~ "description. A paid need asks you "
+#~ "to escrow the bounty after this "
+#~ "step; a free need is a community"
+#~ " referral with no bounty."
 #~ msgstr ""
 
 #~ msgid ""
 #~ "A referral need is a post with "
-#~ "a job attached — free (community) or"
-#~ " paid (escrow a bounty)."
+#~ "a job attached — free (community) "
+#~ "or paid (escrow a bounty)."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Group admins set their own referrer/admin"
-#~ " split. The rate locks when the "
-#~ "need is posted."
+#~ "Group admins set their own "
+#~ "referrer/admin split. The rate locks "
+#~ "when the need is posted."
 #~ msgstr ""
 
 #~ msgid "Paid2Match — Safe Checkout for Facebook Referrals & Deals"
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Found it on Facebook? Do not send "
-#~ "money blind. Paid2Match is the safe "
-#~ "checkout for social media referrals, gigs,"
-#~ " goods and group deals — money "
-#~ "moves only when both sides confirm."
+#~ "Found it on Facebook? Do not send"
+#~ " money blind. Paid2Match is the safe"
+#~ " checkout for social media referrals, "
+#~ "gigs, goods and group deals — "
+#~ "money moves only when both sides "
+#~ "confirm."
 #~ msgstr ""
 
 #~ msgid "THE SAFE CHECKOUT FOR SOCIAL MEDIA"
@@ -11646,10 +11874,10 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Facebook connects you. It does not "
-#~ "protect your money. Paid2Match does: Stripe"
-#~ " holds the money on your card at"
-#~ " checkout, and it only moves when "
-#~ "both sides confirm."
+#~ "protect your money. Paid2Match does: "
+#~ "Stripe holds the money on your "
+#~ "card at checkout, and it only "
+#~ "moves when both sides confirm."
 #~ msgstr ""
 
 #~ msgid "POST A PAID NEED — FREE"
@@ -11671,10 +11899,10 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Example: a company pays an agency to"
-#~ " find one worker. The friend who "
-#~ "actually knew the right person gets "
-#~ "nothing."
+#~ "Example: a company pays an agency "
+#~ "to find one worker. The friend who"
+#~ " actually knew the right person gets"
+#~ " nothing."
 #~ msgstr ""
 
 #~ msgid "YOU RUN THE GROUP. YOU EARN NOTHING."
@@ -11682,8 +11910,9 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Example: your Facebook group connects "
-#~ "buyers, sellers and workers every day "
-#~ "— and every dollar walks past you."
+#~ "buyers, sellers and workers every day"
+#~ " — and every dollar walks past "
+#~ "you."
 #~ msgstr ""
 
 #~ msgid "GONE"
@@ -11693,9 +11922,10 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Example: a stranger from a group chat"
-#~ " asks for an e-transfer first. No "
-#~ "hold, no dispute, no money back."
+#~ "Example: a stranger from a group "
+#~ "chat asks for an e-transfer first. "
+#~ "No hold, no dispute, no money "
+#~ "back."
 #~ msgstr ""
 
 #~ msgid "BUT WAIT — THIS IS NOT ALL."
@@ -11703,27 +11933,27 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Now the same three stories run "
-#~ "through a safe checkout: the referrer "
-#~ "gets paid, the group admin sets the"
-#~ " split, and the deposit cannot vanish"
-#~ " — both sides confirm before money "
-#~ "moves."
+#~ "through a safe checkout: the referrer"
+#~ " gets paid, the group admin sets "
+#~ "the split, and the deposit cannot "
+#~ "vanish — both sides confirm before "
+#~ "money moves."
 #~ msgstr ""
 
 #~ msgid "WHO GETS PAID? YOU SET THE SPLIT."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Group hire example — drag the slider."
-#~ " Percentages apply after Stripe fees; "
-#~ "the exact rate locks when the need"
-#~ " is posted."
+#~ "Group hire example — drag the "
+#~ "slider. Percentages apply after Stripe "
+#~ "fees; the exact rate locks when "
+#~ "the need is posted."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Illustration before Stripe fees. Outside a"
-#~ " group, referrers keep 80 percent and"
-#~ " Paid2Match keeps 20 percent."
+#~ "Illustration before Stripe fees. Outside "
+#~ "a group, referrers keep 80 percent "
+#~ "and Paid2Match keeps 20 percent."
 #~ msgstr ""
 
 #~ msgid "THE RULES. PLAIN. NO FINE-PRINT TRICKS."
@@ -11731,28 +11961,170 @@ msgstr "Complete the Stripe identity check (KYC) from your payout settings."
 
 #~ msgid ""
 #~ "Free to join. Paid2Match keeps 5 "
-#~ "percent on deals and group hires, 20"
-#~ " percent on other referrals. A 3 "
-#~ "percent fee applies on paid needs, "
-#~ "group buys, events and collections."
+#~ "percent on deals and group hires, "
+#~ "20 percent on other referrals. A 3"
+#~ " percent fee applies on paid needs,"
+#~ " group buys, events and collections."
 #~ msgstr ""
 
 #~ msgid ""
-#~ "Nobody pays to join or to earn. "
-#~ "Rewards are referrals — people get "
-#~ "paid for real introductions and real "
-#~ "deals."
+#~ "Nobody pays to join or to earn."
+#~ " Rewards are referrals — people get"
+#~ " paid for real introductions and real"
+#~ " deals."
 #~ msgstr ""
 
 #~ msgid ""
 #~ "One safe checkout for everything you "
-#~ "find on social media — pick what "
-#~ "you are looking for."
+#~ "find on social media — pick what"
+#~ " you are looking for."
 #~ msgstr ""
 
 #~ msgid ""
 #~ "We are a new way to socialize "
-#~ "and pay or get paid. Payments are "
-#~ "powered by Stripe Connect!"
+#~ "and pay or get paid. Payments are"
+#~ " powered by Stripe Connect!"
 #~ msgstr ""
+
+#~ msgid "Get social, refer and get paid. Only on paid2match.work!"
+#~ msgstr "Get social, refer and get paid. Only on paid2match.work!"
+
+#~ msgid "Found it on Facebook? Pay safe here. Offering it? Get paid here."
+#~ msgstr "Found it on Facebook? Pay safe here. Offering it? Get paid here."
+
+#~ msgid "Toggle dark mode"
+#~ msgstr "Toggle dark mode"
+
+#~ msgid "Language"
+#~ msgstr "Language"
+
+#~ msgid "Needs"
+#~ msgstr "Needs"
+
+#~ msgid "All deals"
+#~ msgstr "All deals"
+
+#~ msgid "Employer pledge register"
+#~ msgstr "Employer pledge register"
+
+#~ msgid "Search people, posts, opportunities…"
+#~ msgstr "Search people, posts, opportunities…"
+
+#~ msgid "No notifications yet."
+#~ msgstr "No notifications yet."
+
+#~ msgid "View all notifications"
+#~ msgstr "View all notifications"
+
+#~ msgid "Account menu"
+#~ msgstr "Account menu"
+
+#~ msgid "My Referrals"
+#~ msgstr "My Referrals"
+
+#~ msgid "Analytics"
+#~ msgstr "Analytics"
+
+#~ msgid "Appearance"
+#~ msgstr "Appearance"
+
+#~ msgid "Light"
+#~ msgstr "Light"
+
+#~ msgid "Dark"
+#~ msgstr "Dark"
+
+#~ msgid "System"
+#~ msgstr "System"
+
+#~ msgid "Connecting talent with opportunity across the globe."
+#~ msgstr "Connecting talent with opportunity across the globe."
+
+#~ msgid "Payments secured by Stripe — payouts sent by Stripe Connect"
+#~ msgstr "Payments secured by Stripe — payouts sent by Stripe Connect"
+
+#~ msgid "Paid2Match on social media"
+#~ msgstr "Paid2Match on social media"
+
+#~ msgid "Our Opportunities"
+#~ msgstr "Our Opportunities"
+
+#~ msgid "Legal"
+#~ msgstr "Legal"
+
+#~ msgid "All rights reserved."
+#~ msgstr "All rights reserved."
+
+#~ msgid "Primary"
+#~ msgstr "Primary"
+
+#~ msgid "Discover"
+#~ msgstr "Discover"
+
+#~ msgid "Alerts"
+#~ msgstr "Alerts"
+
+#~ msgid ""
+#~ "If anything goes wrong, a dispute "
+#~ "freezes the money and an admin "
+#~ "arbitrates."
+#~ msgstr ""
+#~ "If anything goes wrong, a dispute "
+#~ "freezes the money and an admin "
+#~ "arbitrates."
+
+#~ msgid ""
+#~ "Something wrong? Open a dispute before"
+#~ " confirming — capture stays frozen "
+#~ "while it is reviewed."
+#~ msgstr ""
+#~ "Something wrong? Open a dispute before"
+#~ " confirming — capture stays frozen "
+#~ "while it is reviewed."
+
+#~ msgid ""
+#~ "Stripe holds the money — a paid"
+#~ " need goes live only once the "
+#~ "money is held."
+#~ msgstr ""
+#~ "Stripe holds the money — a paid"
+#~ " need goes live only once the "
+#~ "money is held."
+
+#~ msgid ""
+#~ "Stripe holds the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm. If anything "
+#~ "goes wrong, a dispute freezes the "
+#~ "money and an admin arbitrates."
+#~ msgstr ""
+#~ "Stripe holds the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm. If anything "
+#~ "goes wrong, a dispute freezes the "
+#~ "money and an admin arbitrates."
+
+#~ msgid ""
+#~ "Stripe holds the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm."
+#~ msgstr ""
+#~ "Stripe holds the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm."
+
+#~ msgid "Your money is held by Stripe, not by us."
+#~ msgstr "Your money is held by Stripe, not by us."
+
+#~ msgid ""
+#~ "Stripe HOLDS the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm."
+#~ msgstr ""
+#~ "Stripe HOLDS the money on your "
+#~ "card at checkout. It only moves "
+#~ "when both sides confirm."
+
+#~ msgid "Get social, refer and get paid."
+#~ msgstr "Get social, refer and get paid."
 

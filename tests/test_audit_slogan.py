@@ -17,7 +17,7 @@ from babel.messages.pofile import read_po
 
 OLD_SLOGAN = "The referral network for hiring"
 OLD_LEAD_FRAGMENT = "humans hire humans"
-NEW_SLOGAN = "Get social, refer and get paid. Only on paid2match.work!"
+NEW_SLOGAN = "Peer-to-peer payments for social media. Don't pay blindly."
 DEAD_MSGID = "Made in Canada"
 
 

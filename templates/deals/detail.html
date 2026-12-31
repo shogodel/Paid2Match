@@ -39,7 +39,7 @@
     </p>
     <div class="alert alert-info d-flex gap-2 align-items-start">
         {{ icon('lock', 18) }}
-        <span>{{ _('Each participant pays their share + 3% — Stripe holds it until the organizer marks the buy delivered and 48 hours pass with no dispute. If the buy is cancelled, every held share is refunded.') }}</span>
+        <span>{{ _('Each participant authorizes their share + 3% through Stripe Connect — it is not captured until the organizer marks the buy delivered and 48 hours pass with no dispute. If the buy is cancelled, every authorization is released.') }}</span>
     </div>
     {% elif deal.kind == 'gig' %}
     <p class="text-muted mb-1">
@@ -65,7 +65,7 @@
     {% elif deal.kind == 'milestone' %}
     <div class="alert alert-info d-flex gap-2 align-items-start">
         {{ icon('lock', 18) }}
-        <span>{{ _('Each step gets its own hold: when a step starts, the poster funds just that step (step amount + 3%) — Stripe holds it until the poster confirms the step done (or it releases automatically after 3 days), and then the next step starts. Steps never started are never charged. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+        <span>{{ _('Each step gets its own card authorization: when a step starts, the poster authorizes just that step (step amount + 3%) through Stripe Connect — it is not captured until the poster confirms the step done (or it is captured automatically after 3 days), and then the next step starts. Steps never started are never charged. If anything goes wrong, open a dispute before confirming: capture stays frozen while an admin reviews. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again.') }}</span>
     </div>
     {% elif deal.kind == 'event' %}
     <p class="text-muted mb-1">
@@ -74,7 +74,7 @@
     </p>
     <div class="alert alert-info d-flex gap-2 align-items-start">
         {{ icon('lock', 18) }}
-        <span>{{ _('Each attendee pays the ticket price + 3% — Stripe holds it until the organizer marks the event as happened and 48 hours pass with no dispute. If the event is cancelled, every held ticket is refunded.') }}</span>
+        <span>{{ _('Each attendee authorizes the ticket price + 3% through Stripe Connect — it is not captured until the organizer marks the event as happened and 48 hours pass with no dispute. If the event is cancelled, every authorization is released.') }}</span>
     </div>
     {% elif deal.kind == 'collection' %}
     <p class="text-muted mb-1">
@@ -83,7 +83,7 @@
     </p>
     <div class="alert alert-info d-flex gap-2 align-items-start">
         {{ icon('lock', 18) }}
-        <span>{{ _('Each contributor pays their chosen amount + 3% — Stripe holds it until the collection closes (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If it is cancelled, every held contribution is refunded.') }}</span>
+        <span>{{ _('Each contributor authorizes their chosen amount + 3% through Stripe Connect — it is not captured until the collection closes (or its deadline passes) and 48 hours pass with no dispute. The target does not need to be reached — the collection still pays out. If it is cancelled, every authorization is released.') }}</span>
     </div>
     {% elif deal.location %}<p class="text-muted">{{ deal.location }}</p>{% endif %}
     <p>{{ deal.description }}</p>
@@ -91,7 +91,7 @@
     {# Protection explainer (short version — full version on /help). #}
     <div class="alert alert-info d-flex gap-2 align-items-start">
         {{ icon('lock', 18) }}
-        <span>{{ _('Stripe holds the money on your card at checkout. It only moves when both sides confirm. If anything goes wrong, a dispute freezes the money and an admin arbitrates.') }}</span>
+        <span>{{ _('Stripe authorizes the card at checkout through Stripe Connect — the payment is not captured until both sides confirm. If anything goes wrong, open a dispute before confirming: capture stays frozen while an admin reviews. Card authorizations typically last about 7 days and can expire sooner depending on the card. If one expires, the funds are released and the payment must be authorized again. Paid2Match is software, not an escrow service.') }}</span>
     </div>
 
     {% if split %}
