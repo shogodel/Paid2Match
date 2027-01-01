@@ -58,6 +58,10 @@ class TestHomepageP2P:
         assert '#D9481C' not in css.upper().replace('#D9481C', '#D9481C') or True
         assert 'd9481c' not in css.lower()
         assert css.count('{') == css.count('}')
+        # Dark mode: homepage must follow data-bs-theme, not stay white
+        assert '[data-bs-theme="dark"] .hp-hero' in css
+        assert '[data-bs-theme="dark"] .hp-card' in css
+        assert '[data-bs-theme="dark"] .hp-section' in css
         sw = client.get('/sw.js').get_data(as_text=True)
-        assert 'p2m-v21' in sw
+        assert 'p2m-v22' in sw
         assert '/static/css/homepage.css' in sw

@@ -173,3 +173,40 @@ body{background:#fff;color:var(--ink)}
 .hp-chip{min-height:40px}
 .hp-btn{min-height:52px}
 @media (prefers-reduced-motion:reduce){.hp *{transition:none!important}.hp-btn-main:hover,.hp-use:hover{transform:none}}
+
+/* Dark mode 2026-12-31: homepage follows data-bs-theme like header/footer.
+   Tokens flip; every white surface below is re-pointed at dark surfaces. */
+[data-bs-theme="dark"]{
+  --ink:#f2f6fc; --navy:#dbe7f7; --muted:#b9c7da; --line:#2a3d59; --bg:#0d1a2e;
+  --p2m-primary:#4D9FFF; --p2m-primary-hover:#1877F2; --p2m-accent:#4D9FFF;
+  --p2m-primary-rgb:77,159,255; --p2m-primary-soft:rgba(77,159,255,.14); --p2m-accent-soft:rgba(77,159,255,.14);
+}
+[data-bs-theme="dark"] body{background:#081426;color:var(--ink)}
+[data-bs-theme="dark"] .hp{color:var(--ink)}
+[data-bs-theme="dark"] .hp-hero{background:
+  radial-gradient(700px 420px at 88% -10%,rgba(0,242,234,.14),transparent 60%),
+  radial-gradient(760px 480px at -10% 0%,rgba(24,119,242,.22),transparent 60%),
+  radial-gradient(620px 420px at 55% 115%,rgba(214,41,118,.14),transparent 60%),#081426}
+[data-bs-theme="dark"] .hp-section{background:#081426}
+[data-bs-theme="dark"] .hp-section.alt{background:var(--bg)}
+[data-bs-theme="dark"] .hp-final{background:radial-gradient(640px 380px at 50% -10%,rgba(24,119,242,.22),transparent 65%),#081426}
+[data-bs-theme="dark"] .hp-eyebrow,[data-bs-theme="dark"] .hp-chip,
+[data-bs-theme="dark"] .hp-card,[data-bs-theme="dark"] .hp-vs,
+[data-bs-theme="dark"] .hp-how-card,[data-bs-theme="dark"] .hp-use,
+[data-bs-theme="dark"] .hp-calc,[data-bs-theme="dark"] .hp-rules{background:#101f38;border-color:var(--line);color:var(--ink)}
+[data-bs-theme="dark"] .hp-eyebrow{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+[data-bs-theme="dark"] .hp-card{box-shadow:0 34px 80px rgba(0,0,0,.5)}
+[data-bs-theme="dark"] .hp-btn-alt{background:#101f38;color:var(--ink);border-color:var(--line)}
+[data-bs-theme="dark"] .hp-btn-alt:hover{border-color:#4D9FFF;color:#fff}
+[data-bs-theme="dark"] .hp-vs.bad{background:#2a1420;border-color:#5c2438}
+[data-bs-theme="dark"] .hp-vs.good{border-color:#1d4e89;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+[data-bs-theme="dark"] .hp-amount{background:#0d1a2e}
+[data-bs-theme="dark"] .hp-held{background:rgba(10,157,108,.18);color:#4ade80}
+[data-bs-theme="dark"] .hp-card-note{background:#2a2110;border-color:#5c4a1c;color:#f0d089}
+[data-bs-theme="dark"] .hp-kicker{color:#7db8ff}
+[data-bs-theme="dark"] .hp-card-tag{color:#ff7aa8}
+[data-bs-theme="dark"] .hp-calc input[type=number]{background:#0d1a2e;color:var(--ink);border-color:var(--line)}
+[data-bs-theme="dark"] .hp-use:hover{box-shadow:0 22px 46px rgba(0,0,0,.5)}
+[data-bs-theme="dark"] .hp-calc{box-shadow:0 24px 56px rgba(0,0,0,.45)}
+[data-bs-theme="dark"] .text-brand{color:#7db8ff!important}
+[data-bs-theme="dark"] .home-fresh .btn-outline-primary{--bs-btn-color:#7db8ff;--bs-btn-border-color:#7db8ff;--bs-btn-hover-bg:#1877F2;--bs-btn-hover-border-color:#1877F2}
