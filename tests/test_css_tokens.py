@@ -57,8 +57,8 @@ def test_buttons_use_go_green_not_terracotta(app):
     """Buttons are green (2026-12-07): terracotta reads as an alert.
 
     --p2m-action is defined in both themes and is what .btn-primary and
-    .btn-outline-primary consume. Terracotta stays the brand colour:
-    --p2m-primary is still #D9481C in the light block.
+    .btn-outline-primary consume. Terracotta was removed site-wide
+    (2026-12-31, Remus): brand primary is Facebook blue #1877F2.
     """
     css = _css_text(app)
     assert css.count('--p2m-action: #198754;') == 2, (
@@ -76,5 +76,6 @@ def test_buttons_use_go_green_not_terracotta(app):
     assert 'var(--p2m-action)' in outline.group(1)
     assert 'var(--p2m-primary)' not in outline.group(1)
 
-    assert '--p2m-primary: #D9481C;' in css, (
-        'terracotta must stay the brand primary')
+    assert '--p2m-primary: #1877F2;' in css, (
+        'brand primary must be Facebook blue, terracotta removed')
+    assert '#D9481C' not in css.upper(), 'terracotta must not return'
