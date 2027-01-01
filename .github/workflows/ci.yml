@@ -24,7 +24,10 @@ jobs:
           grep -v '^uwsgi' requirements.txt > requirements_ci.txt
           pip install -r requirements_ci.txt
 
-      - name: Compile check
+      - name: Compile translations (same as Docker build)
+        run: pybabel compile -d translations
+            
+        - name: Compile check
         run: python -m compileall -q app.py blueprints models extensions config.py
 
       - name: Run tests
