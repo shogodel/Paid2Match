@@ -4755,7 +4755,7 @@ class TestPhase4GroupBuy:
         assert b'Join this group buy' in resp.data
         assert b'Mark delivered' not in resp.data
         assert b'Total collected' in resp.data
-        assert b'Each participant pays their share' in resp.data
+        assert b'Each participant authorizes their share' in resp.data
 
     def test_group_buy_with_reward_rejected(
             self, app, client, sample_user, login_as):
@@ -6580,7 +6580,7 @@ class TestPhase5Milestone:
         assert b'Build the cabinets' in resp.data
         assert b'Step 1 of 2' in resp.data
         assert b'CA$0.00 of CA$100.00 released' in resp.data
-        assert b'Each step gets its own hold' in resp.data
+        assert b'Each step gets its own card authorization' in resp.data
         assert b'Current step' in resp.data
         assert b'Pending' in resp.data
         assert b'Funded' not in resp.data

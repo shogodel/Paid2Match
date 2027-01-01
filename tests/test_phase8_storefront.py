@@ -43,7 +43,10 @@ class TestPhase8LoginAndAbout:
         assert 'Find it' in body
         assert 'Pay safe' in body
         assert 'Payments are powered by Stripe Connect' in body
-        assert 'escrow' not in body.lower()
+        # 2026-12-31: explicit disclaimer is required copy; only
+        # 'not an escrow' may appear, never an escrow claim.
+        assert 'software, not an escrow service' in body.lower()
+        assert body.lower().count('escrow') == body.lower().count('not an escrow')
 
 
 class TestPhase8SignInCopy:
@@ -79,7 +82,8 @@ class TestPhase8NoEscrowCopy:
         for path in ['/help', '/terms', '/privacy', '/cookie-policy']:
             r = client.get(path)
             assert r.status_code == 200
-            assert 'escrow' not in r.data.decode().lower(), path
+            body = r.data.decode().lower()
+            assert body.count('escrow') == body.count('not an escrow'), path
 
     def test_bounty_detail_og_no_escrow(self, client, app, sample_user):
         bounty = _make_secured_bounty(app, sample_user)
@@ -220,8 +224,8 @@ class TestPhase8HelpAndAdminClarity:
         # never come back.
         assert ('On group buys, paid events and collections, the '
                 'buyer also pays a 3 percent transaction fee.') in body
-        assert ('On milestone jobs, each step is held with an extra '
-                '3 percent that comes straight back once the step is '
+        assert ('On milestone jobs, each step is authorized with an '
+                'extra 3 percent that is released once the step is '
                 'confirmed.') in body
         assert 'The buyer pays the price, plus 3 percent.' not in body
         assert '3 days for gigs and milestone steps' in body

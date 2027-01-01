@@ -59,5 +59,5 @@ class TestHomepageP2P:
         assert 'd9481c' not in css.lower()
         assert css.count('{') == css.count('}')
         sw = client.get('/sw.js').get_data(as_text=True)
-        assert 'p2m-v20' in sw
+        assert 'p2m-v21' in sw
         assert '/static/css/homepage.css' in sw

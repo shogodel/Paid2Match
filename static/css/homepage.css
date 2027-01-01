@@ -3,6 +3,7 @@
    Instagram pink/purple, TikTok cyan/black on white/navy. */
 :root{
   --p2m-primary:#1877F2; --p2m-primary-hover:#0f66d6; --p2m-accent:#1877F2;
+  --p2m-primary-rgb:24,119,242; --p2m-primary-soft:#E8F1FE; --p2m-accent-soft:#E8F1FE;
   --fb:#1877F2; --yt:#FF0033; --ig1:#FEDA75; --ig2:#FA7E1E; --ig3:#D62976; --ig4:#962FBF; --ig5:#4F5BD5;
   --tt:#00c9c2; --ink:#0B1B33; --navy:#10294d; --muted:#54657d; --line:#e3eaf4; --bg:#f6f9fd;
   --grad:linear-gradient(92deg,var(--fb),var(--ig4) 38%,var(--ig3) 62%,var(--yt));
@@ -166,3 +167,9 @@ body{background:#fff;color:var(--ink)}
  .hp-btn{padding:14px 20px}
  .hp-stripe-hero{padding:16px}
 }
+
+/* CSS audit fixes 2026-12-31 (CI/CSS pass) */
+.hp a:focus-visible,.hp button:focus-visible,.hp input:focus-visible{outline:3px solid #0f66d6;outline-offset:3px}
+.hp-chip{min-height:40px}
+.hp-btn{min-height:52px}
+@media (prefers-reduced-motion:reduce){.hp *{transition:none!important}.hp-btn-main:hover,.hp-use:hover{transform:none}}
