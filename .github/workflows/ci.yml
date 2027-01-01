@@ -27,7 +27,7 @@ jobs:
       - name: Compile translations (same as Docker build)
         run: pybabel compile -d translations
             
-        - name: Compile check
+      - name: Compile check
         run: python -m compileall -q app.py blueprints models extensions config.py
 
       - name: Run tests
